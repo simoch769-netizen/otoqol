@@ -3,8 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Otoqol — تسيير مدارس السياقة</title>
-<meta name="description" content="Otoqol: تطبيق لتسيير مدارس السياقة — المترشحون، الحصص، المدربون، السيارات والأداءات في مكان واحد.">
+<title>Otoqol — تطبيق تسيير مدارس السياقة في المغرب</title>
+<meta name="description" content="Otoqol تطبيق لتسيير مدارس السياقة: الحصص والحضور، المترشحون، المدربون، السيارات والأداءات في مكان واحد، بالعربية والفرنسية والإنجليزية. جرّب مجاناً.">
+<link rel="canonical" href="https://otoqol.com/">
+<meta name="theme-color" content="#0F766E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Otoqol">
+<meta property="og:url" content="https://otoqol.com/">
+<meta property="og:title" content="Otoqol — تطبيق تسيير مدارس السياقة">
+<meta property="og:description" content="الحصص والحضور، المترشحون، المدربون، السيارات والأداءات في تطبيق واحد. جرّب مجاناً.">
+<meta property="og:image" content="https://otoqol.com/assets/screens/dashboard.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="لوحة القيادة في تطبيق Otoqol">
+<meta property="og:locale" content="ar_MA">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Otoqol — تطبيق تسيير مدارس السياقة">
+<meta name="twitter:description" content="الحصص والحضور، المترشحون، المدربون، السيارات والأداءات في تطبيق واحد. جرّب مجاناً.">
+<meta name="twitter:image" content="https://otoqol.com/assets/screens/dashboard.jpg">
 <link rel="icon" type="image/svg+xml" href="/assets/otoqol-icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var l=localStorage.getItem('ae_lang');if(l==='fr'||l==='en'){document.documentElement.lang=l;document.documentElement.dir='ltr';}}catch(e){}</script>
@@ -95,6 +112,35 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
 .ft nav{display:flex;gap:22px}.ft a:hover{color:#fff}
 .fc{display:flex;gap:18px;flex-wrap:wrap;width:100%;order:3;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)}
 .fc a{display:inline-flex;align-items:center;gap:8px}.fc svg{width:18px;height:18px;flex:none;color:var(--aqua)}
+/* whatsapp cta */
+.btn.wa{background:#1FA855;color:#fff}.btn.wa:hover{background:#178A45}
+.trust{margin-top:14px;color:var(--slate);font-size:15px;display:flex;align-items:center;gap:8px}
+.trust:before{content:"";flex:none;width:18px;height:18px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+.signup-note{margin-top:10px;color:var(--slate);font-size:14px;max-width:520px}
+.signup-note a{color:var(--teal);font-weight:700}
+/* screenshots */
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.sc{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:.2s}
+.sc:hover{border-color:rgba(15,118,110,.35);box-shadow:0 14px 30px -18px rgba(15,118,110,.45)}
+.sc .bar{height:26px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#F1F5F9;border-bottom:1px solid var(--line);direction:ltr}
+.sc .bar span{width:9px;height:9px;border-radius:50%;background:#CBD5E1}
+.sc img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.sc .cap{padding:16px 20px 20px}.sc h3{font-size:18px;margin-bottom:4px}.sc p{color:var(--slate);font-size:15px}
+.note{text-align:center;color:var(--slate);font-size:13.5px;margin-top:18px}
+/* privacy */
+.priv{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grid.g4{grid-template-columns:repeat(4,1fr)}
+/* faq */
+.faq{max-width:820px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 22px;transition:.2s}
+.faq details[open]{border-color:rgba(15,118,110,.35);box-shadow:0 14px 30px -22px rgba(15,118,110,.45)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-weight:700;font-size:17px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";flex:none;width:28px;height:28px;border-radius:50%;background:rgba(15,118,110,.1);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.faq details[open] summary:after{content:"–"}
+.faq details p{color:var(--slate);font-size:16px;padding:0 0 18px}
+/* sticky whatsapp (mobile) */
+.wa-fab{display:none}
 /* responsive */
 @media (max-width:980px){
   .hg{grid-template-columns:1fr;gap:40px;padding:48px 0 64px}
@@ -102,13 +148,27 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
   .grid{grid-template-columns:1fr 1fr}
   .nav{display:none}
   .cbox{grid-template-columns:1fr;padding:44px 32px}
+  .shots{grid-template-columns:1fr 1fr}
+  .grid.g4{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .wa-fab{display:flex;position:fixed;z-index:30;left:12px;right:12px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));align-items:center;justify-content:center;gap:10px;background:#1FA855;color:#fff;font-weight:700;font-size:16px;border-radius:14px;padding:14px 18px;box-shadow:0 12px 28px -10px rgba(15,23,42,.45)}
+  .wa-fab svg{width:22px;height:22px;flex:none}
+  body{padding-bottom:84px}
 }
 @media (max-width:620px){
   .wrap{padding:0 18px}
-  .hd{height:auto;min-height:64px;flex-wrap:wrap;padding:8px 0}
-  .brand img{height:28px}
-  .act{gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .act .btn{padding:8px 10px;font-size:13px}
+  .hd{height:64px;flex-wrap:nowrap;gap:10px;padding:0 16px}
+  .brand{flex:none;display:block}
+  .brand img{height:28px;width:auto;max-width:none}
+  .act{gap:6px;flex-wrap:nowrap;justify-content:flex-end;min-width:0}
+  .act .btn{padding:8px 12px;font-size:13px}
+  .act .btn.out{display:none}
+  select.lg{padding:7px 26px 7px 10px;font-size:13px;background-position:right 7px center}
+  html[dir=rtl] select.lg{padding:7px 10px 7px 26px;background-position:left 7px center}
+  .shots{grid-template-columns:1fr}
+  .grid.g4{grid-template-columns:1fr}
+  .faq summary{font-size:16px}
   .hero h1{font-size:32px}
   .hero p.sub{font-size:17px}
   .ctas .btn{flex:1 1 100%}
@@ -129,7 +189,9 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
     <a class="brand" href="/" aria-label="Otoqol"><img src="/assets/otoqol-logo.svg" alt="Otoqol" width="112" height="34"></a>
     <nav class="nav">
       <a href="#features" data-t="nav_features">المميزات</a>
-      <a href="#roles" data-t="nav_roles">الصلاحيات</a>
+      <a href="#screens" data-t="nav_screens">لقطات من التطبيق</a>
+      <a href="#privacy" data-t="nav_privacy">بياناتك</a>
+      <a href="#faq" data-t="nav_faq">الأسئلة الشائعة</a>
       <a href="#contact" data-t="nav_contact">تواصل معنا</a>
     </nav>
     <div class="act">
@@ -145,13 +207,14 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
   <div class="wrap hg">
     <div>
       <div class="kick"><i></i><span data-t="kicker">تسيير مدارس السياقة</span></div>
-      <h1 data-t="h1" data-html>أدِر مدرسة السياقة <em>بكل سهولة</em></h1>
-      <p class="sub" data-t="sub">المترشحون، الحصص، المدربون، السيارات والأداءات — كل شيء في مكان واحد، بشكل واضح ومنظم.</p>
+      <h1 data-t="h1" data-html>أدِر مدرسة السياقة <em>دون دفاتر ورقية</em></h1>
+      <p class="sub" data-t="sub">الحصص والحضور، المترشحون، المدربون، السيارات والأداءات — في تطبيق واحد، بالعربية والفرنسية والإنجليزية.</p>
       <div class="ctas">
-        <a class="btn pri lgx" href="/app" data-login><span data-t="login">تسجيل الدخول</span><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn out lgx" href="/signup" data-signup><span data-t="signup">إنشاء حساب</span></a>
-        <a class="btn out lgx" href="#contact" data-t="contact_us">تواصل معنا</a>
+        <a class="btn wa lgx" href="https://wa.me/212716396333?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D9%82%20Otoqol%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%85%D8%AC%D8%A7%D9%86%D8%A7%D9%8B%20%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D8%AA%D9%8A." target="_blank" rel="noopener noreferrer" data-wa><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .5-.1.6l-.5.6c.6 1.1 1.4 1.9 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.2.5-1.9.3-2.3-.7-4.2-2.6-4.9-4.9-.2-.7 0-1.4.3-1.9z"/></svg><span data-t="try_wa">اطلب عرضاً تجريبياً</span></a>
+        <a class="btn out lgx" href="/signup" data-signup><span data-t="signup_school">إنشاء حساب لمدرستك</span></a>
       </div>
+      <div class="trust" data-t="trust">جرّب مجاناً، وسنجيب مباشرة عبر واتساب عن جميع أسئلتك.</div>
+      <p class="signup-note"><span data-t="signup_note">«إنشاء حساب» يعني إرسال طلب تسجيل لمدرستك: نراجع الطلب ثم نفعّل الحساب، وتصلك رسالة على بريدك الإلكتروني عند التفعيل.</span> <span data-t="have_acc">لديك حساب؟</span> <a href="/app" data-login data-t="login">تسجيل الدخول</a></p>
       <div class="langs"><span data-t="langs">متوفر بـ:</span><b>العربية</b><b>Français</b><b>English</b></div>
     </div>
     <div class="shot"><div class="bar"><span></span><span></span><span></span></div><img id="shot" src="/assets/app-ar.jpg" alt="Otoqol" width="1280" height="800"></div>
@@ -172,6 +235,18 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
   </div>
 </section>
 
+<section class="screens" id="screens">
+  <div class="wrap">
+    <div class="sh"><div class="k" data-t="s_k">لقطات من التطبيق</div><h2 data-t="s_h">هكذا يبدو Otoqol من الداخل</h2><p data-t="s_p">ثلاث شاشات يستعملها فريق المدرسة كل يوم.</p></div>
+    <div class="shots">
+      <figure class="sc"><div class="bar"><span></span><span></span><span></span></div><img src="/assets/screens/sessions.jpg" alt="شاشة الحصص والحضور في Otoqol" width="1280" height="800" loading="lazy"><figcaption class="cap"><h3 data-t="s1_h">الحصص والحضور</h3><p data-t="s1_p">حصص اليوم مع المدرب والسيارة، وتسجيل الحضور أو التأخر أو الغياب بنقرة واحدة.</p></figcaption></figure>
+      <figure class="sc"><div class="bar"><span></span><span></span><span></span></div><img src="/assets/screens/dashboard.jpg" alt="لوحة القيادة في Otoqol" width="1280" height="800" loading="lazy"><figcaption class="cap"><h3 data-t="s2_h">لوحة القيادة</h3><p data-t="s2_p">المترشحون النشطون، حصص اليوم، مداخيل ومصاريف الشهر، وتنبيهات السيارات في شاشة واحدة.</p></figcaption></figure>
+      <figure class="sc"><div class="bar"><span></span><span></span><span></span></div><img src="/assets/screens/finance.jpg" alt="شاشة الأداءات في Otoqol" width="1280" height="800" loading="lazy"><figcaption class="cap"><h3 data-t="s3_h">الأداءات</h3><p data-t="s3_p">تسجيل كل دفعة وطباعة الوصل أو إرساله عبر واتساب، مع تتبع المبالغ المتبقية.</p></figcaption></figure>
+    </div>
+    <p class="note" data-t="s_note">اللقطات مأخوذة من التطبيق باستعمال بيانات تجريبية (أسماء وأرقام وهمية).</p>
+  </div>
+</section>
+
 <section class="roles" id="roles">
   <div class="wrap">
     <div class="sh"><div class="k" data-t="r_k">الصلاحيات</div><h2 data-t="r_h">ثلاث صلاحيات، نظام واحد</h2><p data-t="r_p">يدخل كل مستخدم بحسابه الخاص ولا يرى إلا ما يخصه.</p></div>
@@ -183,12 +258,38 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
   </div>
 </section>
 
+<section class="priv" id="privacy">
+  <div class="wrap">
+    <div class="sh"><div class="k" data-t="p_k">الخصوصية</div><h2 data-t="p_h">بياناتك ملكك</h2><p data-t="p_p">المدرسة هي التي تُدخل بياناتها وتتحكم فيها وفي حسابات فريقها.</p></div>
+    <div class="grid g4">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></div><h3 data-t="p1_h">مساحة مستقلة لكل مدرسة</h3><p data-t="p1_p">بيانات كل مدرسة محفوظة منفصلة ومرتبطة بحسابها، ولا يمكن لأي مدرسة أخرى الاطلاع عليها.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></div><h3 data-t="p2_h">صلاحيات حسب الدور</h3><p data-t="p2_p">يدخل كل مستخدم بحسابه الخاص، ولا يرى إلا ما تسمح به صلاحيته: المدير، السكرتيرة أو المدرب.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></div><h3 data-t="p3_h">نسخ احتياطية تلقائية</h3><p data-t="p3_p">تُحفظ نسخ تلقائية من بيانات مدرستك، ويمكن الرجوع إلى نسخة سابقة عند الحاجة.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3 data-t="p4_h">اتصال مشفّر</h3><p data-t="p4_p">يعمل الموقع عبر اتصال مشفّر (HTTPS)، ولا تُحفظ كلمات السر كنص مقروء.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="faqs" id="faq">
+  <div class="wrap">
+    <div class="sh"><div class="k" data-t="q_k">الأسئلة الشائعة</div><h2 data-t="q_h">أسئلة تتكرر كثيراً</h2></div>
+    <div class="faq">
+      <details><summary data-t="q1">هل التجربة مجانية؟</summary><p data-t="a1">نعم، يمكنك تجربة Otoqol مجاناً. راسلنا عبر واتساب أو أنشئ حساباً لمدرستك.</p></details>
+      <details><summary data-t="q2">ماذا يحدث عند الضغط على «إنشاء حساب»؟</summary><p data-t="a2">تملأ بيانات مدرستك وترسل طلب التسجيل، ثم نراجع الطلب ونفعّل الحساب، وتصلك رسالة على بريدك الإلكتروني عند التفعيل.</p></details>
+      <details><summary data-t="q3">أين تُحفظ بيانات مدرستي؟</summary><p data-t="a3">على خادم Otoqol، في مساحة مرتبطة بحساب مدرستك ومنفصلة عن بيانات المدارس الأخرى، مع نسخ احتياطية تلقائية.</p></details>
+      <details><summary data-t="q4">هل يستعمل المدربون التطبيق؟</summary><p data-t="a4">نعم، لكل مدرب حساب خاص يرى فيه حصصه ومترشحيه ويسجّل الحضور.</p></details>
+      <details><summary data-t="q5">هل التطبيق متوفر بالعربية والفرنسية؟</summary><p data-t="a5">نعم، بالعربية والفرنسية والإنجليزية، ويمكن تغيير اللغة في أي وقت.</p></details>
+      <details><summary data-t="q6">هل أحتاج إلى تثبيت برنامج؟</summary><p data-t="a6">لا، يعمل Otoqol من المتصفح على الهاتف أو الحاسوب.</p></details>
+    </div>
+  </div>
+</section>
+
 <section class="contact" id="contact">
   <div class="wrap">
     <div class="cbox">
-      <div style="position:relative;z-index:1"><h2 data-t="c_h">هل تريد Otoqol لمدرستك؟</h2><p data-t="c_p">تواصل معنا عبر واتساب أو إنستغرام أو البريد الإلكتروني، وسنجيب عن جميع أسئلتك.</p></div>
+      <div style="position:relative;z-index:1"><h2 data-t="c_h">هل تريد Otoqol لمدرستك؟</h2><p data-t="c_p">تواصل معنا عبر واتساب أو إنستغرام أو البريد الإلكتروني، وسنجيب عن جميع أسئلتك.</p><a class="btn wa lgx" style="margin-top:22px" href="https://wa.me/212716396333?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D9%82%20Otoqol%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%85%D8%AC%D8%A7%D9%86%D8%A7%D9%8B%20%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D8%AA%D9%8A." target="_blank" rel="noopener noreferrer" data-wa><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .5-.1.6l-.5.6c.6 1.1 1.4 1.9 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.2.5-1.9.3-2.3-.7-4.2-2.6-4.9-4.9-.2-.7 0-1.4.3-1.9z"/></svg><span data-t="try_wa">اطلب عرضاً تجريبياً</span></a></div>
       <div class="cta">
-        <a class="cl" href="https://wa.me/212716396333" target="_blank" rel="noopener noreferrer" data-c="wa"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .5-.1.6l-.5.6c.6 1.1 1.4 1.9 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.2.5-1.9.3-2.3-.7-4.2-2.6-4.9-4.9-.2-.7 0-1.4.3-1.9z"/></svg></span><span class="ct"><small data-t="c_wa">واتساب</small><b dir="ltr">+212 716-396333</b></span></a>
+        <a class="cl" href="https://wa.me/212716396333?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D9%82%20Otoqol%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%85%D8%AC%D8%A7%D9%86%D8%A7%D9%8B%20%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D8%AA%D9%8A." data-wa target="_blank" rel="noopener noreferrer" data-c="wa"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .5-.1.6l-.5.6c.6 1.1 1.4 1.9 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.2.5-1.9.3-2.3-.7-4.2-2.6-4.9-4.9-.2-.7 0-1.4.3-1.9z"/></svg></span><span class="ct"><small data-t="c_wa">واتساب</small><b dir="ltr">+212 716-396333</b></span></a>
         <a class="cl" href="https://www.instagram.com/otoqol_officiel/" target="_blank" rel="noopener noreferrer" data-c="ig"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></span><span class="ct"><small data-t="c_ig">إنستغرام</small><b dir="ltr">@otoqol_officiel</b></span></a>
         <a class="cl" href="mailto:contact.otoqol@gmail.com" data-c="em"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><span class="ct"><small data-t="c_em">البريد الإلكتروني</small><b dir="ltr">contact.otoqol@gmail.com</b></span></a>
       </div>
@@ -201,8 +302,8 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
 <footer>
   <div class="wrap ft">
     <img src="/assets/otoqol-logo-white.svg" alt="Otoqol" width="86" height="26">
-    <nav><a href="#features" data-t="nav_features">المميزات</a><a href="#contact" data-t="nav_contact">تواصل معنا</a><a href="/signup" data-t="signup">إنشاء حساب</a><a href="/app" data-t="login">تسجيل الدخول</a></nav>
-    <div class="fc"><a href="https://wa.me/212716396333" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .5-.1.6l-.5.6c.6 1.1 1.4 1.9 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.2.5-1.9.3-2.3-.7-4.2-2.6-4.9-4.9-.2-.7 0-1.4.3-1.9z"/></svg><span dir="ltr">+212 716-396333</span></a><a href="https://www.instagram.com/otoqol_officiel/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span dir="ltr">@otoqol_officiel</span></a><a href="mailto:contact.otoqol@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><span dir="ltr">contact.otoqol@gmail.com</span></a></div>
+    <nav><a href="#features" data-t="nav_features">المميزات</a><a href="#faq" data-t="nav_faq">الأسئلة الشائعة</a><a href="#contact" data-t="nav_contact">تواصل معنا</a><a href="/signup" data-t="signup">إنشاء حساب</a><a href="/app" data-t="login">تسجيل الدخول</a></nav>
+    <div class="fc"><a href="https://wa.me/212716396333?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D9%82%20Otoqol%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%85%D8%AC%D8%A7%D9%86%D8%A7%D9%8B%20%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D8%AA%D9%8A." data-wa target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .5-.1.6l-.5.6c.6 1.1 1.4 1.9 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.2.5-1.9.3-2.3-.7-4.2-2.6-4.9-4.9-.2-.7 0-1.4.3-1.9z"/></svg><span dir="ltr">+212 716-396333</span></a><a href="https://www.instagram.com/otoqol_officiel/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span dir="ltr">@otoqol_officiel</span></a><a href="mailto:contact.otoqol@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><span dir="ltr">contact.otoqol@gmail.com</span></a></div>
     <span>© <span id="yr">2026</span> Otoqol · <span data-t="rights">جميع الحقوق محفوظة</span></span>
   </div>
 </footer>
@@ -210,8 +311,8 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
 <script>
 (function(){
   var T={
-    fr:{title:"Otoqol — Gestion d’auto-école",nav_features:"Fonctionnalités",nav_roles:"Rôles",nav_contact:"Contact",login:"Connexion",signup:"Créer un compte",kicker:"Gestion d’auto‑école",
-      h1:"Pilotez votre auto‑école, <em>simplement</em>",sub:"Candidats, séances, moniteurs, véhicules et paiements — tout au même endroit, clair et organisé.",
+    fr:{nav_screens:"Captures",nav_privacy:"Vos données",nav_faq:"FAQ",try_wa:"Demander une démo",signup_school:"Créer un compte pour votre école",trust:"Essai gratuit, et nous répondons directement sur WhatsApp à toutes vos questions.",signup_note:"« Créer un compte » envoie une demande d’inscription pour votre école : nous l’examinons, activons le compte et vous prévenons par e-mail.",have_acc:"Déjà un compte ?",s_k:"Captures",s_h:"Otoqol, vu de l’intérieur",s_p:"Trois écrans que l’équipe utilise chaque jour.",s1_h:"Séances et présences",s1_p:"Les séances du jour avec moniteur et véhicule, et la présence, le retard ou l’absence en un clic.",s2_h:"Tableau de bord",s2_p:"Candidats actifs, séances du jour, recettes et dépenses du mois, alertes véhicules sur un seul écran.",s3_h:"Paiements",s3_p:"Chaque paiement enregistré, reçu imprimé ou envoyé sur WhatsApp, et suivi du reste à payer.",s_note:"Captures réalisées dans l’application avec des données de démonstration (noms et numéros fictifs).",p_k:"Confidentialité",p_h:"Vos données vous appartiennent",p_p:"C’est l’école qui saisit ses données et contrôle celles-ci ainsi que les comptes de son équipe.",p1_h:"Un espace séparé par école",p1_p:"Les données de chaque école sont stockées séparément, liées à son compte, et aucune autre école ne peut les consulter.",p2_h:"Accès selon le rôle",p2_p:"Chacun se connecte avec son compte et ne voit que ce que son rôle permet : gérant, secrétaire ou moniteur.",p3_h:"Sauvegardes automatiques",p3_p:"Des copies automatiques des données de votre école sont conservées, avec retour possible à une version antérieure.",p4_h:"Connexion chiffrée",p4_p:"Le site fonctionne en HTTPS et les mots de passe ne sont pas stockés en clair.",q_k:"FAQ",q_h:"Questions fréquentes",q1:"L’essai est-il gratuit ?",a1:"Oui, vous pouvez essayer Otoqol gratuitement. Écrivez-nous sur WhatsApp ou créez un compte pour votre école.",q2:"Que se passe-t-il quand je clique sur « Créer un compte » ?",a2:"Vous remplissez les informations de votre école et envoyez la demande ; nous l’examinons, activons le compte et vous recevez un e-mail à l’activation.",q3:"Où sont stockées les données de mon école ?",a3:"Sur le serveur d’Otoqol, dans un espace lié au compte de votre école et séparé des autres écoles, avec des sauvegardes automatiques.",q4:"Les moniteurs utilisent-ils l’application ?",a4:"Oui, chaque moniteur a son propre compte pour voir ses séances et ses candidats et saisir les présences.",q5:"L’application est-elle en arabe et en français ?",a5:"Oui, en arabe, en français et en anglais, et la langue se change à tout moment.",q6:"Faut-il installer un logiciel ?",a6:"Non, Otoqol fonctionne dans le navigateur, sur téléphone ou ordinateur.",title:"Otoqol — Logiciel de gestion d’auto-école au Maroc",nav_features:"Fonctionnalités",nav_roles:"Rôles",nav_contact:"Contact",login:"Connexion",signup:"Créer un compte",kicker:"Gestion d’auto‑école",
+      h1:"Gérez votre auto‑école <em>sans cahiers papier</em>",sub:"Séances et présences, candidats, moniteurs, véhicules et paiements — dans une seule application, en arabe, français et anglais.",
       contact_us:"Nous contacter",langs:"Disponible en :",f_k:"Fonctionnalités",f_h:"Tout ce qu’il vous faut, sur un seul écran",f_p:"Des outils simples pour une gestion quotidienne organisée et maîtrisée.",
       f1_h:"Candidats",f1_p:"Un dossier complet par candidat : étapes, examens et suivi de la progression.",
       f2_h:"Séances et présences",f2_p:"Planification des séances, présences et absences, avec détection des conflits entre moniteurs et véhicules.",
@@ -224,8 +325,8 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
       r2_t:"Secrétaire",r2_h:"Le quotidien",r2_a:"Candidats et séances",r2_b:"Paiements et reçus",r2_c:"Véhicules et demandes",
       r3_t:"Moniteur",r3_h:"Son planning",r3_a:"Ses séances",r3_b:"Saisie des présences",r3_c:"Ses candidats et statistiques",
       c_h:"Otoqol pour votre auto-école ?",c_p:"Contactez-nous sur WhatsApp, Instagram ou par e-mail, nous répondons à toutes vos questions.",c_wa:"WhatsApp",c_ig:"Instagram",c_em:"E-mail",rights:"Tous droits réservés"},
-    en:{title:"Otoqol — Driving school management",nav_features:"Features",nav_roles:"Roles",nav_contact:"Contact",login:"Log in",signup:"Create an account",kicker:"Driving school management",
-      h1:"Run your driving school, <em>simply</em>",sub:"Students, lessons, instructors, vehicles and payments — all in one place, clear and organised.",
+    en:{nav_screens:"Screenshots",nav_privacy:"Your data",nav_faq:"FAQ",try_wa:"Request a demo",signup_school:"Create an account for your school",trust:"Try it free, and we answer all your questions directly on WhatsApp.",signup_note:"“Create an account” sends a sign-up request for your school: we review it, activate the account and email you when it’s active.",have_acc:"Already have an account?",s_k:"Screenshots",s_h:"A look inside Otoqol",s_p:"Three screens the school team uses every day.",s1_h:"Lessons & attendance",s1_p:"Today’s lessons with instructor and vehicle, and present, late or absent in one tap.",s2_h:"Dashboard",s2_p:"Active students, today’s lessons, monthly income and expenses, and vehicle alerts on one screen.",s3_h:"Payments",s3_p:"Record every payment, print the receipt or send it on WhatsApp, and track what is still owed.",s_note:"Screenshots taken from the app using demo data (fictitious names and numbers).",p_k:"Privacy",p_h:"Your data belongs to you",p_p:"The school enters its own data and controls it, along with its team’s accounts.",p1_h:"A separate space per school",p1_p:"Each school’s data is stored separately, tied to its account, and no other school can see it.",p2_h:"Role-based access",p2_p:"Everyone signs in with their own account and sees only what their role allows: manager, secretary or instructor.",p3_h:"Automatic backups",p3_p:"Automatic copies of your school’s data are kept, and an earlier version can be restored when needed.",p4_h:"Encrypted connection",p4_p:"The site runs over HTTPS, and passwords are never stored in plain text.",q_k:"FAQ",q_h:"Frequently asked questions",q1:"Is the trial free?",a1:"Yes, you can try Otoqol for free. Message us on WhatsApp or create an account for your school.",q2:"What happens when I click “Create an account”?",a2:"You fill in your school’s details and send the request; we review it and activate the account, and you get an email when it’s active.",q3:"Where is my school’s data stored?",a3:"On Otoqol’s server, in a space tied to your school’s account and separate from other schools, with automatic backups.",q4:"Do instructors use the app?",a4:"Yes, each instructor has their own account to see their lessons and students and record attendance.",q5:"Is the app available in Arabic and French?",a5:"Yes, in Arabic, French and English, and you can switch language at any time.",q6:"Do I need to install anything?",a6:"No, Otoqol runs in the browser on a phone or computer.",title:"Otoqol — Driving school management software in Morocco",nav_features:"Features",nav_roles:"Roles",nav_contact:"Contact",login:"Log in",signup:"Create an account",kicker:"Driving school management",
+      h1:"Run your driving school <em>without paper logbooks</em>",sub:"Lessons and attendance, students, instructors, vehicles and payments — in one app, in Arabic, French and English.",
       contact_us:"Contact us",langs:"Available in:",f_k:"Features",f_h:"Everything you need, on one screen",f_p:"Simple tools that keep your school’s day-to-day work organised.",
       f1_h:"Students",f1_p:"A complete file for each student: stages, exams and progress tracking.",
       f2_h:"Lessons & attendance",f2_p:"Schedule lessons, record attendance and absences, with conflict detection for instructors and vehicles.",
@@ -239,6 +340,7 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
       r3_t:"Instructor",r3_h:"Their schedule",r3_a:"Their lessons",r3_b:"Attendance",r3_c:"Their students and stats",
       c_h:"Want Otoqol for your school?",c_p:"Reach us on WhatsApp, Instagram or by email and we’ll answer all your questions.",c_wa:"WhatsApp",c_ig:"Instagram",c_em:"Email",rights:"All rights reserved"}
   };
+  var WA={ar:"مرحباً فريق Otoqol، أرغب في تجربة التطبيق مجاناً لمدرستي.",fr:"Bonjour l’équipe Otoqol, je souhaite essayer l’application gratuitement pour mon auto-école.",en:"Hello Otoqol team, I would like to try the app for free for my driving school."};
   var AR={title:document.title};
   document.querySelectorAll('[data-t]').forEach(function(el){AR[el.getAttribute('data-t')]=el.hasAttribute('data-html')?el.innerHTML:el.textContent;});
   function apply(l){
@@ -247,6 +349,7 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
     document.querySelectorAll('[data-t]').forEach(function(el){var v=d[el.getAttribute('data-t')];if(v==null)return;if(el.hasAttribute('data-html'))el.innerHTML=v;else el.textContent=v;});
     document.title=d.title;document.getElementById('shot').src='/assets/app-'+l+'.jpg';
     document.getElementById('lang').value=l;
+    document.querySelectorAll('[data-wa]').forEach(function(a){a.href='https://wa.me/212716396333?text='+encodeURIComponent(WA[l]||WA.ar);});
   }
   var l='ar';try{l=localStorage.getItem('ae_lang')||'ar';}catch(e){}
   if(!T[l])l='ar';
