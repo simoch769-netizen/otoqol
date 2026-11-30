@@ -706,14 +706,46 @@ docs.install(app, { store, auth, cachedData });
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 const PUBLIC = path.join(__dirname, '..', 'public');
 // the app lives at /app (any /app/... path too, so a refresh never 404s); the landing page is /
-const sendApp = (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'app', 'index.html')); };
+const sendApp = (req, res) => { res.set('Cache-Control', 'no-cache'); res.set('X-Robots-Tag', 'noindex'); res.sendFile(path.join(PUBLIC, 'app', 'index.html')); };
 app.get(['/app', '/app/', '/app/{*rest}'], sendApp);
 const sendPage = file => (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, file)); };
 app.get(['/signup', '/signup/'], sendPage('signup.html'));
-app.get(['/owner/setup', '/owner/setup/'], sendPage('owner-setup.html'));
-app.get(['/owner', '/owner/'], sendPage('owner.html'));
-const sendPortal = (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'portal', 'index.html')); };
+const noindex = (req, res, next) => { res.set('X-Robots-Tag', 'noindex, nofollow'); next(); };
+app.get(['/owner/setup', '/owner/setup/'], noindex, sendPage('owner-setup.html'));
+app.get(['/owner', '/owner/'], noindex, sendPage('owner.html'));
+const sendPortal = (req, res) => { res.set('Cache-Control', 'no-cache'); res.set('X-Robots-Tag', 'noindex'); res.sendFile(path.join(PUBLIC, 'portal', 'index.html')); };
 app.get(['/portal', '/portal/', '/portal/{*rest}'], sendPortal);
+// SEO: a French landing URL (/fr) with its own <head> (title, description, canonical, og), same page and design.
+// The body is the same HTML; the page script switches the copy to French when <html data-page-lang="fr">.
+const fs = require('fs');
+let landingFr = null;
+function buildLandingFr() {
+  const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
+  const title = 'Otoqol — Logiciel de gestion d’auto-école au Maroc';
+  const desc = 'Otoqol, logiciel et application de gestion d’auto-école au Maroc : candidats, séances et présences, moniteurs, véhicules, paiements et reçus au même endroit, en français et en arabe. Essai gratuit.';
+  const ogDesc = 'Candidats, séances, moniteurs, véhicules et paiements de votre auto-école dans une seule application. Essai gratuit.';
+  return html
+    .replace('<html lang="ar" dir="rtl">', '<html lang="fr" dir="ltr" data-page-lang="fr">')
+    .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`)
+    .replace('<link rel="canonical" href="https://otoqol.com/">', '<link rel="canonical" href="https://otoqol.com/fr">')
+    .replace('<meta property="og:url" content="https://otoqol.com/">', '<meta property="og:url" content="https://otoqol.com/fr">')
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${ogDesc}">`)
+    .replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${title}">`)
+    .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${ogDesc}">`)
+    .replace(/<meta property="og:image:alt" content="[^"]*">/, '<meta property="og:image:alt" content="Tableau de bord du logiciel auto-école Otoqol">')
+    .replace(/<meta name="twitter:image:alt" content="[^"]*">/, '<meta name="twitter:image:alt" content="Tableau de bord du logiciel auto-école Otoqol">')
+    .replace('<meta property="og:locale" content="ar_MA">', '<meta property="og:locale" content="fr_MA">')
+    .replace('<meta property="og:locale:alternate" content="fr_MA">', '<meta property="og:locale:alternate" content="ar_MA">')
+    .replace('href="/assets/app-ar.webp" type="image/webp"', 'href="/assets/app-fr.webp" type="image/webp"')
+    .replace('src="/assets/app-ar.webp"', 'src="/assets/app-fr.webp"');
+}
+app.get(['/fr', '/fr/'], (req, res) => {
+  if (!landingFr || process.env.NODE_ENV !== 'production') landingFr = buildLandingFr();
+  res.set('Cache-Control', 'no-cache');
+  res.type('html').send(landingFr);
+});
 app.use(express.static(PUBLIC, { index: 'index.html', maxAge: 0, redirect: false }));
 
 app.use((err, req, res, next) => {
