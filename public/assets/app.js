@@ -1489,6 +1489,56 @@ Object.assign(DICT_AR, {
   "hub:mycands": "مترشحوك وتتبع تقدمهم",
   "hub:mystats": "إحصائيات حصصك وحضورك"
 });
+Object.assign(DICT.fr, {
+  "ينتهي اليوم": "expire aujourd'hui",
+  "تنتهي اليوم": "expire aujourd'hui",
+  "ينتهي بعد يوم واحد": "expire dans 1 jour",
+  "تنتهي بعد يوم واحد": "expire dans 1 jour",
+  "ينتهي بعد {n} أيام": "expire dans {n} jours",
+  "تنتهي بعد {n} أيام": "expire dans {n} jours",
+  "منتهي منذ {n} أيام": "expiré depuis {n} jours",
+  "منتهية منذ {n} أيام": "expiré depuis {n} jours",
+  "ينتهي بعد": "expire dans",
+  "تنتهي بعد": "expire dans",
+  "منتهي منذ": "expiré depuis",
+  "منتهي منذ يوم واحد": "expiré depuis 1 jour",
+  "منتهية منذ يوم واحد": "expiré depuis 1 jour",
+  "أيام": "jours",
+  "يوم واحد": "1 jour",
+  "الرئيسية": "Accueil",
+  "الحصص": "Séances",
+  "المالية": "Finances",
+  "برنامجي": "Mon planning",
+  "مترشحيني": "Mes candidats",
+  "طلب تغيير واحد في الانتظار": "1 demande de changement en attente",
+  "طلبات تغيير في الانتظار": "demandes de changement en attente",
+  "لديك": "Vous avez"
+});
+Object.assign(DICT.en, {
+  "ينتهي اليوم": "expires today",
+  "تنتهي اليوم": "expires today",
+  "ينتهي بعد يوم واحد": "expires in 1 day",
+  "تنتهي بعد يوم واحد": "expires in 1 day",
+  "ينتهي بعد {n} أيام": "expires in {n} days",
+  "تنتهي بعد {n} أيام": "expires in {n} days",
+  "منتهي منذ {n} أيام": "expired {n} days ago",
+  "منتهية منذ {n} أيام": "expired {n} days ago",
+  "ينتهي بعد": "expires in",
+  "تنتهي بعد": "expires in",
+  "منتهي منذ": "expired",
+  "منتهي منذ يوم واحد": "expired 1 day ago",
+  "منتهية منذ يوم واحد": "expired 1 day ago",
+  "أيام": "days",
+  "يوم واحد": "1 day",
+  "الرئيسية": "Home",
+  "الحصص": "Sessions",
+  "المالية": "Finance",
+  "برنامجي": "My schedule",
+  "مترشحيني": "My candidates",
+  "طلب تغيير واحد في الانتظار": "1 change request pending",
+  "طلبات تغيير في الانتظار": "change requests pending",
+  "لديك": "You have"
+});
 const _t = s => {
   if (typeof s !== 'string') return s;
   if (LANG === 'ar') {
@@ -1726,6 +1776,114 @@ const Wordmark = ({
     display: 'block'
   }
 });
+const IC = {
+  users: ['M16 7.2a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z', 'M4.4 19.6c1.5-3.4 4.1-5.1 7.6-5.1s6.1 1.7 7.6 5.1'],
+  cal: ['M8 3.5v3M16 3.5v3M4.5 8.2h15M6.2 5.2h11.6A1.7 1.7 0 0 1 19.5 6.9v11.4a1.7 1.7 0 0 1-1.7 1.7H6.2a1.7 1.7 0 0 1-1.7-1.7V6.9A1.7 1.7 0 0 1 6.2 5.2Z'],
+  chart: ['M5 19V9M10 19V5M15 19v-7M20 19H4'],
+  wallet: ['M4.5 8h15v10.5a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18.5V8Z', 'M4.5 8l2.2-3.2A1.5 1.5 0 0 1 7.9 4h8.2a1.5 1.5 0 0 1 1.2.6L19.5 8', 'M15.5 13.2h2.2'],
+  spend: ['M12 4v16M8 8.5c0-1.8 1.8-3 4-3s4 1 4 2.8c0 3.7-8 2-8 5.8 0 1.8 1.9 3.2 4 3.2s4-1.3 4-3'],
+  due: ['M12 8v5l3 2', 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z'],
+  clock: ['M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z', 'M12 7.5V12l3 2'],
+  alert: ['M12 9v4.5M12 17h.01M10.3 4.8 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.8a2 2 0 0 0-3.4 0Z'],
+  shield: ['M12 3.5 19 7v6c0 4.5-3.2 7.2-7 8.5-3.8-1.3-7-4-7-8.5V7l7-3.5Z'],
+  car: ['M5 16.5v1.2A1.3 1.3 0 0 0 6.3 19h1.4A1.3 1.3 0 0 0 9 17.7v-.6M15 17.1v.6A1.3 1.3 0 0 0 16.3 19h1.4a1.3 1.3 0 0 0 1.3-1.3v-1.2M4.5 16.5h15l-1.2-4.2A2 2 0 0 0 16.4 11H7.6a2 2 0 0 0-1.9 1.3L4.5 16.5Z', 'M7.2 11 8.4 7.6A1.5 1.5 0 0 1 9.8 6.5h4.4a1.5 1.5 0 0 1 1.4 1.1L16.8 11'],
+  swap: ['M7 7h11l-3-3M17 17H6l3 3'],
+  home: ['M4.5 11 12 4.5 19.5 11', 'M6.5 9.8V19h11V9.8'],
+  menu: ['M5 7h14M5 12h14M5 17h14'],
+  check: ['M5 12.5 9.5 17 19 7.5']
+};
+function Ic({
+  name,
+  s = 20
+}) {
+  const d = IC[name] || IC.alert;
+  return React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    width: s,
+    height: s,
+    "aria-hidden": "true",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.8",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, d.map((p, i) => React.createElement("path", {
+    key: i,
+    d: p
+  })));
+}
+function Stat({
+  tone,
+  icon,
+  label,
+  children,
+  ...rest
+}) {
+  return React.createElement("div", {
+    className: 'stat' + (tone ? ' stat-' + tone : ''),
+    ...rest
+  }, React.createElement("span", {
+    className: "stat-ic",
+    "aria-hidden": "true"
+  }, React.createElement(Ic, {
+    name: icon
+  })), React.createElement("div", {
+    className: "stat-body"
+  }, React.createElement("small", null, label), React.createElement("b", null, children)));
+}
+const Plate = ({
+  n,
+  className
+}) => n ? React.createElement("span", {
+  className: 'plate' + (className ? ' ' + className : ''),
+  dir: "ltr"
+}, '\u2066', n, '\u2069') : null;
+function arDays(n) {
+  if (n === 1) return 'يوم واحد';
+  if (n === 2) return 'يومين';
+  if (n >= 3 && n <= 10) return n + ' أيام';
+  return n + ' يومًا';
+}
+function expiryLabel(d, g) {
+  g = g || 'm';
+  if (d == null) return '—';
+  if (d === 0) return _t(g === 'f' ? 'تنتهي اليوم' : 'ينتهي اليوم');
+  if (d > 0) {
+    if (LANG === 'ar') return (g === 'f' ? 'تنتهي بعد ' : 'ينتهي بعد ') + arDays(d);
+    if (d === 1) return _t(g === 'f' ? 'تنتهي بعد يوم واحد' : 'ينتهي بعد يوم واحد');
+    return _t(g === 'f' ? 'تنتهي بعد {n} أيام' : 'ينتهي بعد {n} أيام').replace('{n}', d);
+  }
+  const n = -d;
+  if (LANG === 'ar') return (g === 'f' ? 'منتهية منذ ' : 'منتهي منذ ') + arDays(n);
+  if (n === 1) return _t(g === 'f' ? 'منتهية منذ يوم واحد' : 'منتهي منذ يوم واحد');
+  return _t(g === 'f' ? 'منتهية منذ {n} أيام' : 'منتهي منذ {n} أيام').replace('{n}', n);
+}
+function AlertItem({
+  a
+}) {
+  return React.createElement("div", {
+    className: 'al al-row ' + a.lvl,
+    "data-oq-alert": a.kind || ''
+  }, React.createElement("span", {
+    className: "al-ic",
+    "aria-hidden": "true"
+  }, React.createElement(Ic, {
+    name: a.icon || 'alert'
+  })), React.createElement("div", {
+    className: "al-body"
+  }, (a.vehicle || a.plate) && React.createElement("div", {
+    className: "al-top"
+  }, a.vehicle && React.createElement("b", {
+    className: "al-name"
+  }, a.vehicle), a.plate && React.createElement("span", {
+    className: "al-chip",
+    dir: "ltr"
+  }, React.createElement(Plate, {
+    n: a.plate
+  }))), React.createElement("div", {
+    className: "al-msg"
+  }, a.text)));
+}
 const F = ({
   l,
   children
@@ -2134,7 +2292,9 @@ function SessionCard({
     className: "meta"
   }, "👤 ", nm(db.monitors, s.monitorId)), veh && React.createElement("span", {
     className: "meta"
-  }, "🚗 ", veh.plate), React.createElement("span", {
+  }, "🚗 ", React.createElement(Plate, {
+    n: veh.plate
+  })), React.createElement("span", {
     className: "sp"
   }), !isMon && React.createElement("button", {
     className: "b wa",
@@ -2954,13 +3114,19 @@ function CandidateModal({
     className: "empty"
   }, _t("ما كاين حتى حصة")))))), tab === 'pay' && c && React.createElement("div", null, React.createElement("div", {
     className: "grid"
-  }, React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("ثمن الباقة")), React.createElement("b", null, fmt(c.price))), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("المؤدى")), React.createElement("b", null, fmt(paidOf(db, c.id)))), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("الباقي")), React.createElement("b", null, fmt(Math.max(0, Number(c.price) - paidOf(db, c.id)))))), React.createElement("div", {
+  }, React.createElement(Stat, {
+    tone: "slate",
+    icon: "wallet",
+    label: _t("ثمن الباقة")
+  }, fmt(c.price)), React.createElement(Stat, {
+    tone: "ok",
+    icon: "check",
+    label: _t("المؤدى")
+  }, fmt(paidOf(db, c.id))), React.createElement(Stat, {
+    tone: "bad",
+    icon: "due",
+    label: _t("الباقي")
+  }, fmt(Math.max(0, Number(c.price) - paidOf(db, c.id))))), React.createElement("div", {
     className: "tw"
   }, React.createElement("table", null, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, _t("رقم")), React.createElement("th", null, _t("التاريخ")), React.createElement("th", null, _t("المبلغ")), React.createElement("th", null, _t("ملاحظة")), React.createElement("th", null))), React.createElement("tbody", null, db.payments.filter(p => p.cid === c.id).map(p => React.createElement("tr", {
     key: p.id
@@ -3255,7 +3421,7 @@ function Vehicles() {
     className: "meta"
   }, "—") : React.createElement("span", {
     className: 'bd ' + (d < 0 ? 'bad' : d <= 30 ? 'warn' : 'ok')
-  }, d < 0 ? _t('منتهي') : d + _t(' يوم'));
+  }, d < 0 ? _t('منتهي') : d === 0 ? _t('اليوم') : d === 1 ? _t('يوم واحد') : d + ' ' + _t('أيام'));
   return React.createElement("div", null, React.createElement("div", {
     className: "bar"
   }, React.createElement("button", {
@@ -3271,7 +3437,9 @@ function Vehicles() {
     className: "tw"
   }, React.createElement("table", null, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, _t("التسجيل")), React.createElement("th", null, _t("الموديل")), React.createElement("th", null, _t("التأمين")), React.createElement("th", null, _t("الفحص التقني")), React.createElement("th", null, _t("الضريبة")), React.createElement("th", null, _t("المصاريف")), React.createElement("th", null))), React.createElement("tbody", null, db.vehicles.map(v => React.createElement("tr", {
     key: v.id
-  }, React.createElement("td", null, React.createElement("b", null, v.plate)), React.createElement("td", null, v.model), React.createElement("td", null, v.insurance || '—', " ", badge(daysLeft(v.insurance))), React.createElement("td", null, v.visit || '—', " ", badge(daysLeft(v.visit))), React.createElement("td", null, v.tax || '—', " ", badge(daysLeft(v.tax))), React.createElement("td", null, fmt(db.expenses.filter(e => e.vehicleId === v.id).reduce((s, e) => s + Number(e.amount), 0))), React.createElement("td", {
+  }, React.createElement("td", null, React.createElement("b", null, React.createElement(Plate, {
+    n: v.plate
+  }))), React.createElement("td", null, v.model), React.createElement("td", null, v.insurance || '—', " ", badge(daysLeft(v.insurance))), React.createElement("td", null, v.visit || '—', " ", badge(daysLeft(v.visit))), React.createElement("td", null, v.tax || '—', " ", badge(daysLeft(v.tax))), React.createElement("td", null, fmt(db.expenses.filter(e => e.vehicleId === v.id).reduce((s, e) => s + Number(e.amount), 0))), React.createElement("td", {
     style: {
       whiteSpace: 'nowrap'
     }
@@ -3665,17 +3833,25 @@ function Caisse() {
     style: {
       marginBottom: 12
     }
-  }, React.createElement("div", {
-    className: "stat",
+  }, React.createElement(Stat, {
+    tone: "slate",
+    icon: "wallet",
+    label: _t('رصيد الافتتاح'),
     "data-oq-caisse-opening": ""
-  }, React.createElement("small", null, _t('رصيد الافتتاح')), React.createElement("b", null, fmtN(box.opening))), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t('مجموع الدخول')), React.createElement("b", null, fmtN(box.totals && box.totals.in))), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t('مجموع الخروج')), React.createElement("b", null, fmtN(box.totals && box.totals.out))), React.createElement("div", {
-    className: "stat",
+  }, fmtN(box.opening)), React.createElement(Stat, {
+    tone: "ok",
+    icon: "spend",
+    label: _t('مجموع الدخول')
+  }, fmtN(box.totals && box.totals.in)), React.createElement(Stat, {
+    tone: "warn",
+    icon: "spend",
+    label: _t('مجموع الخروج')
+  }, fmtN(box.totals && box.totals.out)), React.createElement(Stat, {
+    tone: "teal",
+    icon: "wallet",
+    label: _t('رصيد الإقفال'),
     "data-oq-caisse-balance": ""
-  }, React.createElement("small", null, _t('رصيد الإقفال')), React.createElement("b", null, fmtN(box.closing)))), React.createElement("div", {
+  }, fmtN(box.closing))), React.createElement("div", {
     className: "card"
   }, React.createElement("h3", null, _t('إضافة قيد')), React.createElement("div", {
     className: "fg"
@@ -4329,49 +4505,76 @@ function Dashboard() {
   const debt = db.candidates.reduce((s, c) => s + Math.max(0, Number(c.price) - paidOf(db, c.id)), 0);
   const active = db.candidates.filter(c => c.stage !== 'done').length;
   const alerts = [];
-  db.vehicles.forEach(v => [['insurance', _t('التأمين')], ['visit', _t('الفحص التقني')], ['tax', _t('الضريبة')]].forEach(k => {
+  const DOC_IC = {
+    insurance: 'shield',
+    visit: 'car',
+    tax: 'wallet'
+  };
+  db.vehicles.forEach(v => [['insurance', _t('التأمين'), 'm'], ['visit', _t('الفحص التقني'), 'm'], ['tax', _t('الضريبة'), 'f']].forEach(k => {
     const d = daysLeft(v[k[0]]);
     if (d !== null && d <= 30) alerts.push({
       lvl: d < 0 ? 'bad' : 'warn',
-      text: v.plate + ': ' + k[1] + (d < 0 ? _t(' منتهي منذ ') + -d + _t(' يوم') : _t(' ينتهي بعد ') + d + _t(' يوم'))
+      kind: k[0],
+      icon: DOC_IC[k[0]],
+      vehicle: (v.model || '').trim(),
+      plate: v.plate,
+      text: k[1] + ' — ' + expiryLabel(d, k[2])
     });
   }));
   db.candidates.forEach(c => {
     const a = absCount(db, c.id);
     if (a >= db.settings.absLimit) alerts.push({
       lvl: 'warn',
+      kind: 'absent',
+      icon: 'alert',
       text: _t('غياب متكرر: ') + c.name + ' (' + a + _t(' غيابات)')
     });
   });
   const pend = db.requests.filter(r => r.status === 'pending').length;
   if (pend) alerts.push({
     lvl: 'warn',
-    text: _t('عندك ') + pend + _t(' طلب تغيير فالانتظار')
+    kind: 'requests',
+    icon: 'swap',
+    text: pend === 1 ? _t('طلب تغيير واحد في الانتظار') : _t('لديك') + ' ' + pend + ' ' + _t('طلبات تغيير في الانتظار')
   });
   const rate = (() => {
     const e = db.candidates.flatMap(c => c.exams || []).filter(x => x.result === 'نجح' || x.result === 'رسب');
     return e.length ? Math.round(e.filter(x => x.result === 'نجح').length * 100 / e.length) + '%' : '—';
   })();
-  return React.createElement("div", null, React.createElement("div", {
-    className: "grid"
+  return React.createElement("div", {
+    "data-oq-dash": ""
   }, React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("مترشحون نشيطون")), React.createElement("b", null, active)), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("حصص اليوم")), React.createElement("b", null, todays.length)), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("نسبة النجاح")), React.createElement("b", null, rate)), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("مداخيل الشهر")), React.createElement("b", null, fmt(income))), user.role === 'manager' && React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("مصاريف الشهر")), React.createElement("b", null, fmt(exp))), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("المتأخرات")), React.createElement("b", null, fmt(debt)))), alerts.length > 0 && React.createElement("div", {
-    className: "card"
-  }, React.createElement("h3", null, _t("تنبيهات")), alerts.map((a, i) => React.createElement("div", {
+    className: "grid"
+  }, React.createElement(Stat, {
+    tone: "teal",
+    icon: "users",
+    label: _t("مترشحون نشيطون")
+  }, active), React.createElement(Stat, {
+    tone: "aqua",
+    icon: "cal",
+    label: _t("حصص اليوم")
+  }, todays.length), React.createElement(Stat, {
+    tone: "ok",
+    icon: "chart",
+    label: _t("نسبة النجاح")
+  }, rate), React.createElement(Stat, {
+    tone: "teal",
+    icon: "wallet",
+    label: _t("مداخيل الشهر")
+  }, fmt(income)), user.role === 'manager' && React.createElement(Stat, {
+    tone: "warn",
+    icon: "spend",
+    label: _t("مصاريف الشهر")
+  }, fmt(exp)), React.createElement(Stat, {
+    tone: "bad",
+    icon: "due",
+    label: _t("المتأخرات")
+  }, fmt(debt))), alerts.length > 0 && React.createElement("div", {
+    className: "card alerts-card"
+  }, React.createElement("h3", null, _t("تنبيهات")), alerts.map((a, i) => React.createElement(AlertItem, {
     key: i,
-    className: 'al ' + a.lvl
-  }, a.text))), React.createElement("h3", null, _t("حصص اليوم —"), " ", dayLbl(t)), todays.length ? todays.map(s => React.createElement(SessionCard, {
+    a: a
+  }))), React.createElement("h3", null, _t("حصص اليوم —"), " ", dayLbl(t)), todays.length ? todays.map(s => React.createElement(SessionCard, {
     key: s.id,
     s: s
   })) : React.createElement("div", {
@@ -4458,17 +4661,27 @@ function MyStats() {
   const s = monStats(db, user.id);
   return React.createElement("div", {
     className: "grid"
-  }, React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("ساعات هاد الشهر")), React.createElement("b", null, s.hoursMonth)), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("مجموع الساعات")), React.createElement("b", null, s.hoursTotal)), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("عدد المترشحين")), React.createElement("b", null, s.cands)), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("نسبة نجاح مترشحيني")), React.createElement("b", null, s.rate === null ? '—' : s.rate + '%')), React.createElement("div", {
-    className: "stat"
-  }, React.createElement("small", null, _t("غيابات سجلتها")), React.createElement("b", null, s.absences)));
+  }, React.createElement(Stat, {
+    tone: "aqua",
+    icon: "clock",
+    label: _t("ساعات هاد الشهر")
+  }, s.hoursMonth), React.createElement(Stat, {
+    tone: "teal",
+    icon: "clock",
+    label: _t("مجموع الساعات")
+  }, s.hoursTotal), React.createElement(Stat, {
+    tone: "teal",
+    icon: "users",
+    label: _t("عدد المترشحين")
+  }, s.cands), React.createElement(Stat, {
+    tone: "ok",
+    icon: "chart",
+    label: _t("نسبة نجاح مترشحيني")
+  }, s.rate === null ? '—' : s.rate + '%'), React.createElement(Stat, {
+    tone: "warn",
+    icon: "alert",
+    label: _t("غيابات سجلتها")
+  }, s.absences));
 }
 function PwRow({
   u
@@ -5541,7 +5754,7 @@ function TasksInbox() {
     if (it.sessionType) bits.push(typeOf(it.sessionType));
     if (it.instructor) bits.push(it.instructor);
     if (it.type === 'due_remind') bits.push(fmt(it.due) + (it.daysSilent != null ? ' · ' + _t('صامت منذ') + ' ' + it.daysSilent + ' ' + _t('يوماً') : ''));
-    if ((it.type === 'doc_insurance' || it.type === 'doc_visit' || it.type === 'doc_tax') && it.daysLeft != null) bits.push((it.daysLeft < 0 ? _t('منتهية منذ') + ' ' + Math.abs(it.daysLeft) : _t('تنتهي بعد') + ' ' + it.daysLeft) + ' ' + _t('يوماً'));
+    if ((it.type === 'doc_insurance' || it.type === 'doc_visit' || it.type === 'doc_tax') && it.daysLeft != null) bits.push(expiryLabel(it.daysLeft, it.type === 'doc_tax' ? 'f' : 'm'));
     if (it.type === 'hours_low' && it.hoursLeft != null) bits.push(_t('تبقّى') + ' ' + (window.OQHours ? OQHours.formatHours(it.hoursLeft) : it.hoursLeft) + ' ' + _t('ساعة'));
     if (it.type === 'manual' && it.overdue) bits.push(_t('متأخرة'));
     if (it.assigneeName) bits.push(it.assigneeName);
@@ -6066,7 +6279,55 @@ function App() {
       className: "hub-card",
       "data-oq-hub-item": x[0],
       onClick: () => setPage(x[0])
-    }, React.createElement("strong", null, x[1], badge(x[0])), React.createElement("span", null, _t('hub:' + x[0]))))))));
+    }, React.createElement("strong", null, x[1], badge(x[0])), React.createElement("span", null, _t('hub:' + x[0]))))))), React.createElement("nav", {
+      className: "tabbar",
+      "data-oq-tabbar": "",
+      "aria-label": _t('الأقسام')
+    }, prim.map(x => React.createElement("button", {
+      type: "button",
+      key: 't-' + x[0],
+      className: allowed === x[0] ? 'on' : '',
+      "data-oq-tab": x[0],
+      onClick: () => {
+        setPage(x[0]);
+        setMenuOpen(false);
+        setMoreOpen(false);
+      }
+    }, React.createElement("span", {
+      className: "tab-ic"
+    }, React.createElement(Ic, {
+      name: {
+        home: 'home',
+        candidates: 'users',
+        sessions: 'cal',
+        finance: 'wallet',
+        mycands: 'users',
+        tasks: 'check'
+      }[x[0]] || 'home',
+      s: 22
+    }), badge(x[0])), React.createElement("span", {
+      className: "tab-lbl"
+    }, {
+      home: mon ? _t('برنامجي') : _t('الرئيسية'),
+      candidates: _t('المترشحون'),
+      sessions: _t('الحصص'),
+      finance: _t('المالية'),
+      mycands: _t('مترشحيني'),
+      tasks: _t('المهام')
+    }[x[0]] || x[1]))), React.createElement("button", {
+      type: "button",
+      className: menuOpen ? 'on' : '',
+      "data-oq-tab": "more",
+      "aria-label": _t('المزيد'),
+      onClick: () => setMenuOpen(o => !o)
+    }, React.createElement("span", {
+      className: "tab-ic"
+    }, React.createElement(Ic, {
+      name: "menu",
+      s: 22
+    })), React.createElement("span", {
+      className: "tab-lbl"
+    }, _t('المزيد')))));
   })(), send && React.createElement(SendModal, {
     s: send.s,
     mode: send.mode,
@@ -6513,7 +6774,18 @@ window.OQ = OQ;
 function SyncBadge() {
   const [s, setS] = useState(OQ.status);
   const [open, setOpen] = useState(false);
-  useEffect(() => OQ.sub(setS), []);
+  const [show, setShow] = useState(OQ.status !== 'ok');
+  useEffect(() => OQ.sub(st => {
+    setS(st);
+    setShow(true);
+  }), []);
+  useEffect(() => {
+    if (s === 'ok' && !open) {
+      const t = setTimeout(() => setShow(false), 1600);
+      return () => clearTimeout(t);
+    }
+    setShow(true);
+  }, [s, open]);
   const M = {
     ok: ['#16a34a', _t('محفوظ')],
     saving: ['#d97706', _t('كيتسجل…')],
@@ -6521,14 +6793,11 @@ function SyncBadge() {
     auth: ['#dc2626', _t('خاص تعاود الدخول')],
     taken: ['#dc2626', _t('اسم المستخدم مستعمل من قبل')]
   }[s] || ['#64748b', s];
+  const compact = s === 'ok' && !open;
+  if (!show && !open) return null;
   return React.createElement("div", {
-    style: {
-      position: 'fixed',
-      bottom: 10,
-      insetInlineStart: 10,
-      zIndex: 50,
-      fontSize: 12
-    }
+    className: 'oq-sync' + (compact ? ' compact' : ''),
+    "data-oq-sync-wrap": ""
   }, open && React.createElement("div", {
     className: "card",
     style: {
@@ -6556,21 +6825,17 @@ function SyncBadge() {
     onClick: () => OQ.logoutSchool()
   }, _t('خروج'))), React.createElement("button", {
     type: "button",
+    className: "oq-sync-btn",
     "data-oq-sync": s,
-    onClick: () => s === 'auth' ? OQ.logoutSchool(true) : setOpen(!open),
-    style: {
-      background: '#fff',
-      border: '1px solid var(--bd)',
-      borderRadius: 999,
-      padding: '4px 10px',
-      cursor: 'pointer',
-      boxShadow: '0 1px 3px rgba(0,0,0,.08)'
-    }
+    "aria-label": M[1],
+    title: M[1],
+    onClick: () => s === 'auth' ? OQ.logoutSchool(true) : setOpen(!open)
   }, React.createElement("span", {
+    className: "oq-sync-dot",
     style: {
       color: M[0]
     }
-  }, "●"), " ", M[1]));
+  }, "●"), !compact && React.createElement("span", null, M[1])));
 }
 function OQSignOut() {
   useEffect(() => {
