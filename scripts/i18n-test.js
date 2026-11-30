@@ -74,12 +74,21 @@ const arabicLeft = page => page.evaluate(() => {
     await signIn('admin', '1234');
     await page.waitForSelector('.nav'); await page.waitForTimeout(300);
     t(`[${lang}] one sign-in goes straight to the app`, (await page.locator('.login').count()) === 0);
-    t(`[${lang}] header logout button translated`, (await page.locator('[data-oq-logout]').innerText()).includes({ ar: 'تسجيل الخروج', fr: 'Déconnexion', en: 'Log out' }[lang]));
-    const navCount = await page.locator('.nav button').count();
+    t(`[${lang}] header logout button translated`, (await page.locator('[data-oq-logout]').getAttribute('aria-label') || '').includes({ ar: 'تسجيل الخروج', fr: 'Déconnexion', en: 'Log out' }[lang]));
+    const clickNav = async (b) => {
+      if (await b.isVisible()) { await b.click(); return; }
+      const more = page.locator('[data-oq-nav-more]');
+      if (await more.isVisible()) { await more.click(); await b.click(); return; }
+      const toggle = page.locator('[data-oq-nav-toggle]');
+      if (await toggle.isVisible()) { await toggle.click(); await b.click(); return; }
+      await b.click();
+    };
+    const navBtns = page.locator('.nav button[data-oq-nav-item]');
+    const navCount = await navBtns.count();
     for (let i = 0; i < navCount; i++) {
-      const b = page.locator('.nav button').nth(i); const name = (await b.innerText()).trim();
+      const b = navBtns.nth(i); const name = (await b.innerText()).trim();
       const navKey = await b.getAttribute('data-oq-nav-item');
-      await b.click(); await page.waitForTimeout(150);
+      await clickNav(b); await page.waitForTimeout(150);
       add('page ' + name, await arabicLeft(page));
       const tabs = page.locator('.wrap .tabs button'); const tc = await tabs.count();
       for (let k = 0; k < tc; k++) { await tabs.nth(k).click(); await page.waitForTimeout(100); add('page ' + name + ' / tab ' + (await tabs.nth(k).innerText()).trim(), await arabicLeft(page));
@@ -114,8 +123,8 @@ const arabicLeft = page => page.evaluate(() => {
     await page.evaluate(() => OQ.logoutSchool(true)); await page.waitForSelector('[data-oq-signin]', { timeout: 15000 });
     add('sign-in (after logout)', await arabicLeft(page));
     await signIn('karim', '1234');
-    await page.waitForSelector('.nav'); const mn = await page.locator('.nav button').count();
-    for (let i = 0; i < mn; i++) { const b = page.locator('.nav button').nth(i); const name = (await b.innerText()).trim(); await b.click(); await page.waitForTimeout(150); add('monitor ' + name, await arabicLeft(page));
+    await page.waitForSelector('.nav'); const monBtns = page.locator('.nav button[data-oq-nav-item]'); const mn = await monBtns.count();
+    for (let i = 0; i < mn; i++) { const b = monBtns.nth(i); const name = (await b.innerText()).trim(); await clickNav(b); await page.waitForTimeout(150); add('monitor ' + name, await arabicLeft(page));
       const tabs = page.locator('.wrap .tabs button'); const tc = await tabs.count(); for (let k = 0; k < tc; k++) { await tabs.nth(k).click(); await page.waitForTimeout(100); add('monitor ' + name + ' / tab ' + k, await arabicLeft(page)); } }
     // sync badge menu
     await page.click('[data-oq-sync]'); add('sync badge', await arabicLeft(page));

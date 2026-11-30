@@ -29,8 +29,27 @@ h1,h2,h3,.stat b{font-family:Outfit,Tajawal,sans-serif}
 .lk{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 18px}
 .lk .tag{color:var(--m);font-size:13px}
 input:focus,select:focus,textarea:focus{outline:2px solid #2DD4BF;border-color:var(--p)}
-.top .u{display:flex;gap:8px;align-items:center;font-size:13px}
-.nav{display:flex;gap:4px;overflow-x:auto;background:var(--p2);padding:6px 10px;position:sticky;top:0;z-index:5}
+.top .u{display:flex;gap:6px;align-items:center;font-size:13px}
+.top-actions{display:flex;align-items:center;gap:2px}
+.top-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer}
+.top-icon:hover,.top-icon:focus-visible{background:rgba(255,255,255,.16);outline:2px solid #2DD4BF;outline-offset:1px}
+.top-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top-icon .cnt{position:absolute;top:3px;inset-inline-end:3px;min-width:16px;height:16px;padding:0 4px;display:flex;align-items:center;justify-content:center;background:var(--bad);color:#fff;border-radius:8px;font-size:10px;line-height:1;font-weight:700}
+.nav{display:flex;gap:4px;align-items:center;overflow:visible;background:var(--p2);padding:6px 10px;position:sticky;top:0;z-index:5}
+.nav-more{position:relative;margin-inline-start:2px}
+.nav-more-btn{background:none;border:0;color:#cbd5e1;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;font-weight:500}
+.nav-more-btn:hover,.nav.more-open .nav-more-btn{background:rgba(255,255,255,.12);color:#fff}
+.nav-more-menu{display:none;position:absolute;top:calc(100% + 6px);inset-inline-start:0;min-width:240px;max-width:min(360px,90vw);background:var(--p2);border-radius:12px;padding:6px;box-shadow:0 14px 32px rgba(15,23,42,.35);z-index:8;flex-direction:column;gap:2px}
+.nav.more-open .nav-more-menu{display:flex}
+.nav-more-menu button{width:100%;text-align:start;white-space:normal}
+.hub{margin-top:18px}
+.hub-h{margin:0 0 12px}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.hub-card{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:start;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;cursor:pointer;color:inherit}
+.hub-card:hover,.hub-card:focus-visible{border-color:rgba(15,118,110,.4);box-shadow:0 14px 30px -18px rgba(15,118,110,.45);outline:none}
+.hub-card strong{font-family:Outfit,Tajawal,sans-serif;font-size:16px;font-weight:700}
+.hub-card span{color:var(--m);font-size:14px;font-weight:400;line-height:1.45}
+.hub-card .cnt{margin-inline-start:6px}
 .nav button{background:none;border:0;color:#cbd5e1;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;font-weight:500}
 .nav button.on{background:#fff;color:var(--p2)}
 .nav .cnt{background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-inline-start:4px}
@@ -106,9 +125,13 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:900px){
   .nav-toggle{display:inline-flex}
   .top{flex-wrap:nowrap;gap:8px;padding:8px 10px;align-items:center}
-  .top .u{gap:6px;font-size:12px}
-  .top .u>span{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .top .u button{min-height:44px;padding:8px 10px}
+  .top .u{gap:4px;font-size:12px;flex:none}
+  .top-icon{width:44px;height:44px;min-width:44px;min-height:44px}
+  .brand{flex:1;min-width:0;overflow:hidden}
+  .brand small{display:none}
+  .hub{display:none}
+  .nav-more-btn{display:none!important}
+  .nav-more,.nav-more-menu{display:contents}
   .nav{display:flex;flex-direction:column;align-items:stretch;gap:4px;position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(270px,75vw);max-width:270px;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 10px 24px;z-index:40;transform:translateX(-120%);transition:transform .2s ease;box-shadow:none}
   html[dir=rtl] .nav{transform:translateX(120%)}
   .nav.open,html[dir=rtl] .nav.open{transform:none;box-shadow:0 0 24px rgba(15,23,42,.25)}
@@ -134,8 +157,6 @@ html,body{max-width:100%;overflow-x:hidden}
   .narsa-actions .b{width:100%;justify-content:center;font-weight:700}
 }
 @media(min-width:901px) and (max-width:1100px){
-  .nav{flex-wrap:wrap}
-  .nav button{padding:8px 10px}
   .wrap{padding:14px 16px}
 }
 </style>
@@ -730,6 +751,68 @@ Object.assign(DICT.en,{
   "عرض":"Show",
   "طباعة السجل":"Print the register",
   "يستند السجل إلى المادة 22 من دفتر التحملات المرفق بقرار 271-13.":"This register follows article 22 of the specifications annexed to order 271-13."
+});
+
+Object.assign(DICT.fr,{
+  "المزيد":"Plus",
+  "الأقسام":"Rubriques",
+  "المساعدة":"Aide",
+  "الحساب":"Compte",
+  "إذا احتجت إلى مساعدة في استعمال Otoqol، تواصل معنا:":"Si vous avez besoin d’aide pour utiliser Otoqol, contactez-nous :",
+  "hub:tasks":"Suivi et exécution des tâches de l’équipe",
+  "hub:candidates":"Dossiers des candidats, leurs étapes et leurs examens",
+  "hub:sessions":"Planification des séances et relevé des présences",
+  "hub:monitors":"Comptes des moniteurs, leurs plannings et leurs statistiques",
+  "hub:vehicles":"Parc automobiles et alertes d’assurance et de visite technique",
+  "hub:finance":"Paiements, impayés, dépenses et rapport mensuel",
+  "hub:caisse":"Journal de caisse et clôture du jour",
+  "hub:registre":"Registre officiel d’inscription des candidats",
+  "hub:dues":"Créances et soldes restants des candidats",
+  "hub:requests":"Demandes de changement de séance des moniteurs",
+  "hub:bookings":"Demandes de réservation reçues de l’espace candidat",
+  "hub:notifs":"Notifications et alertes de l’école",
+  "hub:settings":"Paramètres de l’école et du compte",
+  "hub:mycands":"Vos candidats et le suivi de leur progression",
+  "hub:mystats":"Statistiques de vos séances et de vos présences"
+});
+Object.assign(DICT.en,{
+  "المزيد":"More",
+  "الأقسام":"Sections",
+  "المساعدة":"Help",
+  "الحساب":"Account",
+  "إذا احتجت إلى مساعدة في استعمال Otoqol، تواصل معنا:":"If you need help using Otoqol, contact us:",
+  "hub:tasks":"Track and complete the team’s tasks",
+  "hub:candidates":"Candidate files, stages and exams",
+  "hub:sessions":"Lesson scheduling and attendance",
+  "hub:monitors":"Instructor accounts, schedules and statistics",
+  "hub:vehicles":"The school fleet, and insurance and inspection alerts",
+  "hub:finance":"Payments, arrears, expenses and the monthly report",
+  "hub:caisse":"Cash journal and end-of-day close",
+  "hub:registre":"Official candidate enrolment register",
+  "hub:dues":"Amounts still owed by candidates",
+  "hub:requests":"Lesson-change requests from instructors",
+  "hub:bookings":"Booking requests from the candidate portal",
+  "hub:notifs":"School notifications and alerts",
+  "hub:settings":"School and account settings",
+  "hub:mycands":"Your candidates and their progress",
+  "hub:mystats":"Your lesson and attendance statistics"
+});
+Object.assign(DICT_AR,{
+  "hub:tasks":"متابعة مهام الفريق وتنفيذها",
+  "hub:candidates":"ملفات المترشحين ومراحلهم وامتحاناتهم",
+  "hub:sessions":"برمجة الحصص وتسجيل الحضور والغياب",
+  "hub:monitors":"حسابات المدربين وبرامجهم وإحصائياتهم",
+  "hub:vehicles":"أسطول السيارات وتنبيهات التأمين والفحص التقني",
+  "hub:finance":"الدفعات والمتأخرات والمصاريف والتقرير الشهري",
+  "hub:caisse":"يومية الصندوق وإقفال اليوم",
+  "hub:registre":"سجل التسجيل الرسمي للمترشحين",
+  "hub:dues":"المستحقات والمبالغ المتبقية على المترشحين",
+  "hub:requests":"طلبات تغيير الحصص من المدربين",
+  "hub:bookings":"طلبات الحجز الواردة من بوابة المترشحين",
+  "hub:notifs":"إشعارات المدرسة والتنبيهات",
+  "hub:settings":"إعدادات المدرسة والحساب",
+  "hub:mycands":"مترشحوك وتتبع تقدمهم",
+  "hub:mystats":"إحصائيات حصصك وحضورك"
 });
 const _t=s=>{if(typeof s!=='string')return s;if(LANG==='ar'){if(DICT_AR[s]!==undefined)return DICT_AR[s];const a=s.match(/^(\s*)([\s\S]*?)(\s*)$/);return a[2]&&DICT_AR[a[2]]!==undefined?a[1]+DICT_AR[a[2]]+a[3]:s;}const d=DICT[LANG];if(d[s]!==undefined)return d[s];const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);if(m[2]&&d[m[2]]!==undefined)return m[1]+d[m[2]]+m[3];return s;};
 const lbl=o=>new Proxy(o,{get:(o2,k)=>(typeof k==='string'&&Object.prototype.hasOwnProperty.call(o2,k))?_t(o2[k]):o2[k]});
@@ -2099,13 +2182,30 @@ function App(){
   const [send,setSend]=useState(null);
   const [lang,setLangS]=useState(LANG);
   const [menuOpen,setMenuOpen]=useState(false);
+  const [moreOpen,setMoreOpen]=useState(false);
+  const [helpOpen,setHelpOpen]=useState(false);
   const [portalPend,setPortalPend]=useState(0);
   const [taskCount,setTaskCount]=useState(0);
   const setLang=l=>{LANG=l;try{localStorage.setItem('ae_lang',l);}catch(e){}setLangS(l);};
   useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';},[lang]);
   useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}OQ.changed(db);},[db]);
   useEffect(()=>OQ.bind(setDb),[]);
-  useEffect(()=>{setMenuOpen(false);},[page]);
+  useEffect(()=>{setMenuOpen(false);setMoreOpen(false);setHelpOpen(false);},[page]);
+  useEffect(()=>{
+    if(!moreOpen)return;
+    const on=e=>{if(!e.target.closest || !e.target.closest('.nav-more'))setMoreOpen(false);};
+    document.addEventListener('mousedown',on);
+    return ()=>document.removeEventListener('mousedown',on);
+  },[moreOpen]);
+  useEffect(()=>{
+    const onKey=e=>{
+      if(e.key!=='Escape')return;
+      if(helpOpen){setHelpOpen(false);return;}
+      if(moreOpen){setMoreOpen(false);return;}
+    };
+    document.addEventListener('keydown',onKey);
+    return ()=>document.removeEventListener('keydown',onKey);
+  },[helpOpen,moreOpen]);
   useEffect(()=>{
     if(!menuOpen)return;
     const onKey=e=>{if(e.key==='Escape')setMenuOpen(false);};
@@ -2205,12 +2305,20 @@ function App(){
     <div className="top">
       <button type="button" className="nav-toggle" data-oq-nav-toggle="" aria-expanded={menuOpen} aria-controls="oq-nav" aria-label={menuOpen?_t('إغلاق القائمة'):_t('القائمة')} onClick={()=>setMenuOpen(o=>!o)}>{menuOpen?'✕':'☰'}</button>
       <h1 className="brand"><Wordmark h={30}/>{db.settings.school&&db.settings.school!=='Otoqol'&&<small>{db.settings.school}</small>}</h1>
-      <div className="u"><span>{_t(user.name)}{user.role==='monitor'?' ('+_t('مونيتور')+')':''}</span><button type="button" data-oq-logout="" onClick={logout} style={{background:'#fff',color:'var(--p2)',border:0,borderRadius:8,padding:'6px 12px',fontWeight:700,cursor:'pointer',fontSize:13}}>⎋ {_t('تسجيل الخروج')}</button></div>
+      <div className="u"><div className="top-actions">
+        <button type="button" className="top-icon" data-oq-help="" title={_t('المساعدة')} aria-label={_t('المساعدة')} onClick={()=>{setHelpOpen(true);setMoreOpen(false);setMenuOpen(false);}}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.6 2.6 0 1 1 3.3 2.5c-.7.3-1.2.9-1.2 1.7"/><path d="M11.5 16.5h1"/></svg></button>
+        <button type="button" className="top-icon" data-oq-account="" title={_t(user.name)+(user.role==='monitor'?' ('+_t('مونيتور')+')':'')+' — '+_t('الحساب')} aria-label={_t('الحساب')} onClick={()=>{setPage('settings');setMoreOpen(false);setMenuOpen(false);}}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.3"/><path d="M5.2 19.2c1.3-3.3 3.8-5 6.8-5s5.5 1.7 6.8 5"/></svg></button>
+        <button type="button" className="top-icon" data-oq-bell="" title={_t('الإشعارات')} aria-label={_t('الإشعارات')} onClick={()=>{setPage('notifs');setMoreOpen(false);setMenuOpen(false);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 9.2a5.8 5.8 0 1 1 11.6 0c0 6.2 2.4 6.6 2.4 8.3H3.8c0-1.7 2.4-2.1 2.4-8.3"/><path d="M10 19.6a2 2 0 0 0 4 0"/></svg>{unread>0&&<span className="cnt">{unread}</span>}</button>
+        <button type="button" className="top-icon" data-oq-logout="" title={_t('تسجيل الخروج')} aria-label={_t('تسجيل الخروج')} onClick={logout}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8"/><path d="M7.4 5.6a8 8 0 1 0 9.2 0"/></svg></button>
+      </div></div>
     </div>
     <div className={'nav-back'+(menuOpen?' on':'')} data-oq-nav-back="" onClick={()=>setMenuOpen(false)}></div>
-    <div className={'nav'+(menuOpen?' open':'')} id="oq-nav" data-oq-nav="">{NAV.map(x=><button key={x[0]} className={allowed===x[0]?'on':''} data-oq-nav-item={x[0]} onClick={()=>{setPage(x[0]);setMenuOpen(false);}}>{x[1]}{x[0]==='notifs'&&unread>0&&<span className="cnt">{unread}</span>}{x[0]==='requests'&&pend>0&&<span className="cnt">{pend}</span>}{x[0]==='bookings'&&portalPend>0&&<span className="cnt" data-oq-portal-pend="">{portalPend}</span>}{x[0]==='tasks'&&taskCount>0&&<span className="cnt" data-oq-task-count="">{taskCount}</span>}</button>)}</div>
-    <div className="wrap" key={allowed}>{PAGES[allowed]}</div>
+    {(()=>{const PRIMARY=({manager:['home','candidates','sessions','finance'],secretary:['home','candidates','sessions','finance'],monitor:['home','mycands','tasks']})[user.role]||['home'];const prim=NAV.filter(x=>PRIMARY.includes(x[0]));const extra=NAV.filter(x=>!PRIMARY.includes(x[0]));const badge=id=>(<>{id==='notifs'&&unread>0&&<span className="cnt">{unread}</span>}{id==='requests'&&pend>0&&<span className="cnt">{pend}</span>}{id==='bookings'&&portalPend>0&&<span className="cnt" data-oq-portal-pend="">{portalPend}</span>}{id==='tasks'&&taskCount>0&&<span className="cnt" data-oq-task-count="">{taskCount}</span>}</>);const btn=x=><button key={x[0]} type="button" className={allowed===x[0]?'on':''} data-oq-nav-item={x[0]} onClick={()=>{setPage(x[0]);setMenuOpen(false);setMoreOpen(false);}}>{x[1]}{badge(x[0])}</button>;return <>
+    <div className={'nav'+(menuOpen?' open':'')+(moreOpen?' more-open':'')} id="oq-nav" data-oq-nav="">{prim.map(btn)}{extra.length>0&&<div className="nav-more"><button type="button" className="nav-more-btn" data-oq-nav-more="" aria-expanded={moreOpen} aria-label={_t('المزيد')} onClick={e=>{e.stopPropagation();setMoreOpen(o=>!o);}}>{_t('المزيد')} ▾</button><div className="nav-more-menu" data-oq-nav-more-menu="">{extra.map(btn)}</div></div>}</div>
+    <div className="wrap" key={allowed}>{PAGES[allowed]}{allowed==='home'&&<div className="hub" data-oq-hub=""><h3 className="hub-h">{_t('الأقسام')}</h3><div className="hub-grid">{NAV.filter(x=>x[0]!=='home').map(x=><button type="button" key={x[0]} className="hub-card" data-oq-hub-item={x[0]} onClick={()=>setPage(x[0])}><strong>{x[1]}{badge(x[0])}</strong><span>{_t('hub:'+x[0])}</span></button>)}</div></div>}</div>
+    </>;})()}
     {send&&<SendModal s={send.s} mode={send.mode} onClose={()=>setSend(null)}/>}
+    {helpOpen&&<div className="ov" data-oq-help-modal="" onClick={()=>setHelpOpen(false)}><div className="md" onClick={e=>e.stopPropagation()}><div className="mh"><h3>{_t('المساعدة')}</h3><button type="button" className="x" aria-label={_t('إلغاء')} onClick={()=>setHelpOpen(false)}>✕</button></div><p>{_t('إذا احتجت إلى مساعدة في استعمال Otoqol، تواصل معنا:')}</p><div className="row" style={{flexDirection:'column',alignItems:'stretch',gap:8}}><a className="b" href="https://wa.me/212716396333" target="_blank" rel="noopener noreferrer">WhatsApp — +212 716-396333</a><a className="b" href="mailto:contact.otoqol@gmail.com">contact.otoqol@gmail.com</a><a className="b" href="https://instagram.com/otoqol_officiel" target="_blank" rel="noopener noreferrer">Instagram — @otoqol_officiel</a><a className="b" href="https://otoqol.com" target="_blank" rel="noopener noreferrer">otoqol.com</a></div></div></div>}
   </Ctx.Provider>;
 }
 class Boundary extends React.Component{

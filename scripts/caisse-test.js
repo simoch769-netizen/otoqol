@@ -1,6 +1,7 @@
 // Daily caisse + accounting export: unit + API + Playwright (journal, close, export, phone).
 // node scripts/caisse-test.js
 'use strict';
+const { clickNavItem, clickNavText } = require('./click-nav');
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const caisse = require('../src/caisse');
 
@@ -232,7 +233,7 @@ function seed() {
     await page.fill('[data-oq-signin] input[name=password]', 'MgrPass1');
     await page.click('[data-oq-signin] button.b.pri');
     await page.waitForSelector('.nav', { timeout: 20000 });
-    await page.locator('[data-oq-nav-item="caisse"]').click();
+    await clickNavItem(page, 'caisse');
     await page.waitForSelector('[data-oq-caisse]', { timeout: 15000 });
     await page.fill('[data-oq-caisse-from]', '2026-11-26');
     await page.fill('[data-oq-caisse-to]', '2026-11-26');

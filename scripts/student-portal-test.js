@@ -1,6 +1,7 @@
 // Student portal: unit + API isolation + Playwright happy path.
 // node scripts/student-portal-test.js
 'use strict';
+const { clickNavItem, clickNavText } = require('./click-nav');
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const portal = require('../src/portal');
 
@@ -274,7 +275,7 @@ function seedData() {
     await sp.fill('[data-oq-signin] input[name=password]', 'MgrPass1');
     await sp.click('[data-oq-signin] button.b.pri');
     await sp.waitForSelector('.nav', { timeout: 20000 });
-    await sp.locator('.nav button', { hasText: 'طلبات الحجز' }).click();
+    await clickNavText(sp, 'طلبات الحجز');
     await sp.waitForSelector('[data-oq-booking-approve]', { timeout: 15000 });
     await sp.screenshot({ path: path.join(OUT, 'staff-requests.png') });
     await sp.click('[data-oq-booking-approve]');

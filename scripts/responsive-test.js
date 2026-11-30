@@ -119,6 +119,11 @@ async function signIn(page, base, user, pass) {
       const toggleDisplay = await toggle.evaluate(el => getComputedStyle(el).display);
       if (v.width <= 900) {
         t(label + ' shows hamburger', toggleDisplay !== 'none');
+        const hubHidden = await page.locator('[data-oq-hub]').evaluate(el => getComputedStyle(el).display === 'none').catch(() => true);
+        t(label + ' home hub is hidden', hubHidden);
+        const moreHidden = await page.locator('[data-oq-nav-more]').evaluate(el => getComputedStyle(el).display === 'none');
+        t(label + ' More button is hidden', moreHidden);
+        t(label + ' header has icon logout', await page.locator('.top-icon[data-oq-logout]').isVisible());
         const navTransform = await page.locator('[data-oq-nav]').evaluate(el => getComputedStyle(el).transform);
         t(label + ' drawer starts closed', !/\bopen\b/.test(await page.locator('[data-oq-nav]').getAttribute('class') || '') && navTransform !== 'none');
         await toggle.click();
@@ -130,6 +135,11 @@ async function signIn(page, base, user, pass) {
       } else {
         t(label + ' hides hamburger', toggleDisplay === 'none');
         t(label + ' top nav is visible', await page.locator('[data-oq-nav]').evaluate(el => getComputedStyle(el).display) !== 'none');
+        const navScroll = await page.locator('[data-oq-nav]').evaluate(el => el.scrollWidth - el.clientWidth);
+        t(label + ' nav has no horizontal scrollbar', navScroll <= 1, 'scroll ' + navScroll);
+        t(label + ' home hub is visible', await page.locator('[data-oq-hub]').isVisible());
+        t(label + ' More button is visible', await page.locator('[data-oq-nav-more]').isVisible());
+        t(label + ' header has icon logout', await page.locator('.top-icon[data-oq-logout]').isVisible());
         await page.locator('.nav button', { hasText: 'المترشحون' }).click();
       }
 

@@ -1,6 +1,7 @@
 // Debt reminders: unit + API + Playwright happy path.
 // node scripts/dues-test.js
 'use strict';
+const { clickNavItem, clickNavText } = require('./click-nav');
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const dues = require('../src/dues');
 
@@ -221,7 +222,7 @@ function sample(today) {
     await page.fill('[data-oq-signin] input[name=password]', 'MgrPass1');
     await page.click('[data-oq-signin] button.b.pri');
     await page.waitForSelector('.nav', { timeout: 20000 });
-    await page.locator('.nav button', { hasText: 'المستحقات' }).click();
+    await clickNavText(page, 'المستحقات');
     await page.waitForSelector('[data-oq-dues-table]', { timeout: 15000 });
     const row = page.locator('[data-oq-debtor=c1]');
     t('UI: unpaid student appears', await row.count() === 1);

@@ -1,3 +1,4 @@
+const { clickNavItem, clickNavText } = require('./click-nav');
 // Headless browser test. Needs: npm i playwright-core (or playwright) and Chrome/Chromium.
 // node scripts/browser-test.js [baseUrl]
 // Expects: the install's school "demo" (password Demo2026!) with NO data yet.
@@ -17,7 +18,7 @@ async function signIn(page, base, user, pass, opts = {}) {
   await page.click('[data-oq-signin] button.b.pri');
 }
 async function setSchoolName(page, name) {
-  await page.click('.nav button:has-text("الإعدادات")');
+  await clickNavItem(page, 'settings');
   const f = page.locator('label.f:has-text("اسم المدرسة") input'); await f.fill(name);
   await page.locator('.card:has-text("اسم المدرسة") button.b.pri').click();
 }
@@ -50,7 +51,7 @@ const waitSaved = page => page.waitForSelector('[data-oq-sync=ok]', { timeout: 1
   // second device: concurrent edits merge instead of overwriting
   const Bc = await browser.newContext(); const pb = await Bc.newPage();
   await signIn(pb, B, 'admin', 'Demo2026!'); await pb.waitForSelector('.nav', { timeout: 20000 }); await waitSaved(pb);
-  await pa.click('.nav button:has-text("الإعدادات")');
+  await clickNavItem(pa, 'settings');
   await pa.locator('label.f:has-text("عدد الغيابات") input').fill('7'); await pa.locator('.card:has-text("اسم المدرسة") button.b.pri').click();
   await pa.waitForTimeout(300); await waitSaved(pa);
   await setSchoolName(pb, 'مدرسة النجاح 2'); await pb.waitForTimeout(300); await waitSaved(pb);
@@ -65,7 +66,7 @@ const waitSaved = page => page.waitForSelector('[data-oq-sync=ok]', { timeout: 1
   t('reload: session + app user remembered', (await pa.locator('[data-oq-signin]').count()) === 0);
 
   // header logout button, from a non-home screen -> back to the single screen
-  await pa.click('.nav button:has-text("المالية")'); await waitSaved(pa);
+  await clickNavItem(pa, 'finance'); await waitSaved(pa);
   await pa.click('.top [data-oq-logout]'); await pa.waitForSelector('[data-oq-signin]', { timeout: 15000 });
   t('header logout (from Finance) -> sign-in screen, still at /app', new URL(pa.url()).pathname === '/app');
   t('sign-in screen: username + password only', (await pa.locator('[data-oq-signin] input').count()) === 2 && (await pa.locator('[data-oq-signin] [data-oq-school]').count()) === 0);

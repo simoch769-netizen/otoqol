@@ -1,6 +1,7 @@
 // Staff to-do inbox: unit + API roles + Playwright (desktop + phone).
 // node scripts/tasks-inbox-test.js
 'use strict';
+const { clickNavItem, clickNavText } = require('./click-nav');
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const tasks = require('../src/tasks');
 
@@ -332,7 +333,7 @@ function patchData(dbFile, fn) {
     await page.waitForSelector('[data-oq-task-count]', { timeout: 15000 });
     const badge = Number(await page.locator('[data-oq-task-count]').innerText());
     t('UI: nav badge shows a count', badge > 0, String(badge));
-    await page.locator('[data-oq-nav-item="tasks"]').click();
+    await clickNavItem(page, 'tasks');
     await page.waitForSelector('[data-oq-tasks]', { timeout: 15000 });
     await page.waitForSelector('[data-oq-task-item]', { timeout: 15000 });
     const itemCount = await page.locator('[data-oq-task-item]').count();
@@ -371,7 +372,7 @@ function patchData(dbFile, fn) {
       return { w: Math.round(r.width), open: nav.classList.contains('open') };
     });
     t('UI: phone drawer about 270px', drawer.open && drawer.w <= 280 && drawer.w >= 200, JSON.stringify(drawer));
-    await page.locator('[data-oq-nav-item="tasks"]').click();
+    await clickNavItem(page, 'tasks');
     await page.waitForSelector('[data-oq-tasks]', { timeout: 10000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     t('UI: mobile no serious horizontal overflow', overflow <= 8, String(overflow));

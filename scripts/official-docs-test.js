@@ -288,14 +288,13 @@ function seed() {
       await page.waitForTimeout(800);
       const navHasReg = await page.getByText('سجل التسجيل', { exact: false }).count();
       t('staff nav shows the enrolment register', navHasReg > 0, 'count=' + navHasReg);
-      const tab = page.locator('button:has-text("سجل التسجيل")').first();
-      if (await tab.count()) await tab.click();
+      const { clickNavItem, clickNavText } = require('./click-nav');
+      await clickNavText(page, 'سجل التسجيل');
       await page.waitForSelector('[data-oq-registre]', { timeout: 10000 });
       const bodyTxt = await page.locator('[data-oq-registre]').innerText();
       t('registre page lists Youssef and Omar', /Youssef Alami/.test(bodyTxt) && /Omar Tazi/.test(bodyTxt));
 
-      const settingsBtn = page.locator('button:has-text("الإعدادات")').first();
-      if (await settingsBtn.count()) await settingsBtn.click();
+      await clickNavItem(page, 'settings');
       await page.waitForTimeout(500);
       const visibleLog = await page.locator('h3', { hasText: 'سجل العمليات' }).count();
       t('settings no longer shows the activity log card', visibleLog === 0, 'count=' + visibleLog);

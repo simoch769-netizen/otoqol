@@ -2,6 +2,7 @@
 // Starts its own server + temp DB with capture SMTP.
 // node scripts/forgot-password-screens.js
 'use strict';
+const { clickNavItem, clickNavText } = require('./click-nav');
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 let pw;
 try { pw = require('playwright-core'); } catch (e1) {
@@ -91,7 +92,7 @@ const seed = () => ({
       await page.waitForSelector('.nav', { timeout: 20000 });
       // settings is the last manager nav item; click by label in current language
       const settingsLbl = lang === 'fr' ? 'Paramètres' : 'الإعدادات';
-      await page.click(`.nav button:has-text("${settingsLbl}")`);
+      await clickNavItem(page, 'settings');
       await page.waitForSelector('[data-oq-user-email=admin]', { timeout: 10000 });
       await page.locator('[data-oq-team-accounts]').scrollIntoViewIfNeeded();
       const p4 = path.join(SHOTS, `forgot-${lang}-4-settings-email.png`);

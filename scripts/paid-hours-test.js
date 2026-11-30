@@ -1,6 +1,7 @@
 // Paid-hours booking block: unit + API + Playwright (staff override, portal, phone).
 // node scripts/paid-hours-test.js
 'use strict';
+const { clickNavItem, clickNavText } = require('./click-nav');
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const hours = require('../src/hours');
 
@@ -255,7 +256,7 @@ function futureSession(cid, id, extra) {
     await page.waitForSelector('.nav', { timeout: 20000 });
     const hasHours = await page.evaluate(() => !!window.OQHours);
     t('UI: OQHours loaded in the staff app', hasHours);
-    await page.locator('[data-oq-nav-item="candidates"]').click();
+    await clickNavItem(page, 'candidates');
     await page.waitForSelector('tr.cl', { timeout: 15000 });
     await page.locator('tr.cl', { hasText: 'Blocked Student' }).click();
     await page.waitForSelector('.md', { timeout: 10000 });
@@ -268,7 +269,7 @@ function futureSession(cid, id, extra) {
     t('UI: warning banner when 2 hours left', await page.locator('[data-oq-hours-banner="warn"]').count() === 1);
     await page.locator('.md .mh button.x').click();
 
-    await page.locator('[data-oq-nav-item="sessions"]').click();
+    await clickNavItem(page, 'sessions');
     await page.waitForTimeout(200);
     const tom = await page.evaluate(() => {
       const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());

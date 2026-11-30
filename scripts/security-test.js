@@ -1,3 +1,4 @@
+const { clickNavItem, clickNavText } = require('./click-nav');
 // Security regression tests. Starts its own server (production mode, default rate limits, temp DB).
 // node scripts/security-test.js            (port 4100; needs playwright-core + Chrome for the XSS check, else skipped)
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
@@ -162,7 +163,7 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
       const fresh = await signin('admin', '1234', nextIp());
       await ctx.addCookies([{ name: 'otq_sess', value: fresh.ck.split('=')[1], url: B, httpOnly: true, sameSite: 'Strict' }]);
       await page.goto(B + '/app'); await page.waitForSelector('.nav', { timeout: 30000 });
-      await page.click('.nav button:has-text("المترشحون")'); await page.waitForTimeout(400);
+      await clickNavItem(page, 'candidates'); await page.waitForTimeout(400);
       const shown = await page.locator('text=<img src=x').count();
       await page.locator('tr.cl').first().click(); await page.waitForTimeout(200);
       const tabs = page.locator('.md .tabs button'); for (let k = 0; k < await tabs.count(); k++) { await tabs.nth(k).click(); await page.waitForTimeout(100);
