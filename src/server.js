@@ -705,9 +705,38 @@ docs.install(app, { store, auth, cachedData });
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 const PUBLIC = path.join(__dirname, '..', 'public');
+const fs = require('fs');
 // the app lives at /app (any /app/... path too, so a refresh never 404s); the landing page is /
 const sendApp = (req, res) => { res.set('Cache-Control', 'no-cache'); res.set('X-Robots-Tag', 'noindex'); res.sendFile(path.join(PUBLIC, 'app', 'index.html')); };
-app.get(['/app', '/app/', '/app/{*rest}'], sendApp);
+function sendAppOrFile(req, res, next) {
+  let rest = req.params.rest;
+  if (Array.isArray(rest)) rest = rest.join('/');
+  if (typeof rest === 'string' && rest) {
+    let rel;
+    try { rel = decodeURIComponent(rest); } catch (e) { return sendApp(req, res); }
+    rel = rel.replace(/\\/g, '/');
+    if (rel && !rel.endsWith('/') && !rel.includes('..') && !path.isAbsolute(rel)) {
+      const abs = path.join(PUBLIC, 'app', rel);
+      const root = path.join(PUBLIC, 'app');
+      if (abs.startsWith(root + path.sep)) {
+        try {
+          if (fs.existsSync(abs) && fs.statSync(abs).isFile()) {
+            res.set('Cache-Control', 'no-cache, must-revalidate');
+            return res.sendFile(abs);
+          }
+        } catch (e) {}
+      }
+    }
+  }
+  return sendApp(req, res);
+}
+app.get(['/app', '/app/'], sendApp);
+app.get('/app/{*rest}', sendAppOrFile);
+app.get('/sw.js', (req, res) => {
+  res.set('Cache-Control', 'no-cache, must-revalidate');
+  res.type('application/javascript');
+  res.sendFile(path.join(PUBLIC, 'sw.js'));
+});
 const sendPage = file => (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, file)); };
 app.get(['/signup', '/signup/'], sendPage('signup.html'));
 const noindex = (req, res, next) => { res.set('X-Robots-Tag', 'noindex, nofollow'); next(); };
@@ -717,7 +746,6 @@ const sendPortal = (req, res) => { res.set('Cache-Control', 'no-cache'); res.set
 app.get(['/portal', '/portal/', '/portal/{*rest}'], sendPortal);
 // SEO: a French landing URL (/fr) with its own <head> (title, description, canonical, og), same page and design.
 // The body is the same HTML; the page script switches the copy to French when <html data-page-lang="fr">.
-const fs = require('fs');
 let landingFr = null;
 function buildLandingFr() {
   const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
