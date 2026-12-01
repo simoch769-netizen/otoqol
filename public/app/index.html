@@ -46,10 +46,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid #2DD4BF;border-color:v
 .hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .hub-card{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:start;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;cursor:pointer;color:inherit}
 .hub-card:hover,.hub-card:focus-visible{border-color:rgba(15,118,110,.4);box-shadow:0 14px 30px -18px rgba(15,118,110,.45);outline:none}
-.hub-card strong{font-family:Outfit,Tajawal,sans-serif;font-size:16px;font-weight:700}
+.hub-card strong{font-family:Outfit,Tajawal,sans-serif;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.hub-ic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:#f0fdfa;color:#0F766E;flex:none}
+.hub-ic svg{width:18px;height:18px}
 .hub-card span{color:var(--m);font-size:14px;font-weight:400;line-height:1.45}
 .hub-card .cnt{margin-inline-start:6px}
-.nav button{background:none;border:0;color:#cbd5e1;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;font-weight:500}
+.nav button{background:none;border:0;color:#cbd5e1;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.nav button .nav-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;color:currentColor}
+.nav button .nav-ic svg{width:18px;height:18px}
+.nav button .nav-lbl{min-width:0}
 .nav button.on{background:#fff;color:var(--p2)}
 .nav .cnt{background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-inline-start:4px}
 .oq-task-list{display:flex;flex-direction:column;gap:8px}
@@ -131,10 +136,7 @@ html,body{max-width:100%;overflow-x:hidden}
   .hub{display:none}
   .nav-more-btn{display:none!important}
   .nav-more,.nav-more-menu{display:contents}
-  .nav{display:flex;flex-direction:column;align-items:stretch;gap:4px;position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(270px,75vw);max-width:270px;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 10px 24px;z-index:40;transform:translateX(-120%);transition:transform .2s ease;box-shadow:none}
-  html[dir=rtl] .nav{transform:translateX(120%)}
-  .nav.open,html[dir=rtl] .nav.open{transform:none;box-shadow:0 0 24px rgba(15,23,42,.25)}
-  .nav button{width:100%;text-align:start;min-height:44px;padding:12px 14px;white-space:normal;border-radius:10px}
+  .nav{display:none!important}
   .wrap{padding:10px}
   .login{margin:6vh auto;padding:0 16px}
   .b,.tabs button{min-height:44px}
@@ -220,6 +222,28 @@ html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] h3,html[dir=rtl] .stat b,html[di
   .oq-sync{bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:28}
   h3{font-size:16px;margin:14px 0 10px}
 }
+
+.more-sheet{display:none}
+@media(max-width:900px){
+  .tabbar{z-index:47}
+  .nav-back{z-index:46}
+  .nav-back.on{backdrop-filter:blur(2px)}
+  .more-sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:48;max-height:70vh;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -18px 40px rgba(15,23,42,.18);padding:0 16px 12px;transform:translateY(110%);transition:transform .28s ease;pointer-events:none;visibility:hidden}
+  .more-sheet.on{transform:none;pointer-events:auto;visibility:visible}
+  .more-sheet-handle-wrap{display:flex;justify-content:center;padding:10px 0 6px;touch-action:none;cursor:grab;flex:none}
+  .more-sheet-handle{width:40px;height:4px;border-radius:999px;background:#cbd5e1}
+  .more-sheet-title{margin:0 0 12px;text-align:center;font-size:16px;font-weight:700;color:#0F766E;font-family:Outfit,Tajawal,sans-serif;flex:none}
+  html[dir=rtl] .more-sheet-title,html[dir=rtl] .more-lbl{font-family:Tajawal,Outfit,sans-serif}
+  .more-sheet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 0 8px;max-height:none;flex:1;min-height:0}
+  .more-sheet-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-height:96px;padding:14px 6px 12px;border:0;background:#f8fafc;border-radius:16px;color:#0F766E;cursor:pointer}
+  .more-sheet-item:hover,.more-sheet-item:focus-visible{background:#f0fdfa;outline:none}
+  .more-sheet-item.on{background:#f0fdfa;box-shadow:inset 0 0 0 1.5px #0F766E}
+  .more-ic{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#0F766E;border:1px solid #ccfbf1;flex:none}
+  .more-ic svg{width:22px;height:22px}
+  .more-lbl{font-size:12px;font-weight:600;line-height:1.3;text-align:center;color:#0f172a;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .more-sheet-item .cnt{position:absolute;top:8px;inset-inline-end:8px;margin:0;padding:0 5px;min-width:16px;height:16px;font-size:10px;display:flex;align-items:center;justify-content:center;background:var(--bad);color:#fff;border-radius:8px;line-height:1}
+}
+
 </style>
 </head>
 <body>
@@ -917,6 +941,26 @@ Object.assign(DICT.en,{
   "طلبات تغيير في الانتظار":"change requests pending",
   "لديك":"You have"
 });
+Object.assign(DICT.fr,{
+  "لوحة القيادة":"Tableau de bord",
+  "المترشحون":"Candidats",
+  "المونيتورات":"Moniteurs",
+  "السيارات":"Véhicules",
+  "الطلبات":"Demandes",
+  "الإشعارات":"Notifications",
+  "الإعدادات":"Paramètres",
+  "إحصائياتي":"Mes statistiques"
+});
+Object.assign(DICT.en,{
+  "لوحة القيادة":"Dashboard",
+  "المترشحون":"Candidates",
+  "المونيتورات":"Monitors",
+  "السيارات":"Vehicles",
+  "الطلبات":"Requests",
+  "الإشعارات":"Notifications",
+  "الإعدادات":"Settings",
+  "إحصائياتي":"My stats"
+});
 
 const _t=s=>{if(typeof s!=='string')return s;if(LANG==='ar'){if(DICT_AR[s]!==undefined)return DICT_AR[s];const a=s.match(/^(\s*)([\s\S]*?)(\s*)$/);return a[2]&&DICT_AR[a[2]]!==undefined?a[1]+DICT_AR[a[2]]+a[3]:s;}const d=DICT[LANG];if(d[s]!==undefined)return d[s];const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);if(m[2]&&d[m[2]]!==undefined)return m[1]+d[m[2]]+m[3];return s;};
 const lbl=o=>new Proxy(o,{get:(o2,k)=>(typeof k==='string'&&Object.prototype.hasOwnProperty.call(o2,k))?_t(o2[k]):o2[k]});
@@ -1007,9 +1051,50 @@ const IC={
   swap:['M7 7h11l-3-3M17 17H6l3 3'],
   home:['M4.5 11 12 4.5 19.5 11','M6.5 9.8V19h11V9.8'],
   menu:['M5 7h14M5 12h14M5 17h14'],
-  check:['M5 12.5 9.5 17 19 7.5']
+  check:['M5 12.5 9.5 17 19 7.5'],
+  teacher:['M8.5 4.5h7A2 2 0 0 1 17.5 6.5v13l-5.5-2.2L6.5 19.5v-13A2 2 0 0 1 8.5 4.5Z','M12 11.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z','M8.8 15.2c.8-1.2 2-1.8 3.2-1.8s2.4.6 3.2 1.8'],
+  cash:['M5 8.5h14v10A1.5 1.5 0 0 1 17.5 20h-11A1.5 1.5 0 0 1 5 18.5v-10Z','M8 8.5V6.5A2 2 0 0 1 10 4.5h4A2 2 0 0 1 16 6.5v2','M9.5 14h5'],
+  clipboard:['M8 5.2h8A1.5 1.5 0 0 1 17.5 6.7v12.1A1.5 1.5 0 0 1 16 20.3H8A1.5 1.5 0 0 1 6.5 18.8V6.7A1.5 1.5 0 0 1 8 5.2Z','M9.5 5.2V4.6A1.1 1.1 0 0 1 10.6 3.5h2.8A1.1 1.1 0 0 1 14.5 4.6v.6','M9 10h6M9 14h6'],
+  card:['M4.5 8h15v9.5A1.5 1.5 0 0 1 18 19H6A1.5 1.5 0 0 1 4.5 17.5V8Z','M4.5 11h15'],
+  inbox:['M4.5 12 7 6.5h10L19.5 12v6.5A1.5 1.5 0 0 1 18 20H6A1.5 1.5 0 0 1 4.5 18.5V12Z','M4.5 12h4.2l1.3 2h4l1.3-2h4.2'],
+  bell:['M12 4.5A5.5 5.5 0 0 1 17.5 10c0 4 1.5 5.5 1.5 5.5H5S6.5 14 6.5 10A5.5 5.5 0 0 1 12 4.5Z','M10 18.5a2 2 0 0 0 4 0'],
+  gear:['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z','M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z']
 };
 function Ic({name,s=20}){const d=IC[name]||IC.alert;return <svg viewBox="0 0 24 24" width={s} height={s} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d.map((p,i)=><path key={i} d={p}/>)}</svg>;}
+const NAV_IC={home:'home',tasks:'check',candidates:'users',sessions:'cal',monitors:'teacher',vehicles:'car',finance:'wallet',caisse:'cash',registre:'clipboard',dues:'card',requests:'swap',bookings:'inbox',notifs:'bell',settings:'gear',mycands:'users',mystats:'chart'};
+function MoreSheet({items,allowed,badge,onPick,onClose}){
+  const ref=React.useRef(null);
+  const startY=React.useRef(0);
+  const dy=React.useRef(0);
+  useEffect(()=>{
+    const onKey=e=>{if(e.key==='Escape')onClose();};
+    window.addEventListener('keydown',onKey);
+    const prev=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    return ()=>{window.removeEventListener('keydown',onKey);document.body.style.overflow=prev;};
+  },[onClose]);
+  const onTouchStart=e=>{startY.current=e.touches[0].clientY;dy.current=0;};
+  const onTouchMove=e=>{
+    const y=e.touches[0].clientY-startY.current;
+    if(y>0){dy.current=y;if(ref.current)ref.current.style.transform='translateY('+y+'px)';}
+  };
+  const onTouchEnd=()=>{
+    if(dy.current>80)onClose();
+    else if(ref.current)ref.current.style.transform='';
+    dy.current=0;
+  };
+  return <div className="more-sheet on" data-oq-more-sheet="" role="dialog" aria-modal="true" aria-labelledby="oq-more-sheet-title" ref={ref} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+    <div className="more-sheet-handle-wrap" data-oq-sheet-handle=""><span className="more-sheet-handle"></span></div>
+    <h2 className="more-sheet-title" id="oq-more-sheet-title">{_t('المزيد')}</h2>
+    <div className="more-sheet-grid">
+      {items.map(x=><button type="button" key={x[0]} className={'more-sheet-item'+(allowed===x[0]?' on':'')} data-oq-nav-item={x[0]} data-oq-sheet-item={x[0]} onClick={()=>onPick(x[0])}>
+        <span className="more-ic" aria-hidden="true"><Ic name={NAV_IC[x[0]]||'menu'} s={22}/></span>
+        <span className="more-lbl">{x[1]}</span>
+        {badge(x[0])}
+      </button>)}
+    </div>
+  </div>;
+}
 function Stat({tone,icon,label,children,...rest}){return <div className={'stat'+(tone?' stat-'+tone:'')} {...rest}><span className="stat-ic" aria-hidden="true"><Ic name={icon}/></span><div className="stat-body"><small>{label}</small><b>{children}</b></div></div>;}
 const Plate=({n,className})=>n?<span className={'plate'+(className?' '+className:'')} dir="ltr">{'\u2066'}{n}{'\u2069'}</span>:null;
 function arDays(n){if(n===1)return 'يوم واحد';if(n===2)return 'يومين';if(n>=3&&n<=10)return n+' أيام';return n+' يومًا';}
@@ -2442,9 +2527,9 @@ function App(){
   const unread=db.notifs.filter(n=>!n.read&&visibleNotif(user,n)).length;
   const pend=db.requests.filter(r=>r.status==='pending').length;
   const NAV={
-    manager:[['home',_t('🏠 لوحة القيادة')],['tasks','✅ '+_t('المهام')],['candidates',_t('👥 المترشحون')],['sessions',_t('📅 الحصص')],['monitors',_t('🧑‍🏫 المونيتورات')],['vehicles',_t('🚗 السيارات')],['finance',_t('💰 المالية')],['caisse','📒 '+_t('الصندوق')],['registre','📋 '+_t('سجل التسجيل')],['dues','💳 '+_t('المستحقات')],['requests',_t('🔁 الطلبات')],['bookings','📥 '+_t('طلبات الحجز')],['notifs',_t('🔔 الإشعارات')],['settings',_t('⚙️ الإعدادات')]],
-    secretary:[['home',_t('🏠 لوحة القيادة')],['tasks','✅ '+_t('المهام')],['candidates',_t('👥 المترشحون')],['sessions',_t('📅 الحصص')],['vehicles',_t('🚗 السيارات')],['finance',_t('💰 المالية')],['caisse','📒 '+_t('الصندوق')],['registre','📋 '+_t('سجل التسجيل')],['dues','💳 '+_t('المستحقات')],['requests',_t('🔁 الطلبات')],['bookings','📥 '+_t('طلبات الحجز')],['notifs',_t('🔔 الإشعارات')],['settings',_t('⚙️ الإعدادات')]],
-    monitor:[['home',_t('📅 برنامجي')],['tasks','✅ '+_t('المهام')],['mycands',_t('👥 مترشحيني')],['mystats',_t('📊 إحصائياتي')],['notifs',_t('🔔 الإشعارات')],['settings',_t('⚙️ الإعدادات')]]
+    manager:[['home',_t('لوحة القيادة')],['tasks',_t('المهام')],['candidates',_t('المترشحون')],['sessions',_t('الحصص')],['monitors',_t('المونيتورات')],['vehicles',_t('السيارات')],['finance',_t('المالية')],['caisse',_t('الصندوق')],['registre',_t('سجل التسجيل')],['dues',_t('المستحقات')],['requests',_t('الطلبات')],['bookings',_t('طلبات الحجز')],['notifs',_t('الإشعارات')],['settings',_t('الإعدادات')]],
+    secretary:[['home',_t('لوحة القيادة')],['tasks',_t('المهام')],['candidates',_t('المترشحون')],['sessions',_t('الحصص')],['vehicles',_t('السيارات')],['finance',_t('المالية')],['caisse',_t('الصندوق')],['registre',_t('سجل التسجيل')],['dues',_t('المستحقات')],['requests',_t('الطلبات')],['bookings',_t('طلبات الحجز')],['notifs',_t('الإشعارات')],['settings',_t('الإعدادات')]],
+    monitor:[['home',_t('برنامجي')],['tasks',_t('المهام')],['mycands',_t('مترشحيني')],['mystats',_t('إحصائياتي')],['notifs',_t('الإشعارات')],['settings',_t('الإعدادات')]]
   }[user.role];
   const mon=user.role==='monitor';
   const PAGES={
@@ -2463,10 +2548,11 @@ function App(){
       </div></div>
     </div>
     <div className={'nav-back'+(menuOpen?' on':'')} data-oq-nav-back="" onClick={()=>setMenuOpen(false)}></div>
-    {(()=>{const PRIMARY=({manager:['home','candidates','sessions','finance'],secretary:['home','candidates','sessions','finance'],monitor:['home','mycands','tasks']})[user.role]||['home'];const prim=NAV.filter(x=>PRIMARY.includes(x[0]));const extra=NAV.filter(x=>!PRIMARY.includes(x[0]));const badge=id=>(<>{id==='notifs'&&unread>0&&<span className="cnt">{unread}</span>}{id==='requests'&&pend>0&&<span className="cnt">{pend}</span>}{id==='bookings'&&portalPend>0&&<span className="cnt" data-oq-portal-pend="">{portalPend}</span>}{id==='tasks'&&taskCount>0&&<span className="cnt" data-oq-task-count="">{taskCount}</span>}</>);const btn=x=><button key={x[0]} type="button" className={allowed===x[0]?'on':''} data-oq-nav-item={x[0]} onClick={()=>{setPage(x[0]);setMenuOpen(false);setMoreOpen(false);}}>{x[1]}{badge(x[0])}</button>;return <>
+    {(()=>{const PRIMARY=({manager:['home','candidates','sessions','finance'],secretary:['home','candidates','sessions','finance'],monitor:['home','mycands','tasks']})[user.role]||['home'];const prim=NAV.filter(x=>PRIMARY.includes(x[0]));const extra=NAV.filter(x=>!PRIMARY.includes(x[0]));const badge=id=>(<>{id==='notifs'&&unread>0&&<span className="cnt">{unread}</span>}{id==='requests'&&pend>0&&<span className="cnt">{pend}</span>}{id==='bookings'&&portalPend>0&&<span className="cnt" data-oq-portal-pend="">{portalPend}</span>}{id==='tasks'&&taskCount>0&&<span className="cnt" data-oq-task-count="">{taskCount}</span>}</>);const btn=x=><button key={x[0]} type="button" className={allowed===x[0]?'on':''} data-oq-nav-item={x[0]} onClick={()=>{setPage(x[0]);setMenuOpen(false);setMoreOpen(false);}}><span className="nav-ic" aria-hidden="true"><Ic name={NAV_IC[x[0]]||'menu'} s={18}/></span><span className="nav-lbl">{x[1]}</span>{badge(x[0])}</button>;return <>
     <div className={'nav'+(menuOpen?' open':'')+(moreOpen?' more-open':'')} id="oq-nav" data-oq-nav="">{prim.map(btn)}{extra.length>0&&<div className="nav-more"><button type="button" className="nav-more-btn" data-oq-nav-more="" aria-expanded={moreOpen} aria-label={_t('المزيد')} onClick={e=>{e.stopPropagation();setMoreOpen(o=>!o);}}>{_t('المزيد')} ▾</button><div className="nav-more-menu" data-oq-nav-more-menu="">{extra.map(btn)}</div></div>}</div>
-    <div className="wrap" key={allowed}>{PAGES[allowed]}{allowed==='home'&&<div className="hub" data-oq-hub=""><h3 className="hub-h">{_t('الأقسام')}</h3><div className="hub-grid">{NAV.filter(x=>x[0]!=='home').map(x=><button type="button" key={x[0]} className="hub-card" data-oq-hub-item={x[0]} onClick={()=>setPage(x[0])}><strong>{x[1]}{badge(x[0])}</strong><span>{_t('hub:'+x[0])}</span></button>)}</div></div>}</div>
-    <nav className="tabbar" data-oq-tabbar="" aria-label={_t('الأقسام')}>{prim.map(x=><button type="button" key={'t-'+x[0]} className={allowed===x[0]?'on':''} data-oq-tab={x[0]} onClick={()=>{setPage(x[0]);setMenuOpen(false);setMoreOpen(false);}}><span className="tab-ic"><Ic name={({home:'home',candidates:'users',sessions:'cal',finance:'wallet',mycands:'users',tasks:'check'})[x[0]]||'home'} s={22}/>{badge(x[0])}</span><span className="tab-lbl">{({home:mon?_t('برنامجي'):_t('الرئيسية'),candidates:_t('المترشحون'),sessions:_t('الحصص'),finance:_t('المالية'),mycands:_t('مترشحيني'),tasks:_t('المهام')})[x[0]]||x[1]}</span></button>)}<button type="button" className={menuOpen?'on':''} data-oq-tab="more" aria-label={_t('المزيد')} onClick={()=>setMenuOpen(o=>!o)}><span className="tab-ic"><Ic name="menu" s={22}/></span><span className="tab-lbl">{_t('المزيد')}</span></button></nav>
+    <div className="wrap" key={allowed}>{PAGES[allowed]}{allowed==='home'&&<div className="hub" data-oq-hub=""><h3 className="hub-h">{_t('الأقسام')}</h3><div className="hub-grid">{NAV.filter(x=>x[0]!=='home').map(x=><button type="button" key={x[0]} className="hub-card" data-oq-hub-item={x[0]} onClick={()=>setPage(x[0])}><strong><span className="hub-ic" aria-hidden="true"><Ic name={NAV_IC[x[0]]||'menu'} s={20}/></span><span>{x[1]}{badge(x[0])}</span></strong><span>{_t('hub:'+x[0])}</span></button>)}</div></div>}</div>
+    <nav className="tabbar" data-oq-tabbar="" aria-label={_t('الأقسام')}>{prim.map(x=><button type="button" key={'t-'+x[0]} className={allowed===x[0]?'on':''} data-oq-tab={x[0]} onClick={()=>{setPage(x[0]);setMenuOpen(false);setMoreOpen(false);}}><span className="tab-ic"><Ic name={({home:'home',candidates:'users',sessions:'cal',finance:'wallet',mycands:'users',tasks:'check'})[x[0]]||'home'} s={22}/>{badge(x[0])}</span><span className="tab-lbl">{({home:mon?_t('برنامجي'):_t('الرئيسية'),candidates:_t('المترشحون'),sessions:_t('الحصص'),finance:_t('المالية'),mycands:_t('مترشحيني'),tasks:_t('المهام')})[x[0]]||x[1]}</span></button>)}<button type="button" className={menuOpen?'on':''} data-oq-tab="more" aria-expanded={menuOpen} aria-controls="oq-more-sheet-title" aria-label={_t('المزيد')} onClick={()=>setMenuOpen(o=>!o)}><span className="tab-ic"><Ic name="menu" s={22}/></span><span className="tab-lbl">{_t('المزيد')}</span></button></nav>
+    {menuOpen&&<MoreSheet items={extra} allowed={allowed} badge={badge} onClose={()=>setMenuOpen(false)} onPick={k=>{setPage(k);setMenuOpen(false);setMoreOpen(false);}}/>}
     </>;})()}
     {send&&<SendModal s={send.s} mode={send.mode} onClose={()=>setSend(null)}/>}
     {helpOpen&&<div className="ov" data-oq-help-modal="" onClick={()=>setHelpOpen(false)}><div className="md" onClick={e=>e.stopPropagation()}><div className="mh"><h3>{_t('المساعدة')}</h3><button type="button" className="x" aria-label={_t('إلغاء')} onClick={()=>setHelpOpen(false)}>✕</button></div><p>{_t('إذا احتجت إلى مساعدة في استعمال Otoqol، تواصل معنا:')}</p><div className="row" style={{flexDirection:'column',alignItems:'stretch',gap:8}}><a className="b" href="https://wa.me/212716396333" target="_blank" rel="noopener noreferrer">WhatsApp — +212 716-396333</a><a className="b" href="mailto:contact.otoqol@gmail.com">contact.otoqol@gmail.com</a><a className="b" href="https://instagram.com/otoqol_officiel" target="_blank" rel="noopener noreferrer">Instagram — @otoqol_officiel</a><a className="b" href="https://otoqol.com" target="_blank" rel="noopener noreferrer">otoqol.com</a></div></div></div>}
@@ -2784,7 +2870,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<Boundary><SchoolGat
 try{document.getElementById('root').setAttribute('data-oq-ready','1');}catch(e){}
 
 </script>
-<script src="/assets/app.js?v=ccb04194f0"></script>
+<script src="/assets/app.js?v=f7b7e5c863"></script>
 <script>
 (function(){
   try{

@@ -1539,6 +1539,26 @@ Object.assign(DICT.en, {
   "طلبات تغيير في الانتظار": "change requests pending",
   "لديك": "You have"
 });
+Object.assign(DICT.fr, {
+  "لوحة القيادة": "Tableau de bord",
+  "المترشحون": "Candidats",
+  "المونيتورات": "Moniteurs",
+  "السيارات": "Véhicules",
+  "الطلبات": "Demandes",
+  "الإشعارات": "Notifications",
+  "الإعدادات": "Paramètres",
+  "إحصائياتي": "Mes statistiques"
+});
+Object.assign(DICT.en, {
+  "لوحة القيادة": "Dashboard",
+  "المترشحون": "Candidates",
+  "المونيتورات": "Monitors",
+  "السيارات": "Vehicles",
+  "الطلبات": "Requests",
+  "الإشعارات": "Notifications",
+  "الإعدادات": "Settings",
+  "إحصائياتي": "My stats"
+});
 const _t = s => {
   if (typeof s !== 'string') return s;
   if (LANG === 'ar') {
@@ -1790,7 +1810,14 @@ const IC = {
   swap: ['M7 7h11l-3-3M17 17H6l3 3'],
   home: ['M4.5 11 12 4.5 19.5 11', 'M6.5 9.8V19h11V9.8'],
   menu: ['M5 7h14M5 12h14M5 17h14'],
-  check: ['M5 12.5 9.5 17 19 7.5']
+  check: ['M5 12.5 9.5 17 19 7.5'],
+  teacher: ['M8.5 4.5h7A2 2 0 0 1 17.5 6.5v13l-5.5-2.2L6.5 19.5v-13A2 2 0 0 1 8.5 4.5Z', 'M12 11.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z', 'M8.8 15.2c.8-1.2 2-1.8 3.2-1.8s2.4.6 3.2 1.8'],
+  cash: ['M5 8.5h14v10A1.5 1.5 0 0 1 17.5 20h-11A1.5 1.5 0 0 1 5 18.5v-10Z', 'M8 8.5V6.5A2 2 0 0 1 10 4.5h4A2 2 0 0 1 16 6.5v2', 'M9.5 14h5'],
+  clipboard: ['M8 5.2h8A1.5 1.5 0 0 1 17.5 6.7v12.1A1.5 1.5 0 0 1 16 20.3H8A1.5 1.5 0 0 1 6.5 18.8V6.7A1.5 1.5 0 0 1 8 5.2Z', 'M9.5 5.2V4.6A1.1 1.1 0 0 1 10.6 3.5h2.8A1.1 1.1 0 0 1 14.5 4.6v.6', 'M9 10h6M9 14h6'],
+  card: ['M4.5 8h15v9.5A1.5 1.5 0 0 1 18 19H6A1.5 1.5 0 0 1 4.5 17.5V8Z', 'M4.5 11h15'],
+  inbox: ['M4.5 12 7 6.5h10L19.5 12v6.5A1.5 1.5 0 0 1 18 20H6A1.5 1.5 0 0 1 4.5 18.5V12Z', 'M4.5 12h4.2l1.3 2h4l1.3-2h4.2'],
+  bell: ['M12 4.5A5.5 5.5 0 0 1 17.5 10c0 4 1.5 5.5 1.5 5.5H5S6.5 14 6.5 10A5.5 5.5 0 0 1 12 4.5Z', 'M10 18.5a2 2 0 0 0 4 0'],
+  gear: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z']
 };
 function Ic({
   name,
@@ -1811,6 +1838,98 @@ function Ic({
     key: i,
     d: p
   })));
+}
+const NAV_IC = {
+  home: 'home',
+  tasks: 'check',
+  candidates: 'users',
+  sessions: 'cal',
+  monitors: 'teacher',
+  vehicles: 'car',
+  finance: 'wallet',
+  caisse: 'cash',
+  registre: 'clipboard',
+  dues: 'card',
+  requests: 'swap',
+  bookings: 'inbox',
+  notifs: 'bell',
+  settings: 'gear',
+  mycands: 'users',
+  mystats: 'chart'
+};
+function MoreSheet({
+  items,
+  allowed,
+  badge,
+  onPick,
+  onClose
+}) {
+  const ref = React.useRef(null);
+  const startY = React.useRef(0);
+  const dy = React.useRef(0);
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  const onTouchStart = e => {
+    startY.current = e.touches[0].clientY;
+    dy.current = 0;
+  };
+  const onTouchMove = e => {
+    const y = e.touches[0].clientY - startY.current;
+    if (y > 0) {
+      dy.current = y;
+      if (ref.current) ref.current.style.transform = 'translateY(' + y + 'px)';
+    }
+  };
+  const onTouchEnd = () => {
+    if (dy.current > 80) onClose();else if (ref.current) ref.current.style.transform = '';
+    dy.current = 0;
+  };
+  return React.createElement("div", {
+    className: "more-sheet on",
+    "data-oq-more-sheet": "",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "oq-more-sheet-title",
+    ref: ref,
+    onTouchStart: onTouchStart,
+    onTouchMove: onTouchMove,
+    onTouchEnd: onTouchEnd
+  }, React.createElement("div", {
+    className: "more-sheet-handle-wrap",
+    "data-oq-sheet-handle": ""
+  }, React.createElement("span", {
+    className: "more-sheet-handle"
+  })), React.createElement("h2", {
+    className: "more-sheet-title",
+    id: "oq-more-sheet-title"
+  }, _t('المزيد')), React.createElement("div", {
+    className: "more-sheet-grid"
+  }, items.map(x => React.createElement("button", {
+    type: "button",
+    key: x[0],
+    className: 'more-sheet-item' + (allowed === x[0] ? ' on' : ''),
+    "data-oq-nav-item": x[0],
+    "data-oq-sheet-item": x[0],
+    onClick: () => onPick(x[0])
+  }, React.createElement("span", {
+    className: "more-ic",
+    "aria-hidden": "true"
+  }, React.createElement(Ic, {
+    name: NAV_IC[x[0]] || 'menu',
+    s: 22
+  })), React.createElement("span", {
+    className: "more-lbl"
+  }, x[1]), badge(x[0])))));
 }
 function Stat({
   tone,
@@ -6078,9 +6197,9 @@ function App() {
   const unread = db.notifs.filter(n => !n.read && visibleNotif(user, n)).length;
   const pend = db.requests.filter(r => r.status === 'pending').length;
   const NAV = {
-    manager: [['home', _t('🏠 لوحة القيادة')], ['tasks', '✅ ' + _t('المهام')], ['candidates', _t('👥 المترشحون')], ['sessions', _t('📅 الحصص')], ['monitors', _t('🧑‍🏫 المونيتورات')], ['vehicles', _t('🚗 السيارات')], ['finance', _t('💰 المالية')], ['caisse', '📒 ' + _t('الصندوق')], ['registre', '📋 ' + _t('سجل التسجيل')], ['dues', '💳 ' + _t('المستحقات')], ['requests', _t('🔁 الطلبات')], ['bookings', '📥 ' + _t('طلبات الحجز')], ['notifs', _t('🔔 الإشعارات')], ['settings', _t('⚙️ الإعدادات')]],
-    secretary: [['home', _t('🏠 لوحة القيادة')], ['tasks', '✅ ' + _t('المهام')], ['candidates', _t('👥 المترشحون')], ['sessions', _t('📅 الحصص')], ['vehicles', _t('🚗 السيارات')], ['finance', _t('💰 المالية')], ['caisse', '📒 ' + _t('الصندوق')], ['registre', '📋 ' + _t('سجل التسجيل')], ['dues', '💳 ' + _t('المستحقات')], ['requests', _t('🔁 الطلبات')], ['bookings', '📥 ' + _t('طلبات الحجز')], ['notifs', _t('🔔 الإشعارات')], ['settings', _t('⚙️ الإعدادات')]],
-    monitor: [['home', _t('📅 برنامجي')], ['tasks', '✅ ' + _t('المهام')], ['mycands', _t('👥 مترشحيني')], ['mystats', _t('📊 إحصائياتي')], ['notifs', _t('🔔 الإشعارات')], ['settings', _t('⚙️ الإعدادات')]]
+    manager: [['home', _t('لوحة القيادة')], ['tasks', _t('المهام')], ['candidates', _t('المترشحون')], ['sessions', _t('الحصص')], ['monitors', _t('المونيتورات')], ['vehicles', _t('السيارات')], ['finance', _t('المالية')], ['caisse', _t('الصندوق')], ['registre', _t('سجل التسجيل')], ['dues', _t('المستحقات')], ['requests', _t('الطلبات')], ['bookings', _t('طلبات الحجز')], ['notifs', _t('الإشعارات')], ['settings', _t('الإعدادات')]],
+    secretary: [['home', _t('لوحة القيادة')], ['tasks', _t('المهام')], ['candidates', _t('المترشحون')], ['sessions', _t('الحصص')], ['vehicles', _t('السيارات')], ['finance', _t('المالية')], ['caisse', _t('الصندوق')], ['registre', _t('سجل التسجيل')], ['dues', _t('المستحقات')], ['requests', _t('الطلبات')], ['bookings', _t('طلبات الحجز')], ['notifs', _t('الإشعارات')], ['settings', _t('الإعدادات')]],
+    monitor: [['home', _t('برنامجي')], ['tasks', _t('المهام')], ['mycands', _t('مترشحيني')], ['mystats', _t('إحصائياتي')], ['notifs', _t('الإشعارات')], ['settings', _t('الإعدادات')]]
   }[user.role];
   const mon = user.role === 'monitor';
   const PAGES = {
@@ -6243,7 +6362,15 @@ function App() {
         setMenuOpen(false);
         setMoreOpen(false);
       }
-    }, x[1], badge(x[0]));
+    }, React.createElement("span", {
+      className: "nav-ic",
+      "aria-hidden": "true"
+    }, React.createElement(Ic, {
+      name: NAV_IC[x[0]] || 'menu',
+      s: 18
+    })), React.createElement("span", {
+      className: "nav-lbl"
+    }, x[1]), badge(x[0]));
     return React.createElement(React.Fragment, null, React.createElement("div", {
       className: 'nav' + (menuOpen ? ' open' : '') + (moreOpen ? ' more-open' : ''),
       id: "oq-nav",
@@ -6279,7 +6406,13 @@ function App() {
       className: "hub-card",
       "data-oq-hub-item": x[0],
       onClick: () => setPage(x[0])
-    }, React.createElement("strong", null, x[1], badge(x[0])), React.createElement("span", null, _t('hub:' + x[0]))))))), React.createElement("nav", {
+    }, React.createElement("strong", null, React.createElement("span", {
+      className: "hub-ic",
+      "aria-hidden": "true"
+    }, React.createElement(Ic, {
+      name: NAV_IC[x[0]] || 'menu',
+      s: 20
+    })), React.createElement("span", null, x[1], badge(x[0]))), React.createElement("span", null, _t('hub:' + x[0]))))))), React.createElement("nav", {
       className: "tabbar",
       "data-oq-tabbar": "",
       "aria-label": _t('الأقسام')
@@ -6318,6 +6451,8 @@ function App() {
       type: "button",
       className: menuOpen ? 'on' : '',
       "data-oq-tab": "more",
+      "aria-expanded": menuOpen,
+      "aria-controls": "oq-more-sheet-title",
       "aria-label": _t('المزيد'),
       onClick: () => setMenuOpen(o => !o)
     }, React.createElement("span", {
@@ -6327,7 +6462,17 @@ function App() {
       s: 22
     })), React.createElement("span", {
       className: "tab-lbl"
-    }, _t('المزيد')))));
+    }, _t('المزيد')))), menuOpen && React.createElement(MoreSheet, {
+      items: extra,
+      allowed: allowed,
+      badge: badge,
+      onClose: () => setMenuOpen(false),
+      onPick: k => {
+        setPage(k);
+        setMenuOpen(false);
+        setMoreOpen(false);
+      }
+    }));
   })(), send && React.createElement(SendModal, {
     s: send.s,
     mode: send.mode,
