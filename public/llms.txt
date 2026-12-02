@@ -19,6 +19,7 @@ Otoqol — برنامج تسيير مدارس تعليم السياقة في ا�
 - Features: candidate files and progress and exams; session scheduling with attendance and conflict detection between instructors and vehicles; vehicle alerts before insurance, technical inspection and tax expire; payments, remaining balance, printable receipts (or sent by WhatsApp); monthly report (income, expenses, success rate); printable administrative documents (training contract, exam request, end-of-training certificate), registration register and training booklet.
 - Data: each school's data is stored separately; automatic backups; HTTPS.
 - Languages: Arabic (RTL), French, English.
+- Trial: 7-day free trial (essai gratuit de 7 jours / تجربة مجانية لمدة 7 أيام).
 - Pricing: not published on the website; contact the team.
 
 ## Contact

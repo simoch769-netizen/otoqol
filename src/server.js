@@ -750,8 +750,8 @@ let landingFr = null;
 function buildLandingFr() {
   const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
   const title = 'Otoqol — Logiciel de gestion d’auto-école au Maroc';
-  const desc = 'Otoqol, logiciel et application de gestion d’auto-école au Maroc : candidats, séances et présences, moniteurs, véhicules, paiements et reçus au même endroit, en français et en arabe. Essai gratuit.';
-  const ogDesc = 'Candidats, séances, moniteurs, véhicules et paiements de votre auto-école dans une seule application. Essai gratuit.';
+  const desc = 'Otoqol, logiciel et application de gestion d’auto-école au Maroc : candidats, séances et présences, moniteurs, véhicules, paiements et reçus au même endroit, en français et en arabe. Essai gratuit de 7 jours.';
+  const ogDesc = 'Candidats, séances, moniteurs, véhicules et paiements de votre auto-école dans une seule application. Essai gratuit de 7 jours.';
   return html
     .replace('<html lang="ar" dir="rtl">', '<html lang="fr" dir="ltr" data-page-lang="fr">')
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
