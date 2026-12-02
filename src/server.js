@@ -18,6 +18,7 @@ const tasks = require('./tasks');
 const hours = require('./hours');
 const caisse = require('./caisse');
 const docs = require('./docs');
+const staff = require('./staff');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -702,6 +703,10 @@ caisse.install(app, {
   bump: schoolId => { dataCache.delete(schoolId); bodyCache.delete(schoolId); },
 });
 docs.install(app, { store, auth, cachedData });
+staff.install(app, {
+  store, auth, cachedData, hashPw, nz, validEmail,
+  bump: schoolId => { dataCache.delete(schoolId); bodyCache.delete(schoolId); },
+});
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 const PUBLIC = path.join(__dirname, '..', 'public');

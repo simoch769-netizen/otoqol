@@ -1567,6 +1567,80 @@ Object.assign(DICT.en, {
   "الإعدادات": "Settings",
   "إحصائياتي": "My stats"
 });
+Object.assign(DICT.fr, {
+  "الحسابات": "Comptes",
+  "حسابات دخول فريق مدرستك. أنت وحدك من ينشئ حسابات السكرتيرة والمدربين ويدير كلمات سرهم.": "Les accès de votre équipe. Vous seul créez les comptes de la secrétaire et des moniteurs et gérez leurs mots de passe.",
+  "+ حساب جديد": "+ Nouveau compte",
+  "حساب جديد": "Nouveau compte",
+  "الدور": "Rôle",
+  "الحالة": "Statut",
+  "نشط": "Actif",
+  "معطّل": "Désactivé",
+  "بدون حساب دخول": "Sans accès",
+  "أنت": "Vous",
+  "تعطيل": "Désactiver",
+  "تفعيل": "Activer",
+  "إعادة تعيين كلمة السر": "Réinitialiser le mot de passe",
+  "إنشاء حساب دخول": "Créer un accès",
+  "إنشاء الحساب": "Créer le compte",
+  "توليد": "Générer",
+  "كلمة السر الأولية": "Mot de passe initial",
+  "ربط بمدرب موجود بدون حساب": "Lier à un moniteur existant sans accès",
+  "— مدرب جديد —": "— Nouveau moniteur —",
+  "لا توجد حسابات": "Aucun compte",
+  "الاسم واسم المستخدم ضروريان": "Le nom et l’identifiant sont obligatoires",
+  "تعطيل هذا الحساب؟ سيتم تسجيل خروجه فورًا.": "Désactiver ce compte ? La personne sera déconnectée immédiatement.",
+  "حذف حساب ": "Supprimer le compte de ",
+  "سيُسجَّل خروج هذا المستخدم من جميع أجهزته.": "Cette personne sera déconnectée de tous ses appareils.",
+  "سلّم هذه المعلومات للشخص المعني. لن تُعرض كلمة السر مرة أخرى.": "Transmettez ces informations à la personne concernée. Le mot de passe ne sera plus affiché.",
+  "تم": "OK",
+  "اسم المستخدم من 3 إلى 40 حرفًا (حروف أو أرقام أو . _ - @) بدون مسافات": "Identifiant : 3 à 40 caractères (lettres, chiffres, . _ - @), sans espaces",
+  "اسم المستخدم محجوز، اختر اسمًا آخر": "Identifiant réservé, choisissez-en un autre",
+  "كلمة السر 6 أحرف على الأقل": "Mot de passe : 6 caractères minimum",
+  "الاسم مطلوب": "Le nom est obligatoire",
+  "لهذا المدرب حصص مسجلة، عطّل الحساب بدل حذفه": "Ce moniteur a des séances enregistrées : désactivez le compte au lieu de le supprimer",
+  "لهذا المدرب حساب بالفعل": "Ce moniteur a déjà un accès",
+  "لا يمكنك تعديل حسابك من هنا": "Vous ne pouvez pas modifier votre propre compte ici",
+  "هذه الصفحة للمدير فقط": "Cette page est réservée au directeur",
+  "تعذّر تنفيذ العملية": "Opération impossible"
+});
+Object.assign(DICT.en, {
+  "الحسابات": "Accounts",
+  "حسابات دخول فريق مدرستك. أنت وحدك من ينشئ حسابات السكرتيرة والمدربين ويدير كلمات سرهم.": "Your team’s logins. Only you create the secretary and monitor accounts and manage their passwords.",
+  "+ حساب جديد": "+ New account",
+  "حساب جديد": "New account",
+  "الدور": "Role",
+  "الحالة": "Status",
+  "نشط": "Active",
+  "معطّل": "Disabled",
+  "بدون حساب دخول": "No login",
+  "أنت": "You",
+  "تعطيل": "Disable",
+  "تفعيل": "Enable",
+  "إعادة تعيين كلمة السر": "Reset password",
+  "إنشاء حساب دخول": "Create login",
+  "إنشاء الحساب": "Create account",
+  "توليد": "Generate",
+  "كلمة السر الأولية": "Initial password",
+  "ربط بمدرب موجود بدون حساب": "Link to an existing monitor without a login",
+  "— مدرب جديد —": "— New monitor —",
+  "لا توجد حسابات": "No accounts",
+  "الاسم واسم المستخدم ضروريان": "Name and username are required",
+  "تعطيل هذا الحساب؟ سيتم تسجيل خروجه فورًا.": "Disable this account? The person will be signed out immediately.",
+  "حذف حساب ": "Delete the account of ",
+  "سيُسجَّل خروج هذا المستخدم من جميع أجهزته.": "This person will be signed out of all their devices.",
+  "سلّم هذه المعلومات للشخص المعني. لن تُعرض كلمة السر مرة أخرى.": "Give these details to the person. The password will not be shown again.",
+  "تم": "OK",
+  "اسم المستخدم من 3 إلى 40 حرفًا (حروف أو أرقام أو . _ - @) بدون مسافات": "Username: 3–40 characters (letters, digits, . _ - @), no spaces",
+  "اسم المستخدم محجوز، اختر اسمًا آخر": "Reserved username, pick another",
+  "كلمة السر 6 أحرف على الأقل": "Password: at least 6 characters",
+  "الاسم مطلوب": "Name is required",
+  "لهذا المدرب حصص مسجلة، عطّل الحساب بدل حذفه": "This monitor has recorded sessions: disable the account instead of deleting it",
+  "لهذا المدرب حساب بالفعل": "This monitor already has a login",
+  "لا يمكنك تعديل حسابك من هنا": "You can’t edit your own account here",
+  "هذه الصفحة للمدير فقط": "This page is for the manager only",
+  "تعذّر تنفيذ العملية": "Operation failed"
+});
 const _t = s => {
   if (typeof s !== 'string') return s;
   if (LANG === 'ar') {
@@ -1854,6 +1928,7 @@ const NAV_IC = {
   candidates: 'users',
   sessions: 'cal',
   monitors: 'teacher',
+  accounts: 'shield',
   vehicles: 'car',
   finance: 'wallet',
   caisse: 'cash',
@@ -3525,6 +3600,395 @@ function Monitors() {
     className: "b pri",
     onClick: save
   }, _t("حفظ")))));
+}
+const STAFF_ERR = {
+  bad_username: 'اسم المستخدم من 3 إلى 40 حرفًا (حروف أو أرقام أو . _ - @) بدون مسافات',
+  reserved_username: 'اسم المستخدم محجوز، اختر اسمًا آخر',
+  username_taken: 'اسم المستخدم مستعمل من قبل',
+  weak_password: 'كلمة السر 6 أحرف على الأقل',
+  name_required: 'الاسم مطلوب',
+  invalid_email: 'البريد الإلكتروني غير صالح',
+  has_sessions: 'لهذا المدرب حصص مسجلة، عطّل الحساب بدل حذفه',
+  already_has_login: 'لهذا المدرب حساب بالفعل',
+  cannot_modify_self: 'لا يمكنك تعديل حسابك من هنا',
+  forbidden: 'هذه الصفحة للمدير فقط'
+};
+const staffErr = e => _t(STAFF_ERR[e && e.body && e.body.error] || 'تعذّر تنفيذ العملية');
+const genPw = () => {
+  const a = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let s = '';
+  const r = new Uint32Array(8);
+  (window.crypto || {
+    getRandomValues: x => x.forEach((_, i) => {
+      x[i] = Math.random() * 4294967296;
+    })
+  }).getRandomValues(r);
+  r.forEach(n => {
+    s += a[n % a.length];
+  });
+  return s;
+};
+function Accounts() {
+  const {
+    user
+  } = useC();
+  const [rows, setRows] = useState(null);
+  const [unl, setUnl] = useState([]);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [f, setF] = useState(null);
+  const [ed, setEd] = useState(null);
+  const [pw, setPw] = useState(null);
+  const [done, setDone] = useState(null);
+  const load = () => OQ.api('GET', '/api/staff').then(r => {
+    setRows(r.accounts || []);
+    setUnl(r.unlinkedMonitors || []);
+    setErr('');
+  }).catch(e => setErr(staffErr(e)));
+  useEffect(() => {
+    load();
+  }, []);
+  const run = async fn => {
+    if (busy) return false;
+    setBusy(true);
+    try {
+      const r = await fn();
+      try {
+        if (OQ.pull) await OQ.pull();
+      } catch (e) {}
+      await load();
+      return r || true;
+    } catch (e) {
+      alert(staffErr(e));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const kindLbl = {
+    manager: _t('المدير'),
+    secretary: _t('السكريتيرة'),
+    monitor: _t('المونيتور')
+  };
+  const openNew = () => setF({
+    role: 'secretary',
+    monitorId: '',
+    name: '',
+    username: '',
+    password: genPw(),
+    phone: '',
+    email: ''
+  });
+  const set = (k, v) => setF(Object.assign({}, f, {
+    [k]: v
+  }));
+  const pickMon = id => {
+    const m = unl.find(x => x.id === id);
+    setF(Object.assign({}, f, {
+      monitorId: id,
+      name: m ? m.name : f.name
+    }));
+  };
+  const create = async () => {
+    if (!f.name.trim() || !f.username.trim()) return alert(_t('الاسم واسم المستخدم ضروريان'));
+    if (String(f.password || '').length < 6) return alert(_t(STAFF_ERR.weak_password));
+    if (f.email && !emailOk(f.email)) return alert(_t('البريد الإلكتروني غير صالح'));
+    const body = {
+      role: f.role,
+      name: f.name,
+      username: f.username,
+      password: f.password,
+      phone: f.phone,
+      email: f.email
+    };
+    if (f.role === 'monitor' && f.monitorId) body.monitorId = f.monitorId;
+    const r = await run(() => OQ.api('POST', '/api/staff', body));
+    if (r) {
+      setDone({
+        name: f.name,
+        username: f.username.trim().toLowerCase(),
+        password: f.password
+      });
+      setF(null);
+    }
+  };
+  const saveEdit = async () => {
+    if (!ed.name.trim() || !ed.username.trim()) return alert(_t('الاسم واسم المستخدم ضروريان'));
+    if (ed.email && !emailOk(ed.email)) return alert(_t('البريد الإلكتروني غير صالح'));
+    const r = await run(() => OQ.api('PATCH', '/api/staff/' + ed.kind + '/' + encodeURIComponent(ed.id), {
+      name: ed.name,
+      username: ed.username,
+      email: ed.email,
+      phone: ed.phone
+    }));
+    if (r) setEd(null);
+  };
+  const reset = async () => {
+    if (String(pw.password || '').length < 6) return alert(_t(STAFF_ERR.weak_password));
+    const r = await run(() => OQ.api('POST', '/api/staff/' + pw.a.kind + '/' + encodeURIComponent(pw.a.id) + '/password', {
+      password: pw.password
+    }));
+    if (r) {
+      setDone({
+        name: pw.a.name,
+        username: pw.a.username,
+        password: pw.password
+      });
+      setPw(null);
+    }
+  };
+  const toggle = a => {
+    if (!a.disabled && !confirm(_t('تعطيل هذا الحساب؟ سيتم تسجيل خروجه فورًا.'))) return;
+    run(() => OQ.api('POST', '/api/staff/' + a.kind + '/' + encodeURIComponent(a.id) + '/disabled', {
+      disabled: !a.disabled
+    }));
+  };
+  const del = a => {
+    if (!confirm(_t('حذف حساب ') + a.name + _t('؟'))) return;
+    run(() => OQ.api('DELETE', '/api/staff/' + a.kind + '/' + encodeURIComponent(a.id), {}));
+  };
+  const pwField = (v, on) => React.createElement("div", {
+    className: "row",
+    style: {
+      alignItems: 'center'
+    }
+  }, React.createElement("input", {
+    dir: "ltr",
+    autoComplete: "off",
+    "data-oq-staff-pw": "",
+    value: v,
+    onChange: e => on(e.target.value),
+    style: {
+      flex: 1
+    }
+  }), React.createElement("button", {
+    type: "button",
+    className: "b",
+    onClick: () => on(genPw())
+  }, _t('توليد')));
+  return React.createElement("div", {
+    "data-oq-accounts": ""
+  }, React.createElement("div", {
+    className: "card"
+  }, React.createElement("h3", null, _t('الحسابات')), React.createElement("p", {
+    className: "meta"
+  }, _t('حسابات دخول فريق مدرستك. أنت وحدك من ينشئ حسابات السكرتيرة والمدربين ويدير كلمات سرهم.'))), React.createElement("div", {
+    className: "bar"
+  }, React.createElement("button", {
+    className: "b pri",
+    "data-oq-staff-new": "",
+    onClick: openNew
+  }, _t('+ حساب جديد'))), err && React.createElement("div", {
+    className: "al bad"
+  }, err), React.createElement("div", {
+    className: "tw"
+  }, React.createElement("table", null, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, _t('الاسم')), React.createElement("th", null, _t('الدور')), React.createElement("th", null, _t('اسم المستخدم')), React.createElement("th", null, _t('الحالة')), React.createElement("th", null))), React.createElement("tbody", null, (rows || []).map(a => React.createElement("tr", {
+    key: a.kind + a.id,
+    "data-oq-staff-row": a.username || a.id
+  }, React.createElement("td", null, React.createElement("b", null, a.name), a.self && React.createElement("span", {
+    className: "bd info",
+    style: {
+      marginInlineStart: 6
+    }
+  }, _t('أنت')), a.email && React.createElement("div", {
+    className: "meta",
+    dir: "ltr"
+  }, a.email)), React.createElement("td", null, React.createElement("span", {
+    className: 'bd ' + (a.kind === 'manager' ? 'info' : '')
+  }, kindLbl[a.kind])), React.createElement("td", {
+    dir: "ltr",
+    style: {
+      textAlign: 'start'
+    }
+  }, a.username || '—'), React.createElement("td", null, !a.hasLogin ? React.createElement("span", {
+    className: "bd warn"
+  }, _t('بدون حساب دخول')) : a.disabled ? React.createElement("span", {
+    className: "bd bad"
+  }, _t('معطّل')) : React.createElement("span", {
+    className: "bd ok"
+  }, _t('نشط'))), React.createElement("td", {
+    style: {
+      whiteSpace: 'nowrap'
+    }
+  }, a.kind === 'manager' ? React.createElement("span", {
+    className: "meta"
+  }, "—") : React.createElement(React.Fragment, null, React.createElement("button", {
+    className: "b",
+    disabled: busy,
+    onClick: () => setEd(Object.assign({}, a))
+  }, _t('تعديل')), a.hasLogin ? React.createElement(React.Fragment, null, React.createElement("button", {
+    className: "b",
+    disabled: busy,
+    "data-oq-staff-reset": a.username,
+    onClick: () => setPw({
+      a: a,
+      password: genPw()
+    })
+  }, _t('إعادة تعيين كلمة السر')), React.createElement("button", {
+    className: "b",
+    disabled: busy,
+    "data-oq-staff-toggle": a.username,
+    onClick: () => toggle(a)
+  }, a.disabled ? _t('تفعيل') : _t('تعطيل'))) : React.createElement("button", {
+    className: "b pri",
+    disabled: busy,
+    onClick: () => setF({
+      role: 'monitor',
+      monitorId: a.id,
+      name: a.name,
+      username: '',
+      password: genPw(),
+      phone: a.phone || '',
+      email: a.email || ''
+    })
+  }, _t('إنشاء حساب دخول')), React.createElement("button", {
+    className: "b del",
+    disabled: busy,
+    onClick: () => del(a)
+  }, "✕"))))), rows && !rows.length && React.createElement("tr", null, React.createElement("td", {
+    colSpan: "5",
+    className: "empty"
+  }, _t('لا توجد حسابات')))))), f && React.createElement(Modal, {
+    title: _t('حساب جديد'),
+    onClose: () => setF(null)
+  }, React.createElement(F, {
+    l: _t('الدور')
+  }, React.createElement("select", {
+    "data-oq-staff-role": "",
+    value: f.role,
+    onChange: e => setF(Object.assign({}, f, {
+      role: e.target.value,
+      monitorId: ''
+    }))
+  }, React.createElement("option", {
+    value: "secretary"
+  }, _t('السكريتيرة')), React.createElement("option", {
+    value: "monitor"
+  }, _t('المونيتور')))), f.role === 'monitor' && !!unl.length && React.createElement(F, {
+    l: _t('ربط بمدرب موجود بدون حساب')
+  }, React.createElement("select", {
+    "data-oq-staff-link": "",
+    value: f.monitorId,
+    onChange: e => pickMon(e.target.value)
+  }, React.createElement("option", {
+    value: ""
+  }, _t('— مدرب جديد —')), unl.map(m => React.createElement("option", {
+    key: m.id,
+    value: m.id
+  }, m.name)))), React.createElement(F, {
+    l: _t('الاسم الكامل')
+  }, React.createElement("input", {
+    "data-oq-staff-name": "",
+    value: f.name,
+    onChange: e => set('name', e.target.value)
+  })), React.createElement(F, {
+    l: _t('اسم المستخدم')
+  }, React.createElement("input", {
+    "data-oq-staff-username": "",
+    dir: "ltr",
+    autoComplete: "off",
+    autoCapitalize: "none",
+    autoCorrect: "off",
+    spellCheck: "false",
+    value: f.username,
+    onChange: e => set('username', e.target.value)
+  })), React.createElement(F, {
+    l: _t('كلمة السر الأولية')
+  }, pwField(f.password, v => set('password', v))), React.createElement(F, {
+    l: _t('الهاتف')
+  }, React.createElement("input", {
+    value: f.phone,
+    onChange: e => set('phone', e.target.value)
+  })), React.createElement(F, {
+    l: _t('البريد الإلكتروني')
+  }, React.createElement("input", {
+    type: "email",
+    dir: "ltr",
+    value: f.email,
+    placeholder: _t('اختياري — لاسترجاع كلمة السر'),
+    onChange: e => set('email', e.target.value)
+  })), React.createElement("div", {
+    className: "row"
+  }, React.createElement("button", {
+    className: "b pri",
+    "data-oq-staff-create": "",
+    disabled: busy,
+    onClick: create
+  }, _t('إنشاء الحساب')))), ed && React.createElement(Modal, {
+    title: _t('تعديل') + ' — ' + ed.name,
+    onClose: () => setEd(null)
+  }, React.createElement(F, {
+    l: _t('الاسم الكامل')
+  }, React.createElement("input", {
+    value: ed.name,
+    onChange: e => setEd(Object.assign({}, ed, {
+      name: e.target.value
+    }))
+  })), React.createElement(F, {
+    l: _t('اسم المستخدم')
+  }, React.createElement("input", {
+    dir: "ltr",
+    autoCapitalize: "none",
+    value: ed.username,
+    onChange: e => setEd(Object.assign({}, ed, {
+      username: e.target.value
+    }))
+  })), React.createElement(F, {
+    l: _t('الهاتف')
+  }, React.createElement("input", {
+    value: ed.phone || '',
+    onChange: e => setEd(Object.assign({}, ed, {
+      phone: e.target.value
+    }))
+  })), React.createElement(F, {
+    l: _t('البريد الإلكتروني')
+  }, React.createElement("input", {
+    type: "email",
+    dir: "ltr",
+    value: ed.email || '',
+    onChange: e => setEd(Object.assign({}, ed, {
+      email: e.target.value
+    }))
+  })), React.createElement("div", {
+    className: "row"
+  }, React.createElement("button", {
+    className: "b pri",
+    disabled: busy,
+    onClick: saveEdit
+  }, _t('حفظ')))), pw && React.createElement(Modal, {
+    title: _t('إعادة تعيين كلمة السر') + ' — ' + pw.a.name,
+    onClose: () => setPw(null)
+  }, React.createElement("p", {
+    className: "meta"
+  }, _t('سيُسجَّل خروج هذا المستخدم من جميع أجهزته.')), React.createElement(F, {
+    l: _t('كلمة السر الجديدة')
+  }, pwField(pw.password, v => setPw(Object.assign({}, pw, {
+    password: v
+  })))), React.createElement("div", {
+    className: "row"
+  }, React.createElement("button", {
+    className: "b pri",
+    "data-oq-staff-reset-ok": "",
+    disabled: busy,
+    onClick: reset
+  }, _t('حفظ')))), done && React.createElement(Modal, {
+    title: _t('تم الحفظ'),
+    onClose: () => setDone(null)
+  }, React.createElement("p", null, done.name), React.createElement("div", {
+    className: "al ok",
+    "data-oq-staff-done": "",
+    dir: "ltr",
+    style: {
+      textAlign: 'start'
+    }
+  }, "otoqol.com/app", React.createElement("br", null), _t('اسم المستخدم'), ": ", React.createElement("b", null, done.username), React.createElement("br", null), _t('كلمة السر'), ": ", React.createElement("b", null, done.password)), React.createElement("p", {
+    className: "meta"
+  }, _t('سلّم هذه المعلومات للشخص المعني. لن تُعرض كلمة السر مرة أخرى.')), React.createElement("div", {
+    className: "row"
+  }, React.createElement("button", {
+    className: "b pri",
+    onClick: () => setDone(null)
+  }, _t('تم')))));
 }
 function Vehicles() {
   const {
@@ -6215,7 +6679,7 @@ function App() {
   const unread = db.notifs.filter(n => !n.read && visibleNotif(user, n)).length;
   const pend = db.requests.filter(r => r.status === 'pending').length;
   const NAV = {
-    manager: [['home', _t('لوحة القيادة')], ['tasks', _t('المهام')], ['candidates', _t('المترشحون')], ['sessions', _t('الحصص')], ['monitors', _t('المونيتورات')], ['vehicles', _t('السيارات')], ['finance', _t('المالية')], ['caisse', _t('الصندوق')], ['registre', _t('سجل التسجيل')], ['dues', _t('المستحقات')], ['requests', _t('الطلبات')], ['bookings', _t('طلبات الحجز')], ['notifs', _t('الإشعارات')], ['settings', _t('الإعدادات')]],
+    manager: [['home', _t('لوحة القيادة')], ['tasks', _t('المهام')], ['candidates', _t('المترشحون')], ['sessions', _t('الحصص')], ['monitors', _t('المونيتورات')], ['accounts', _t('الحسابات')], ['vehicles', _t('السيارات')], ['finance', _t('المالية')], ['caisse', _t('الصندوق')], ['registre', _t('سجل التسجيل')], ['dues', _t('المستحقات')], ['requests', _t('الطلبات')], ['bookings', _t('طلبات الحجز')], ['notifs', _t('الإشعارات')], ['settings', _t('الإعدادات')]],
     secretary: [['home', _t('لوحة القيادة')], ['tasks', _t('المهام')], ['candidates', _t('المترشحون')], ['sessions', _t('الحصص')], ['vehicles', _t('السيارات')], ['finance', _t('المالية')], ['caisse', _t('الصندوق')], ['registre', _t('سجل التسجيل')], ['dues', _t('المستحقات')], ['requests', _t('الطلبات')], ['bookings', _t('طلبات الحجز')], ['notifs', _t('الإشعارات')], ['settings', _t('الإعدادات')]],
     monitor: [['home', _t('برنامجي')], ['tasks', _t('المهام')], ['mycands', _t('مترشحيني')], ['mystats', _t('إحصائياتي')], ['notifs', _t('الإشعارات')], ['settings', _t('الإعدادات')]]
   }[user.role];
@@ -6226,6 +6690,7 @@ function App() {
     candidates: React.createElement(Candidates, null),
     sessions: React.createElement(Sessions, null),
     monitors: React.createElement(Monitors, null),
+    accounts: React.createElement(Accounts, null),
     vehicles: React.createElement(Vehicles, null),
     finance: React.createElement(Finance, null),
     caisse: React.createElement(Caisse, null),
