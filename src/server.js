@@ -774,6 +774,9 @@ app.get(['/fr', '/fr/'], (req, res) => {
   res.set('Cache-Control', 'no-cache');
   res.type('html').send(landingFr);
 });
+// GEO/SEO: static, JS-free guide pages in French and Arabic (readable by AI crawlers that do not run JavaScript).
+app.get(['/fr/logiciel-auto-ecole-maroc', '/fr/logiciel-auto-ecole-maroc/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'fr-logiciel-auto-ecole-maroc.html')); });
+app.get(['/ar/barnamaj-tasyir-madrasat-assiyaqa', '/ar/barnamaj-tasyir-madrasat-assiyaqa/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'ar-barnamaj-tasyir-madrasat-assiyaqa.html')); });
 app.use(express.static(PUBLIC, { index: 'index.html', maxAge: 0, redirect: false }));
 
 app.use((err, req, res, next) => {
