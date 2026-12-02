@@ -172,6 +172,9 @@ Object.assign(DICT.fr,{
   "حصل على الرخصة":"Permis obtenu",
   "قبول الدعوة":"Accepter l’invitation",
   "مرحبا":"Bonjour",
+  "ساعات السياقة المدفوعة المتبقية":"Heures de conduite payées restantes",
+  "تبقّت لك ساعتان أو أقل من ساعات السياقة المدفوعة. يُرجى التواصل مع مدرستك.":"Il vous reste deux heures de conduite payées ou moins. Merci de contacter votre école.",
+  "لا يمكن طلب حجز جديد: لم تبقَ ساعات سياقة مدفوعة. يُرجى التواصل مع مدرستك.":"Vous ne pouvez pas demander une nouvelle réservation : plus d’heures de conduite payées. Merci de contacter votre école.",
   "الساعات المدفوعة المتبقية":"Heures payées restantes",
   "تبقّى":"Reste",
   "تبقّت لك ساعتان أو أقل من الساعات المدفوعة. يُرجى التواصل مع مدرستك.":"Il vous reste deux heures payées ou moins. Merci de contacter votre école.",
@@ -266,6 +269,9 @@ Object.assign(DICT.en,{
   "حصل على الرخصة":"Licence obtained",
   "قبول الدعوة":"Accept invitation",
   "مرحبا":"Hello",
+  "ساعات السياقة المدفوعة المتبقية":"Paid driving hours remaining",
+  "تبقّت لك ساعتان أو أقل من ساعات السياقة المدفوعة. يُرجى التواصل مع مدرستك.":"You have two or fewer paid driving hours left. Please contact your school.",
+  "لا يمكن طلب حجز جديد: لم تبقَ ساعات سياقة مدفوعة. يُرجى التواصل مع مدرستك.":"You cannot request a new booking: no paid driving hours left. Please contact your school.",
   "الساعات المدفوعة المتبقية":"Paid hours remaining",
   "تبقّى":"Left",
   "تبقّت لك ساعتان أو أقل من الساعات المدفوعة. يُرجى التواصل مع مدرستك.":"You have two or fewer paid hours left. Please contact your school.",
@@ -305,14 +311,19 @@ function tokenFromUrl(){
   return '';
 }
 
+function phDrive(ph){return !!(ph&&ph.mode==='driveHours');}
+function phMsg(ph){const D=phDrive(ph);return ph.blocked?_t(D?'لا يمكن طلب حجز جديد: لم تبقَ ساعات سياقة مدفوعة. يُرجى التواصل مع مدرستك.':'لا يمكن طلب حجز جديد: لم تبقَ ساعات مدفوعة. يُرجى التواصل مع مدرستك.'):_t(D?'تبقّت لك ساعتان أو أقل من ساعات السياقة المدفوعة. يُرجى التواصل مع مدرستك.':'تبقّت لك ساعتان أو أقل من الساعات المدفوعة. يُرجى التواصل مع مدرستك.');}
+function phLeft(ph){const D=phDrive(ph);return (D?_t('ساعات السياقة المدفوعة المتبقية'):_t('الساعات المدفوعة المتبقية'))+': '+(Math.round((ph.left||0)*10)/10)+' '+_t('س');}
+
 function Dashboard({me,onGo}){
   const h=me.hours||{}, b=me.balance||{}, n=me.nextLesson, ph=me.paidHours||{};
   return <div>
     <h2>{_t('مرحبا')} {me.candidate&&me.candidate.name}</h2>
     {ph.applicable&&(ph.warning||ph.blocked)&&<div className={'al '+(ph.blocked?'bad':'warn')} data-oq-hours-banner={ph.blocked?'blocked':'warn'} data-oq-hours-left={ph.left}>
-      {ph.blocked?_t('لا يمكن طلب حجز جديد: لم تبقَ ساعات مدفوعة. يُرجى التواصل مع مدرستك.'):_t('تبقّت لك ساعتان أو أقل من الساعات المدفوعة. يُرجى التواصل مع مدرستك.')}
-      {' — '+_t('الساعات المدفوعة المتبقية')+': '+(Math.round((ph.left||0)*10)/10)+' '+_t('س')}
+      {phMsg(ph)}
+      {' — '+phLeft(ph)}
     </div>}
+    {ph.applicable&&phDrive(ph)&&!(ph.warning||ph.blocked)&&<div className="al ok" data-oq-hours-banner="ok" data-oq-hours-left={ph.left}>{phLeft(ph)}</div>}
     <div className="grid">
       <div className="stat"><small>{_t('ساعات الكود')}</small><b>{h.codeDone||0}/{h.codeHours||0} {_t('س')}</b></div>
       <div className="stat"><small>{_t('ساعات السياقة')}</small><b>{h.driveDone||0}/{h.driveHours||0} {_t('س')}</b></div>
@@ -340,7 +351,7 @@ function Schedule({me,reload}){
   const book=async(slot)=>{
     setBusy(slot.date+slot.time);setErr('');setMsg('');
     try{await api('POST','/api/portal/bookings',{date:slot.date,time:slot.time,duration:slot.duration||1,type:typ,monitorId:mid||slot.monitorId});setMsg(_t('تم إرسال طلب الحجز. ينتظر موافقة المدرسة.'));await load();if(reload)reload();}
-    catch(e){const c=e.body&&e.body.error;setErr(_t(c==='paid_hours_blocked'?'لا يمكن طلب حجز جديد: لم تبقَ ساعات مدفوعة. يُرجى التواصل مع مدرستك.':c==='slot_taken'||c==='already_booked'?'هاد الموعد تحجز':'تعذر الطلب'));}
+    catch(e){const c=e.body&&e.body.error;setErr(_t(c==='paid_hours_blocked'?(phDrive(me.paidHours||{})?'لا يمكن طلب حجز جديد: لم تبقَ ساعات سياقة مدفوعة. يُرجى التواصل مع مدرستك.':'لا يمكن طلب حجز جديد: لم تبقَ ساعات مدفوعة. يُرجى التواصل مع مدرستك.'):c==='slot_taken'||c==='already_booked'?'هاد الموعد تحجز':'تعذر الطلب'));}
     finally{setBusy('');}
   };
   const cancel=async(id,pending)=>{
@@ -354,11 +365,11 @@ function Schedule({me,reload}){
   const reqs=((sch&&sch.requests)||[]).filter(r=>r.status==='pending');
   const slots=(sch&&sch.slots)||[];
   const ph=me.paidHours||{};
-  const noBook=!!(ph.applicable&&ph.blocked);
+  const noBook=!!(ph.applicable&&ph.blocked&&!(phDrive(ph)&&typ==='code'));
   return <div>
     <h2>{_t('الجدول')}</h2>
     {ph.applicable&&(ph.warning||ph.blocked)&&<div className={'al '+(ph.blocked?'bad':'warn')} data-oq-hours-banner={ph.blocked?'blocked':'warn'}>
-      {ph.blocked?_t('لا يمكن طلب حجز جديد: لم تبقَ ساعات مدفوعة. يُرجى التواصل مع مدرستك.'):_t('تبقّت لك ساعتان أو أقل من الساعات المدفوعة. يُرجى التواصل مع مدرستك.')}
+      {phMsg(ph)}
     </div>}
     {msg&&<div className="al ok">{msg}</div>}
     {err&&<div className="al bad">{err}</div>}

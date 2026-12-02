@@ -34,6 +34,30 @@ function sessionDuration(s) {
   return n > 0 ? n : 0;
 }
 
+/** Optional per-school rule set by the manager (settings.driveHourPrice):
+ *  the price of one driving hour in DH. Entitled driving hours = floor(paid / price).
+ *  Active when the price is a number greater than zero; otherwise the school keeps
+ *  the original package-hours rule (paid ÷ package price × code+driving hours). */
+function driveHourRule(data) {
+  const price = Number(data && data.settings && data.settings.driveHourPrice);
+  if (!(price > 0) || !isFinite(price)) return null;
+  return { price };
+}
+
+/** Hours a booked session consumes: under the drive-hour rule only driving
+ *  lessons count (by duration); code lessons cost nothing. Otherwise duration. */
+function sessionCost(rule, s) {
+  if (!s) return 0;
+  if (rule) return String(s.type || '') === 'code' ? 0 : sessionDuration(s);
+  return sessionDuration(s);
+}
+
+function hoursFromPayment(price, amount) {
+  const p = Number(price), a = Number(amount);
+  if (!(p > 0) || !isFinite(p) || !isFinite(a) || !(a > 0)) return 0;
+  return Math.floor(a / p + 1e-9);
+}
+
 function attUsed(a) {
   return !!(a && a.cid && USED_STATUSES[a.status || 'planned']);
 }
@@ -45,33 +69,39 @@ function entitledHours(data, c) {
   const price = Number(c.price) || 0;
   const pack = packageHours(c);
   const paid = paidOf(data, c.id);
-  if (!(price > 0) || !(pack > 0)) {
-    return { applicable: false, entitled: null, paid, price, packageHours: pack };
+  const rule = driveHourRule(data);
+  if (rule) {
+    return { applicable: true, mode: 'driveHours', unit: 'hours', entitled: hoursFromPayment(rule.price, paid), paid, price, packageHours: pack, rule };
   }
-  return { applicable: true, entitled: paid * pack / price, paid, price, packageHours: pack };
+  if (!(price > 0) || !(pack > 0)) {
+    return { applicable: false, mode: 'hours', unit: 'hours', entitled: null, paid, price, packageHours: pack };
+  }
+  return { applicable: true, mode: 'hours', unit: 'hours', entitled: paid * pack / price, paid, price, packageHours: pack };
 }
 
 function hoursUsed(data, cid, opts) {
   const skip = (opts && opts.skip) || {}; // { sessionId, extra? }
+  const rule = driveHourRule(data);
   let sum = 0;
   (data && data.sessions || []).forEach(s => {
     if (!s) return;
     if (skip.sessionId && s.id === skip.sessionId) return;
     const a = (s.att || []).find(x => x && x.cid === cid);
     if (!attUsed(a)) return;
-    sum += sessionDuration(s);
+    sum += sessionCost(rule, s);
   });
   return sum;
 }
 
 /** Extra (hors forfait) hours: sessions the school confirmed past the paid hours (att.hoursOverride). */
 function extraHours(data, cid) {
+  const rule = driveHourRule(data);
   let sum = 0;
   (data && data.sessions || []).forEach(s => {
     if (!s) return;
     const a = (s.att || []).find(x => x && x.cid === cid);
     if (!attUsed(a) || !a.hoursOverride) return;
-    sum += sessionDuration(s);
+    sum += sessionCost(rule, s);
   });
   return sum;
 }
@@ -81,8 +111,12 @@ function snapshot(data, cid, opts) {
   const base = entitledHours(data, c);
   const used = c ? hoursUsed(data, c.id, opts) : 0;
   const left = base.applicable ? Math.max(0, base.entitled - used) : null;
+  const driveMode = base.mode === 'driveHours';
   const warning = !!(base.applicable && left <= WARN_HOURS);
-  const blockedFor = (dur) => {
+  // dur = lesson length in hours; type = 'code' | 'conduite'
+  // under the drive-hour rule, code lessons are never blocked
+  const blockedFor = (dur, type) => {
+    if (driveMode && String(type || 'conduite') === 'code') return false;
     const need = Number(dur);
     const n = need > 0 ? need : 1;
     return !!(base.applicable && left < n - 1e-9);
@@ -130,14 +164,15 @@ function attOn(s, cid) {
  */
 function bookingDiff(stored, incoming, opts) {
   const now = (opts && opts.now) || casablancaParts();
+  const rule = driveHourRule(stored || incoming);
   const addedByCid = Object.create(null);
   const items = [];
   (incoming && incoming.sessions || []).forEach(s => {
     if (!s || !isFutureSession(s, now)) return;
-    const dur = sessionDuration(s);
+    const dur = sessionCost(rule, s);
     if (!(dur > 0)) return;
     const prev = stored ? sessionById(stored, s.id) : null;
-    const prevDur = prev ? sessionDuration(prev) : 0;
+    const prevDur = prev ? sessionCost(rule, prev) : 0;
     (s.att || []).forEach(a => {
       if (!attUsed(a)) return;
       const was = prev ? attOn(prev, a.cid) : null;
@@ -162,7 +197,7 @@ function bookingDiff(stored, incoming, opts) {
   Object.keys(addedByCid).forEach(cid => {
     const base = stored
       ? snapshot(stored, cid)
-      : snapshot({ candidates: incoming.candidates, payments: incoming.payments, sessions: [] }, cid);
+      : snapshot({ settings: incoming && incoming.settings, candidates: incoming.candidates, payments: incoming.payments, sessions: [] }, cid);
     if (!base.applicable) return;
     const need = addedByCid[cid];
     if (!(base.left < need - 1e-9)) return;
@@ -175,6 +210,8 @@ function bookingDiff(stored, incoming, opts) {
       need,
       entitled: base.entitled,
       used: base.used,
+      unit: base.unit,
+      mode: base.mode,
       sessions: rows,
     };
     if (allOverridden) allowed.push(rec);
@@ -225,7 +262,7 @@ function guardBookings(stored, incoming, opts) {
   }
   const rows = diff.blocked.concat(diff.allowed);
   const fail = list => ({ ok: false, error: 'paid_hours_blocked', status: 403, blocked: list.map(b => ({
-    cid: b.cid, name: b.name, left: b.left, need: b.need, entitled: b.entitled, used: b.used,
+    cid: b.cid, name: b.name, left: b.left, need: b.need, entitled: b.entitled, used: b.used, unit: b.unit, mode: b.mode,
   })) });
 
   // Past the paid hours the school may still book an extra lesson (hors forfait), but only
@@ -297,6 +334,8 @@ function publicSnapshot(data, cid) {
   const s = snapshot(data, cid);
   return {
     applicable: s.applicable,
+    mode: s.mode,
+    unit: s.unit,
     entitled: s.entitled,
     used: s.used,
     extra: s.extra,
@@ -306,6 +345,30 @@ function publicSnapshot(data, cid) {
     packageHours: s.packageHours,
     paid: s.paid,
     price: s.price,
+    driveHourPrice: s.rule ? s.rule.price : null,
+  };
+}
+
+/** Live preview for the payment form: hours this amount buys, and the
+ *  candidate's entitled / remaining driving hours after recording it. */
+function paymentPreview(data, cid, amount) {
+  const rule = driveHourRule(data);
+  if (!rule) return { applicable: false };
+  const add = Math.max(0, Number(amount) || 0);
+  const fromPay = hoursFromPayment(rule.price, add);
+  const snap = snapshot(data, cid);
+  const paidAfter = (Number(snap.paid) || 0) + add;
+  const entitledAfter = hoursFromPayment(rule.price, paidAfter);
+  const used = Number(snap.used) || 0;
+  return {
+    applicable: true,
+    price: rule.price,
+    amount: add,
+    hoursFromPayment: fromPay,
+    paidAfter,
+    entitledAfter,
+    used,
+    leftAfter: Math.max(0, entitledAfter - used),
   };
 }
 
@@ -321,6 +384,7 @@ const hoursApi = {
   install, packageHours, paidOf, entitledHours, hoursUsed, snapshot, publicSnapshot,
   formatHours, isFutureSession, bookingDiff, guardBookings, applyOverrides,
   canOverride, extraHours, lowHoursStudents, casablancaParts, WARN_HOURS,
+  driveHourRule, sessionCost, hoursFromPayment, paymentPreview,
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = hoursApi;

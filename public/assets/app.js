@@ -1757,6 +1757,46 @@ function oqDlgFlush() {
     (danger && cancel ? cancel : ok).focus();
   }, 0);
 }
+Object.assign(DICT.fr, {
+  "ثمن ساعة السياقة": "Prix de l’heure de conduite",
+  "ثمن ساعة السياقة (د.م)": "Prix de l’heure de conduite (DH)",
+  "أدخل ثمن ساعة السياقة الواحدة. يقسم النظام ما أدّاه المترشح على هذا الثمن ليحسب ساعات السياقة المستحقة. عند استنفاد الساعات يُمنع حجز حصة سياقة جديدة (لا يستطيع المدير إضافتها إلا بتأكيد منه). اترك الحقل فارغًا للعودة إلى الحساب حسب ثمن باقة كل مترشح.": "Indiquez le prix d’une heure de conduite. Le système divise ce que le candidat a versé par ce prix pour calculer les heures de conduite auxquelles il a droit. Une fois ces heures épuisées, toute nouvelle réservation de conduite est bloquée (seul le directeur peut en ajouter une, après confirmation). Laissez le champ vide pour revenir au calcul selon le prix du forfait de chaque candidat.",
+  "مثال: اشتراك 3500 د.م لـ 20 ساعة = 175 د.م للساعة": "Exemple : un abonnement de 3500 DH pour 20 heures = 175 DH de l’heure",
+  "مثال: مترشح أدّى": "Exemple : un candidat ayant payé",
+  "يستحق": "a droit à",
+  "ساعة سياقة": "heure(s) de conduite",
+  "أدخل ثمنًا صحيحًا لساعة السياقة، أو اترك الحقل فارغًا": "Saisissez un prix d’heure de conduite valide, ou laissez le champ vide",
+  "نفدت ساعات السياقة المدفوعة": "Heures de conduite payées épuisées",
+  "تبقّت لهذا المترشح ساعتان أو أقل من ساعات السياقة المدفوعة": "Il reste deux heures de conduite payées ou moins à ce candidat",
+  "ساعات السياقة المدفوعة المتبقية": "Heures de conduite payées restantes",
+  "لا يمكن حجز حصة جديدة: لم تبقَ ساعات سياقة مدفوعة": "Impossible de réserver une nouvelle séance : plus d’heures de conduite payées",
+  "المتدرب استنفد ساعات السياقة المدفوعة، هل تريد إضافة حصة إضافية؟": "Le candidat a épuisé ses heures de conduite payées. Voulez-vous ajouter une séance supplémentaire ?",
+  "ساعات سياقة مدفوعة على وشك النفاد": "Heures de conduite payées bientôt épuisées",
+  "أدخل المبلغ لعرض ساعات السياقة التي يعطيها هذا السبق": "Saisissez le montant pour voir les heures de conduite que cette avance donne",
+  "هذه الدفعة تعادل": "Ce versement équivaut à",
+  "الساعات المستحقة بعد التسجيل": "Heures dues après l’enregistrement",
+  "المتبقي للمترشح": "Reste pour le candidat"
+});
+Object.assign(DICT.en, {
+  "ثمن ساعة السياقة": "Driving-hour price",
+  "ثمن ساعة السياقة (د.م)": "Driving-hour price (DH)",
+  "أدخل ثمن ساعة السياقة الواحدة. يقسم النظام ما أدّاه المترشح على هذا الثمن ليحسب ساعات السياقة المستحقة. عند استنفاد الساعات يُمنع حجز حصة سياقة جديدة (لا يستطيع المدير إضافتها إلا بتأكيد منه). اترك الحقل فارغًا للعودة إلى الحساب حسب ثمن باقة كل مترشح.": "Enter the price of one driving hour. The system divides what the candidate has paid by this price to work out the driving hours they are entitled to. Once those hours are used up, new driving bookings are blocked (only the manager can add one, after confirming). Leave the field empty to go back to the calculation based on each candidate’s package price.",
+  "مثال: اشتراك 3500 د.م لـ 20 ساعة = 175 د.م للساعة": "Example: a 3500 DH subscription for 20 hours = 175 DH per hour",
+  "مثال: مترشح أدّى": "Example: a candidate who paid",
+  "يستحق": "is entitled to",
+  "ساعة سياقة": "driving hour(s)",
+  "أدخل ثمنًا صحيحًا لساعة السياقة، أو اترك الحقل فارغًا": "Enter a valid driving-hour price, or leave the field empty",
+  "نفدت ساعات السياقة المدفوعة": "Paid driving hours used up",
+  "تبقّت لهذا المترشح ساعتان أو أقل من ساعات السياقة المدفوعة": "This candidate has two or fewer paid driving hours left",
+  "ساعات السياقة المدفوعة المتبقية": "Paid driving hours remaining",
+  "لا يمكن حجز حصة جديدة: لم تبقَ ساعات سياقة مدفوعة": "Cannot book a new lesson: no paid driving hours left",
+  "المتدرب استنفد ساعات السياقة المدفوعة، هل تريد إضافة حصة إضافية؟": "The student has used all their paid driving hours. Add an extra lesson?",
+  "ساعات سياقة مدفوعة على وشك النفاد": "Paid driving hours almost used up",
+  "أدخل المبلغ لعرض ساعات السياقة التي يعطيها هذا السبق": "Enter the amount to see how many driving hours this advance gives",
+  "هذه الدفعة تعادل": "This payment is worth",
+  "الساعات المستحقة بعد التسجيل": "Hours due after saving",
+  "المتبقي للمترشح": "Left for the candidate"
+});
 const oqConfirm = (msg, opts) => oqDialog('confirm', msg, opts);
 const oqAlert = (msg, opts) => oqDialog('alert', msg, opts);
 const lbl = o => new Proxy(o, {
@@ -1893,23 +1933,64 @@ const hoursDone = (db, cid, type) => db.sessions.reduce((s, x) => {
   return s + (a && counted(a) && (!type || x.type === type) ? Number(x.duration) : 0);
 }, 0);
 const extraHrs = (db, cid) => window.OQHours ? OQHours.extraHours(db, cid) : 0;
+const phDrive = h => !!(h && h.mode === 'driveHours');
 function PaidHoursBanner({
   db,
   cid
 }) {
   if (!window.OQHours) return null;
   const h = OQHours.snapshot(db, cid);
-  if (!h.applicable || !(h.warning || h.blocked)) return null;
-  return React.createElement("div", {
-    className: 'al ' + (h.blocked ? 'bad' : 'warn'),
-    "data-oq-hours-banner": h.blocked ? 'blocked' : 'warn',
+  if (!h.applicable) return null;
+  const D = phDrive(h);
+  if (!(h.warning || h.blocked || D)) return null;
+  const cls = h.blocked ? 'bad' : h.warning ? 'warn' : 'ok';
+  const left = _t(D ? 'ساعات السياقة المدفوعة المتبقية' : 'الساعات المدفوعة المتبقية') + ': ' + OQHours.formatHours(h.left) + (D ? ' / ' + OQHours.formatHours(h.entitled) : '') + ' ' + _t('ساعة');
+  if (!(h.warning || h.blocked)) return React.createElement("div", {
+    className: "al ok",
+    "data-oq-hours-banner": "ok",
+    "data-oq-hours-mode": "driveHours",
     "data-oq-hours-left": OQHours.formatHours(h.left),
     style: {
       marginBottom: 10
     }
-  }, h.blocked ? _t('نفدت الساعات المدفوعة') : _t('تبقّت لهذا المترشح ساعتان أو أقل من الساعات المدفوعة'), ' — ' + _t('الساعات المدفوعة المتبقية') + ': ' + OQHours.formatHours(h.left) + ' ' + _t('ساعة'));
+  }, left);
+  return React.createElement("div", {
+    className: 'al ' + cls,
+    "data-oq-hours-banner": h.blocked ? 'blocked' : 'warn',
+    "data-oq-hours-mode": D ? 'driveHours' : 'hours',
+    "data-oq-hours-left": OQHours.formatHours(h.left),
+    style: {
+      marginBottom: 10
+    }
+  }, h.blocked ? _t(D ? 'نفدت ساعات السياقة المدفوعة' : 'نفدت الساعات المدفوعة') : _t(D ? 'تبقّت لهذا المترشح ساعتان أو أقل من ساعات السياقة المدفوعة' : 'تبقّت لهذا المترشح ساعتان أو أقل من الساعات المدفوعة'), ' — ' + left);
 }
 const absCount = (db, cid) => db.sessions.reduce((s, x) => s + (x.att.some(a => a.cid === cid && a.status === 'absent') ? 1 : 0), 0);
+function PayHoursHint({
+  db,
+  cid,
+  amount
+}) {
+  if (!window.OQHours || !cid || !OQHours.driveHourRule(db)) return null;
+  const p = OQHours.paymentPreview(db, cid, amount);
+  if (!p || !p.applicable) return null;
+  const amt = Number(amount) || 0;
+  if (!(amt > 0)) return React.createElement("div", {
+    className: "meta",
+    "data-oq-pay-hours": "empty",
+    style: {
+      margin: '8px 0'
+    }
+  }, _t("أدخل المبلغ لعرض ساعات السياقة التي يعطيها هذا السبق"));
+  return React.createElement("div", {
+    className: "al ok",
+    "data-oq-pay-hours": "",
+    "data-oq-pay-hours-from": OQHours.formatHours(p.hoursFromPayment),
+    "data-oq-pay-hours-left": OQHours.formatHours(p.leftAfter),
+    style: {
+      margin: '8px 0'
+    }
+  }, React.createElement("div", null, _t("هذه الدفعة تعادل"), " ", React.createElement("b", null, OQHours.formatHours(p.hoursFromPayment)), " ", _t("ساعة سياقة")), React.createElement("div", null, _t("الساعات المستحقة بعد التسجيل"), ": ", React.createElement("b", null, OQHours.formatHours(p.entitledAfter)), " ", _t("ساعة"), " — ", _t("المتبقي للمترشح"), ": ", React.createElement("b", null, OQHours.formatHours(p.leftAfter)), " ", _t("ساعة")));
+}
 const paidOf = (db, cid) => db.payments.filter(p => p.cid === cid).reduce((s, p) => s + Number(p.amount), 0);
 const monStats = (db, mid) => {
   const ss = db.sessions.filter(s => s.monitorId === mid);
@@ -2398,9 +2479,10 @@ function SessionForm({
     };
     let withOverride = false;
     if (diff.blocked && diff.blocked.length) {
+      const D = diff.blocked.some(b => b.mode === 'driveHours');
       const lines = diff.blocked.map(b => b.name + ' — ' + _t('تبقّى') + ' ' + (window.OQHours ? OQHours.formatHours(b.left) : b.left) + ' ' + _t('ساعة')).join('\n');
-      if (!(user && window.OQHours && OQHours.canOverride(user.role))) return oqAlert(_t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة') + '\n' + lines);
-      if (!(await oqConfirm(lines + '\n\n' + _t('المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟') + '\n' + _t('ستُحتسب ضمن الساعات الإضافية.')))) return;
+      if (!(user && window.OQHours && OQHours.canOverride(user.role))) return oqAlert(_t(D ? 'لا يمكن حجز حصة جديدة: لم تبقَ ساعات سياقة مدفوعة' : 'لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة') + '\n' + lines);
+      if (!(await oqConfirm(lines + '\n\n' + _t(D ? 'المتدرب استنفد ساعات السياقة المدفوعة، هل تريد إضافة حصة إضافية؟' : 'المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟') + '\n' + _t('ستُحتسب ضمن الساعات الإضافية.')))) return;
       withOverride = true;
     }
     upd(n => {
@@ -2535,12 +2617,13 @@ function SessionForm({
     const h = OQHours.snapshot(db, c.id);
     if (!h.applicable) return null;
     if (!h.warning && !h.blocked) return React.createElement("small", {
-      className: "meta"
+      className: "meta",
+      "data-oq-hours-pick-ok": c.id
     }, " · ", _t('تبقّى'), " ", OQHours.formatHours(h.left), " ", _t('ساعة'));
     return React.createElement("small", {
       className: 'bd ' + (h.blocked ? 'bad' : 'warn'),
       "data-oq-hours-pick": c.id
-    }, " · ", h.blocked ? _t('نفدت الساعات المدفوعة') : _t('تبقّى') + ' ' + OQHours.formatHours(h.left) + ' ' + _t('ساعة'));
+    }, " · ", h.blocked ? _t(phDrive(h) ? 'نفدت ساعات السياقة المدفوعة' : 'نفدت الساعات المدفوعة') : _t('تبقّى') + ' ' + OQHours.formatHours(h.left) + ' ' + _t('ساعة'));
   })())) : React.createElement("div", {
     className: "meta"
   }, _t("ما كاين حتى مترشح")))), React.createElement(F, {
@@ -3180,7 +3263,13 @@ function CandidateModal({
     className: "bd"
   }, _t("كود"), " ", hoursDone(db, c.id, 'code'), "/", c.codeHours, " ", _t("س")), React.createElement("span", {
     className: "bd"
-  }, _t("سياقة"), " ", hoursDone(db, c.id, 'conduite'), "/", c.driveHours, " ", _t("س")), extraHrs(db, c.id) > 0 && React.createElement("span", {
+  }, _t("سياقة"), " ", hoursDone(db, c.id, 'conduite'), "/", c.driveHours, " ", _t("س")), (() => {
+    const ph = window.OQHours ? OQHours.snapshot(db, c.id) : null;
+    return ph && phDrive(ph) && ph.applicable ? React.createElement("span", {
+      className: 'bd ' + (ph.blocked ? 'bad' : ph.warning ? 'warn' : 'ok'),
+      "data-oq-drive-hours-chip": OQHours.formatHours(ph.left)
+    }, _t("ساعات السياقة المدفوعة المتبقية"), ": ", OQHours.formatHours(ph.left), "/", OQHours.formatHours(ph.entitled), " ", _t("س")) : null;
+  })(), extraHrs(db, c.id) > 0 && React.createElement("span", {
     className: "bd warn",
     "data-oq-extra-hours": OQHours.formatHours(extraHrs(db, c.id))
   }, _t("ساعات إضافية"), ": ", OQHours.formatHours(extraHrs(db, c.id)), " ", _t("س")), absCount(db, c.id) > 0 && React.createElement("span", {
@@ -3482,6 +3571,7 @@ function CandidateModal({
     l: _t("المبلغ")
   }, React.createElement("input", {
     type: "number",
+    "data-oq-pay-amount": "",
     value: pay.amount,
     onChange: e => setPay(Object.assign({}, pay, {
       amount: e.target.value
@@ -3501,7 +3591,11 @@ function CandidateModal({
     onChange: e => setPay(Object.assign({}, pay, {
       note: e.target.value
     }))
-  }))), React.createElement("button", {
+  }))), React.createElement(PayHoursHint, {
+    db: db,
+    cid: c.id,
+    amount: pay.amount
+  }), React.createElement("button", {
     className: "b pri",
     onClick: addPay
   }, _t("تسجيل الدفعة"))), tab === 'notes' && c && React.createElement("div", null, db.notes.filter(n => n.cid === c.id).map(n => React.createElement("div", {
@@ -3558,7 +3652,16 @@ function Candidates() {
       onClick: () => setSel(c.id)
     }, React.createElement("td", null, React.createElement("b", null, c.name)), React.createElement("td", null, c.phone), React.createElement("td", null, c.license), React.createElement("td", null, React.createElement("span", {
       className: "bd info"
-    }, stageLbl[c.stage])), React.createElement("td", null, hoursDone(db, c.id, 'code'), "/", c.codeHours), React.createElement("td", null, hoursDone(db, c.id, 'conduite'), "/", c.driveHours, extraHrs(db, c.id) > 0 && React.createElement("span", {
+    }, stageLbl[c.stage])), React.createElement("td", null, hoursDone(db, c.id, 'code'), "/", c.codeHours), React.createElement("td", null, hoursDone(db, c.id, 'conduite'), "/", c.driveHours, (() => {
+      const ph = window.OQHours ? OQHours.snapshot(db, c.id) : null;
+      return ph && phDrive(ph) && ph.applicable ? React.createElement("span", {
+        className: 'bd ' + (ph.blocked ? 'bad' : ph.warning ? 'warn' : 'ok'),
+        "data-oq-drive-hours-list": c.id,
+        style: {
+          marginInlineStart: 6
+        }
+      }, OQHours.formatHours(ph.left), "/", OQHours.formatHours(ph.entitled), " ", _t("س")) : null;
+    })(), extraHrs(db, c.id) > 0 && React.createElement("span", {
       className: "bd warn",
       "data-oq-extra-list": c.id,
       style: {
@@ -4933,6 +5036,7 @@ function Finance() {
   }, React.createElement(F, {
     l: _t("المترشح")
   }, React.createElement("select", {
+    "data-oq-pay-cid": "",
     value: pay.cid,
     onChange: e => setPay(Object.assign({}, pay, {
       cid: e.target.value
@@ -4946,6 +5050,7 @@ function Finance() {
     l: _t("المبلغ")
   }, React.createElement("input", {
     type: "number",
+    "data-oq-pay-amount": "",
     value: pay.amount,
     onChange: e => setPay(Object.assign({}, pay, {
       amount: e.target.value
@@ -4965,7 +5070,11 @@ function Finance() {
     onChange: e => setPay(Object.assign({}, pay, {
       note: e.target.value
     }))
-  }))), React.createElement("button", {
+  }))), React.createElement(PayHoursHint, {
+    db: db,
+    cid: pay.cid,
+    amount: pay.amount
+  }), React.createElement("button", {
     className: "b pri",
     onClick: addPay
   }, _t("تسجيل"))), React.createElement("div", {
@@ -5914,6 +6023,7 @@ function AdminSettings() {
   const [school, setSchool] = useState(db.settings.school);
   const [lim, setLim] = useState(db.settings.absLimit);
   const [portalOn, setPortalOn] = useState(db.settings.studentPortal !== false);
+  const [dhp, setDhp] = useState(db.settings.driveHourPrice != null && db.settings.driveHourPrice !== '' ? String(db.settings.driveHourPrice) : '');
   const [legal, setLegal] = useState({
     address: db.settings.address || '',
     phone: db.settings.phone || '',
@@ -6098,6 +6208,46 @@ function AdminSettings() {
       });
     })
   }, _t("حفظ"))), React.createElement("div", {
+    className: "card",
+    "data-oq-drive-hour": ""
+  }, React.createElement("h3", null, _t("ثمن ساعة السياقة")), React.createElement("p", {
+    className: "meta"
+  }, _t("أدخل ثمن ساعة السياقة الواحدة. يقسم النظام ما أدّاه المترشح على هذا الثمن ليحسب ساعات السياقة المستحقة. عند استنفاد الساعات يُمنع حجز حصة سياقة جديدة (لا يستطيع المدير إضافتها إلا بتأكيد منه). اترك الحقل فارغًا للعودة إلى الحساب حسب ثمن باقة كل مترشح.")), React.createElement("p", {
+    className: "meta"
+  }, _t("مثال: اشتراك 3500 د.م لـ 20 ساعة = 175 د.م للساعة")), React.createElement("div", {
+    className: "fg"
+  }, React.createElement(F, {
+    l: _t("ثمن ساعة السياقة (د.م)")
+  }, React.createElement("input", {
+    type: "number",
+    min: "0",
+    step: "1",
+    "data-oq-drive-hour-price": "",
+    value: dhp,
+    onChange: e => setDhp(e.target.value)
+  }))), Number(dhp) > 0 && React.createElement("div", {
+    className: "al ok",
+    "data-oq-drive-hour-preview": "",
+    style: {
+      marginTop: 10
+    }
+  }, _t("مثال: مترشح أدّى"), " ", fmt(500), " ", _t("يستحق"), " ", OQHours ? OQHours.hoursFromPayment(Number(dhp), 500) : Math.floor(500 / Number(dhp)), " ", _t("ساعة سياقة")), React.createElement("div", {
+    className: "row",
+    style: {
+      marginTop: 10
+    }
+  }, React.createElement("button", {
+    className: "b pri",
+    "data-oq-drive-hour-save": "",
+    onClick: () => {
+      const t = String(dhp || '').trim();
+      const n = Number(t);
+      if (t !== '' && t !== '0' && !(n > 0)) return oqAlert(_t('أدخل ثمنًا صحيحًا لساعة السياقة، أو اترك الحقل فارغًا'));
+      upd(x => {
+        if (n > 0) x.settings.driveHourPrice = n;else delete x.settings.driveHourPrice;
+      });
+    }
+  }, _t("حفظ")))), React.createElement("div", {
     className: "card",
     "data-oq-team-accounts": ""
   }, React.createElement("h3", null, _t("حسابات الفريق")), React.createElement("p", {
@@ -6318,7 +6468,7 @@ function TasksInbox() {
       doc_visit: _t('زيارة تقنية'),
       doc_tax: _t('الضريبة'),
       manual: it.title || _t('مهمة يدوية'),
-      hours_low: it.hoursLeft <= 0 ? _t('نفدت الساعات المدفوعة') : _t('ساعات مدفوعة على وشك النفاد')
+      hours_low: it.hoursMode === 'driveHours' ? it.hoursLeft <= 0 ? _t('نفدت ساعات السياقة المدفوعة') : _t('ساعات سياقة مدفوعة على وشك النفاد') : it.hoursLeft <= 0 ? _t('نفدت الساعات المدفوعة') : _t('ساعات مدفوعة على وشك النفاد')
     }[it.type] || it.type;
   };
   const typeOf = t => t === 'code' || t === 'conduite' || t === 'drive' ? typeLbl[t === 'drive' ? 'conduite' : t] : t || '';
@@ -7320,7 +7470,7 @@ const OQ = (() => {
         try {
           const b = (e.body.blocked || [])[0];
           const left = b && window.OQHours ? OQHours.formatHours(b.left) : '';
-          oqAlert(_t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة') + (left ? ' (' + _t('تبقّى') + ' ' + left + ' ' + _t('ساعة') + ')' : ''));
+          oqAlert(_t(b && b.mode === 'driveHours' ? 'لا يمكن حجز حصة جديدة: لم تبقَ ساعات سياقة مدفوعة' : 'لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة') + (left ? ' (' + _t('تبقّى') + ' ' + left + ' ' + _t('ساعة') + ')' : ''));
         } catch (x) {}
         if (base) {
           last = base;

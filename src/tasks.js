@@ -280,6 +280,8 @@ function buildInbox(data, opts) {
         hoursLeft: snap.left,
         hoursUsed: snap.used,
         hoursEntitled: snap.entitled,
+        hoursUnit: snap.unit,
+        hoursMode: snap.mode,
       });
     });
   }

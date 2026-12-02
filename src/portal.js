@@ -606,7 +606,7 @@ function install(app, deps) {
       );
       if (clashMe) return { error: 'already_booked', status: 409 };
       const snap = hoursMod.snapshot(data, c.id);
-      if (snap.blockedFor(dur)) return { error: 'paid_hours_blocked', status: 403, paidHours: hoursMod.publicSnapshot(data, c.id) };
+      if (snap.blockedFor(dur, typ)) return { error: 'paid_hours_blocked', status: 403, paidHours: hoursMod.publicSnapshot(data, c.id) };
       const booking = {
         id: 'b-' + uid(), kind: 'book', status: 'pending', cid: req.cid,
         monitorId: mid, date, time, duration: dur, type: typ,
