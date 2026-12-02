@@ -1797,6 +1797,22 @@ Object.assign(DICT.en, {
   "الساعات المستحقة بعد التسجيل": "Hours due after saving",
   "المتبقي للمترشح": "Left for the candidate"
 });
+Object.assign(DICT.fr, {
+  "اشتراك ساعات السياقة": "Abonnement d’heures de conduite",
+  "حدّد ثمن الاشتراك وعدد ساعات السياقة التي يتضمنها. يحسب النظام ثمن الساعة الواحدة، ويستحق كل مترشح من الساعات بقدر ما أدّاه. عند استنفاد الساعات يُمنع حجز حصة سياقة جديدة (لا يستطيع المدير إضافتها إلا بتأكيد منه). اترك الحقلين فارغين للعودة إلى الحساب حسب ثمن باقة كل مترشح.": "Définissez le prix de l’abonnement et le nombre d’heures de conduite qu’il comprend. Le système calcule le prix d’une heure ; chaque candidat a droit à autant d’heures qu’il a payé. Une fois les heures épuisées, toute nouvelle réservation de conduite est bloquée (seul le directeur peut en ajouter une, après confirmation). Laissez les deux champs vides pour revenir au calcul selon le prix du forfait de chaque candidat.",
+  "ثمن الاشتراك (د.م)": "Prix de l’abonnement (DH)",
+  "عدد ساعات السياقة": "Nombre d’heures de conduite",
+  "ثمن الساعة": "Prix de l’heure",
+  "أدخل ثمن الاشتراك وعدد ساعات السياقة بقيمة صحيحة، أو اترك الحقلين فارغين": "Saisissez un prix d’abonnement et un nombre d’heures valides, ou laissez les deux champs vides"
+});
+Object.assign(DICT.en, {
+  "اشتراك ساعات السياقة": "Driving-hours subscription",
+  "حدّد ثمن الاشتراك وعدد ساعات السياقة التي يتضمنها. يحسب النظام ثمن الساعة الواحدة، ويستحق كل مترشح من الساعات بقدر ما أدّاه. عند استنفاد الساعات يُمنع حجز حصة سياقة جديدة (لا يستطيع المدير إضافتها إلا بتأكيد منه). اترك الحقلين فارغين للعودة إلى الحساب حسب ثمن باقة كل مترشح.": "Set the subscription price and the number of driving hours it includes. The system works out the price of one hour, and each candidate is entitled to as many hours as they have paid for. Once they are used up, new driving bookings are blocked (only the manager can add one, after confirming). Leave both fields empty to go back to the calculation based on each candidate’s package price.",
+  "ثمن الاشتراك (د.م)": "Subscription price (DH)",
+  "عدد ساعات السياقة": "Number of driving hours",
+  "ثمن الساعة": "Price per hour",
+  "أدخل ثمن الاشتراك وعدد ساعات السياقة بقيمة صحيحة، أو اترك الحقلين فارغين": "Enter a valid subscription price and number of hours, or leave both fields empty"
+});
 const oqConfirm = (msg, opts) => oqDialog('confirm', msg, opts);
 const oqAlert = (msg, opts) => oqDialog('alert', msg, opts);
 const lbl = o => new Proxy(o, {
@@ -6023,7 +6039,9 @@ function AdminSettings() {
   const [school, setSchool] = useState(db.settings.school);
   const [lim, setLim] = useState(db.settings.absLimit);
   const [portalOn, setPortalOn] = useState(db.settings.studentPortal !== false);
-  const [dhp, setDhp] = useState(db.settings.driveHourPrice != null && db.settings.driveHourPrice !== '' ? String(db.settings.driveHourPrice) : '');
+  const dp = db.settings.drivePackage || {};
+  const [pkgPrice, setPkgPrice] = useState(dp.price != null && dp.price !== '' ? String(dp.price) : '');
+  const [pkgHours, setPkgHours] = useState(dp.hours != null && dp.hours !== '' ? String(dp.hours) : '');
   const [legal, setLegal] = useState({
     address: db.settings.address || '',
     phone: db.settings.phone || '',
@@ -6210,28 +6228,35 @@ function AdminSettings() {
   }, _t("حفظ"))), React.createElement("div", {
     className: "card",
     "data-oq-drive-hour": ""
-  }, React.createElement("h3", null, _t("ثمن ساعة السياقة")), React.createElement("p", {
+  }, React.createElement("h3", null, _t("اشتراك ساعات السياقة")), React.createElement("p", {
     className: "meta"
-  }, _t("أدخل ثمن ساعة السياقة الواحدة. يقسم النظام ما أدّاه المترشح على هذا الثمن ليحسب ساعات السياقة المستحقة. عند استنفاد الساعات يُمنع حجز حصة سياقة جديدة (لا يستطيع المدير إضافتها إلا بتأكيد منه). اترك الحقل فارغًا للعودة إلى الحساب حسب ثمن باقة كل مترشح.")), React.createElement("p", {
-    className: "meta"
-  }, _t("مثال: اشتراك 3500 د.م لـ 20 ساعة = 175 د.م للساعة")), React.createElement("div", {
+  }, _t("حدّد ثمن الاشتراك وعدد ساعات السياقة التي يتضمنها. يحسب النظام ثمن الساعة الواحدة، ويستحق كل مترشح من الساعات بقدر ما أدّاه. عند استنفاد الساعات يُمنع حجز حصة سياقة جديدة (لا يستطيع المدير إضافتها إلا بتأكيد منه). اترك الحقلين فارغين للعودة إلى الحساب حسب ثمن باقة كل مترشح.")), React.createElement("div", {
     className: "fg"
   }, React.createElement(F, {
-    l: _t("ثمن ساعة السياقة (د.م)")
+    l: _t("ثمن الاشتراك (د.م)")
   }, React.createElement("input", {
     type: "number",
     min: "0",
     step: "1",
-    "data-oq-drive-hour-price": "",
-    value: dhp,
-    onChange: e => setDhp(e.target.value)
-  }))), Number(dhp) > 0 && React.createElement("div", {
+    "data-oq-drive-pkg-price": "",
+    value: pkgPrice,
+    onChange: e => setPkgPrice(e.target.value)
+  })), React.createElement(F, {
+    l: _t("عدد ساعات السياقة")
+  }, React.createElement("input", {
+    type: "number",
+    min: "0",
+    step: "1",
+    "data-oq-drive-pkg-hours": "",
+    value: pkgHours,
+    onChange: e => setPkgHours(e.target.value)
+  }))), Number(pkgPrice) > 0 && Number(pkgHours) > 0 && React.createElement("div", {
     className: "al ok",
     "data-oq-drive-hour-preview": "",
     style: {
       marginTop: 10
     }
-  }, _t("مثال: مترشح أدّى"), " ", fmt(500), " ", _t("يستحق"), " ", OQHours ? OQHours.hoursFromPayment(Number(dhp), 500) : Math.floor(500 / Number(dhp)), " ", _t("ساعة سياقة")), React.createElement("div", {
+  }, _t("ثمن الساعة"), ": ", React.createElement("b", null, fmt(Math.round(Number(pkgPrice) / Number(pkgHours) * 100) / 100)), ' — ', _t("مثال: مترشح أدّى"), " ", fmt(500), " ", _t("يستحق"), " ", OQHours ? OQHours.hoursFromPayment(Number(pkgPrice) / Number(pkgHours), 500) : Math.floor(500 * Number(pkgHours) / Number(pkgPrice)), " ", _t("ساعة")), React.createElement("div", {
     className: "row",
     style: {
       marginTop: 10
@@ -6240,11 +6265,18 @@ function AdminSettings() {
     className: "b pri",
     "data-oq-drive-hour-save": "",
     onClick: () => {
-      const t = String(dhp || '').trim();
-      const n = Number(t);
-      if (t !== '' && t !== '0' && !(n > 0)) return oqAlert(_t('أدخل ثمنًا صحيحًا لساعة السياقة، أو اترك الحقل فارغًا'));
+      const tp = String(pkgPrice || '').trim(),
+        th = String(pkgHours || '').trim();
+      const pr = Number(tp),
+        hr = Number(th);
+      const empty = !tp && !th;
+      if (!empty && (!(pr > 0) || !(hr > 0))) return oqAlert(_t('أدخل ثمن الاشتراك وعدد ساعات السياقة بقيمة صحيحة، أو اترك الحقلين فارغين'));
       upd(x => {
-        if (n > 0) x.settings.driveHourPrice = n;else delete x.settings.driveHourPrice;
+        if (pr > 0 && hr > 0) x.settings.drivePackage = {
+          price: pr,
+          hours: hr
+        };else delete x.settings.drivePackage;
+        delete x.settings.driveHourPrice;
       });
     }
   }, _t("حفظ")))), React.createElement("div", {

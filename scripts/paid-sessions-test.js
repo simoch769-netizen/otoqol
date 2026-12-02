@@ -1,4 +1,4 @@
-// Drive-hour price rule: manager sets settings.driveHourPrice; entitled = floor(paid / price).
+// Drive-package rule: manager sets settings.drivePackage {price, hours}; entitled = floor(paid / (price/hours)).
 // node scripts/paid-sessions-test.js     (shots: PS_SHOT_DIR, default test-shots/paid-sessions)
 'use strict';
 const { clickNavItem } = require('./click-nav');
@@ -48,11 +48,11 @@ const drive = (id, n, cid, status, extra) => Object.assign({
   id, date: dayN(n), time: '09:00', duration: 1, type: 'conduite', monitorId: 'm1', vehicleId: 'v1', notes: '',
   att: [{ cid, status: status || 'planned', reason: '' }]
 }, extra || {});
-const PRICE = 175; // 3500 DH / 20 hours
+const PKG = { price: 3500, hours: 20 }; // 175 DH/h
 
 function seed(withRule) {
   return {
-    settings: Object.assign({ school: 'مدرسة النور', phone: '0522000000', studentPortal: true }, withRule ? { driveHourPrice: PRICE } : {}),
+    settings: Object.assign({ school: 'مدرسة النور', phone: '0522000000', studentPortal: true }, withRule ? { drivePackage: PKG } : {}),
     users: [
       { id: 'u1', name: 'المدير', role: 'manager', username: 'admin', password: 'MgrPass1' },
       { id: 'u2', name: 'السكريتيرة', role: 'secretary', username: 'secretary', password: 'SecPass1' }
@@ -80,23 +80,24 @@ function seed(withRule) {
 
 (async () => {
   const d = seed(true);
-  t('rule parsed at 175 DH/h', hours.driveHourRule(d) && hours.driveHourRule(d).price === 175);
+  t('rule parsed: 3500 / 20 = 175 DH/h', hours.driveHourRule(d) && hours.driveHourRule(d).price === 3500 && hours.driveHourRule(d).hours === 20 && hours.driveHourRule(d).perHour === 175);
   t('3500 / 175 = 20 hours', hours.hoursFromPayment(175, 3500) === 20 && hours.snapshot(d, 'c-full').entitled === 20);
   const sH = hours.snapshot(d, 'c-half'), sF = hours.snapshot(d, 'c-full'), sN = hours.snapshot(d, 'c-nopay');
   t('500 / 175 = 2 hours (floor); 2 used (code not counted), 0 left, blocked', sH.mode === 'driveHours' && sH.entitled === 2 && sH.used === 2 && sH.left === 0 && sH.blocked && sH.blockedFor(1, 'conduite') && !sH.blockedFor(2, 'code'), JSON.stringify({ e: sH.entitled, u: sH.used, l: sH.left }));
   t('full package: 20 entitled, 2h used (one 2h lesson), 18 left, not blocked', sF.entitled === 20 && sF.used === 2 && sF.left === 18 && !sF.blocked && !sF.warning);
   t('nothing paid => 0 hours, blocked', sN.entitled === 0 && sN.blocked);
-  const mk = paid => ({ settings: { driveHourPrice: 175 }, candidates: [{ id: 'x', price: 1, codeHours: 1, driveHours: 1 }], payments: [{ cid: 'x', amount: paid }], sessions: [] });
+  const mk = paid => ({ settings: { drivePackage: PKG }, candidates: [{ id: 'x', price: 1, codeHours: 1, driveHours: 1 }], payments: [{ cid: 'x', amount: paid }], sessions: [] });
   t('floor: 174=>0, 175=>1, 349=>1, 350=>2, 875=>5, 3499=>19', [174, 175, 349, 350, 875, 3499].map(p => hours.snapshot(mk(p), 'x').entitled).join() === '0,1,1,2,5,19');
-  t('warning when 2 hours left', hours.snapshot({ settings: { driveHourPrice: 175 }, candidates: d.candidates, payments: d.payments, sessions: [drive('a', 1, 'c-full')] }, 'c-full') && (s => s.left === 18)(sF)); // sanity
+  t('warning when 2 hours left', hours.snapshot({ settings: { drivePackage: PKG }, candidates: d.candidates, payments: d.payments, sessions: [drive('a', 1, 'c-full')] }, 'c-full') && (s => s.left === 18)(sF)); // sanity
   const warn = JSON.parse(JSON.stringify(d));
   warn.payments[0].amount = 525; // 3 hours; 2 used => 1 left? 525/175=3; used 2 => 1 left, warning
   // c-full has a 2h lesson. 525/175=3, left=1, warning yes
   t('warning at 1 hour left', hours.snapshot(warn, 'c-full').left === 1 && hours.snapshot(warn, 'c-full').warning === true);
+  t('only one of price/hours set => rule off', !hours.driveHourRule({ settings: { drivePackage: { price: 3500, hours: 0 } } }) && !hours.driveHourRule({ settings: { drivePackage: { price: 0, hours: 20 } } }) && !hours.driveHourRule({ settings: { drivePackage: { price: 3500 } } }));
   t('cancelled lessons are not counted', (() => { const x = JSON.parse(JSON.stringify(d)); x.sessions.find(s => s.id === 's-h1').att[0].status = 'cancelled'; return hours.snapshot(x, 'c-half').left === 1; })());
-  const off = JSON.parse(JSON.stringify(d)); delete off.settings.driveHourPrice;
+  const off = JSON.parse(JSON.stringify(d)); delete off.settings.drivePackage;
   t('no price set => original package rule (500/3500*30 = 4.285h)', hours.snapshot(off, 'c-half').mode === 'hours' && Math.abs(hours.snapshot(off, 'c-half').entitled - (500 * 30 / 3500)) < 1e-9);
-  const zero = JSON.parse(JSON.stringify(d)); zero.settings.driveHourPrice = 0;
+  const zero = JSON.parse(JSON.stringify(d)); zero.settings.drivePackage = { price: 0, hours: 20 };
   t('price 0 => falls back to package rule', hours.driveHourRule(zero) === null && hours.snapshot(zero, 'c-half').mode === 'hours');
   t('school without the setting keeps the hours rule', hours.snapshot(seed(false), 'c-half').mode === 'hours');
 
@@ -119,7 +120,7 @@ function seed(withRule) {
   const pv = hours.paymentPreview(d, 'c-half', 3500);
   t('payment preview: 3500 => 20h this payment, 22 entitled, 20 left (2 already used)', pv.applicable && pv.hoursFromPayment === 20 && pv.entitledAfter === 22 && pv.leftAfter === 20, JSON.stringify(pv));
   t('payment preview 175 => 1h; empty amount => 0', hours.paymentPreview(d, 'c-half', 175).hoursFromPayment === 1 && hours.paymentPreview(d, 'c-half', '').hoursFromPayment === 0);
-  t('publicSnapshot exposes mode and driveHourPrice', (p => p.mode === 'driveHours' && p.driveHourPrice === 175 && p.entitled === 2 && p.left === 0)(hours.publicSnapshot(d, 'c-half')));
+  t('publicSnapshot exposes mode and package (175 DH/h)', (p => p.mode === 'driveHours' && p.driveHourPrice === 175 && p.drivePackage && p.drivePackage.hours === 20 && p.entitled === 2 && p.left === 0)(hours.publicSnapshot(d, 'c-half')));
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oq-ps-'));
   const PORT = Number(process.env.PS_PORT || 4570), B = 'http://127.0.0.1:' + PORT;
@@ -146,9 +147,9 @@ function seed(withRule) {
     const codeOk = await attempt(sec.cookie, x => { x.sessions.push({ id: 's-code2', date: dayN(6), time: '11:00', duration: 1, type: 'code', monitorId: 'm1', vehicleId: '', notes: '', att: [{ cid: 'c-half', status: 'planned', reason: '' }] }); });
     t('secretary can still book a code lesson', codeOk.s === 200, JSON.stringify(codeOk.j));
     ver = await req(B, 'GET', '/api/db', undefined, mgr.cookie);
-    const secSet = await attempt(sec.cookie, x => { x.settings.driveHourPrice = 1; });
+    const secSet = await attempt(sec.cookie, x => { x.settings.drivePackage = { price: 1, hours: 1 }; });
     ver = await req(B, 'GET', '/api/db', undefined, mgr.cookie);
-    t('secretary cannot change the price (settings locked)', secSet.s === 200 && ver.j.data.settings.driveHourPrice === 175);
+    t('secretary cannot change the package (settings locked)', secSet.s === 200 && ver.j.data.settings.drivePackage && ver.j.data.settings.drivePackage.price === 3500 && ver.j.data.settings.drivePackage.hours === 20);
     const ok = await attempt(mgr.cookie, third(true));
     ver = await req(B, 'GET', '/api/db', undefined, mgr.cookie);
     t('manager confirmed extra hour -> 200, counted as 1 extra', ok.s === 200 && hours.extraHours(ver.j.data, 'c-half') === 1, JSON.stringify(ok.j));
@@ -159,11 +160,11 @@ function seed(withRule) {
     const sec4 = await attempt(sec.cookie, third(false, 's-h4'));
     t('secretary can now book 1 more hour (1 left)', sec4.s === 200, JSON.stringify(sec4.j));
     ver = await req(B, 'GET', '/api/db', undefined, mgr.cookie);
-    const mgrChange = await attempt(mgr.cookie, x => { x.settings.driveHourPrice = 100; });
+    const mgrChange = await attempt(mgr.cookie, x => { x.settings.drivePackage = { price: 2000, hours: 20 }; });
     ver = await req(B, 'GET', '/api/db', undefined, mgr.cookie);
-    // 850/100 = 8
-    t('manager can change the price; 100 DH/h => 850 DH = 8 hours', mgrChange.s === 200 && hours.snapshot(ver.j.data, 'c-half').entitled === 8);
-    await attempt(mgr.cookie, x => { x.settings.driveHourPrice = PRICE; });
+    // 850 / (2000/20=100) = 8
+    t('manager can change the package; 2000/20 = 100 DH/h => 850 DH = 8 hours', mgrChange.s === 200 && hours.snapshot(ver.j.data, 'c-half').entitled === 8);
+    await attempt(mgr.cookie, x => { x.settings.drivePackage = PKG; });
     ver = await req(B, 'GET', '/api/db', undefined, mgr.cookie);
 
     const inbox = await req(B, 'GET', '/api/tasks', undefined, mgr.cookie);
@@ -204,17 +205,18 @@ function seed(withRule) {
       const pm = await signIn('admin', 'MgrPass1');
       await clickNavItem(pm, 'settings');
       await pm.waitForSelector('[data-oq-drive-hour]', { timeout: 10000 });
-      t('UI: settings field is empty by default (rule off)', (await pm.locator('[data-oq-drive-hour-price]').inputValue()) === '');
-      await pm.fill('[data-oq-drive-hour-price]', '175');
+      t('UI: settings fields empty by default (rule off)', (await pm.locator('[data-oq-drive-pkg-price]').inputValue()) === '' && (await pm.locator('[data-oq-drive-pkg-hours]').inputValue()) === '');
+      await pm.fill('[data-oq-drive-pkg-price]', '3500');
+      await pm.fill('[data-oq-drive-pkg-hours]', '20');
       await pm.waitForSelector('[data-oq-drive-hour-preview]');
       const prev = await pm.locator('[data-oq-drive-hour-preview]').innerText();
-      t('UI: preview 500 DH at 175 => 2 hours', /500/.test(prev) && /2/.test(prev), prev);
+      t('UI: preview shows 175 DH/h and 500 DH => 2 hours', /175/.test(prev) && /500/.test(prev) && /2/.test(prev), prev);
       await pm.locator('[data-oq-drive-hour-save]').click();
       await pm.waitForTimeout(1500);
       const stored = await req(B2, 'GET', '/api/db', undefined, (await req(B2, 'POST', '/api/signin', { username: 'admin', password: 'MgrPass1' })).cookie);
-      t('UI: saved price persisted', stored.j.data.settings.driveHourPrice === 175, JSON.stringify(stored.j.data.settings));
+      t('UI: saved package persisted', stored.j.data.settings.drivePackage && stored.j.data.settings.drivePackage.price === 3500 && stored.j.data.settings.drivePackage.hours === 20, JSON.stringify(stored.j.data.settings));
       await pm.locator('[data-oq-drive-hour]').scrollIntoViewIfNeeded();
-      await pm.locator('[data-oq-drive-hour]').screenshot({ path: path.join(OUT, '1-settings-drive-hour-price-ar.png') });
+      await pm.locator('[data-oq-drive-hour]').screenshot({ path: path.join(OUT, '1-settings-drive-package-ar.png') });
       await pm.screenshot({ path: path.join(OUT, '1b-settings-page-ar.png') });
 
       // seed sessions+payments with the rule on (keep saved settings)

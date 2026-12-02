@@ -34,14 +34,17 @@ function sessionDuration(s) {
   return n > 0 ? n : 0;
 }
 
-/** Optional per-school rule set by the manager (settings.driveHourPrice):
- *  the price of one driving hour in DH. Entitled driving hours = floor(paid / price).
- *  Active when the price is a number greater than zero; otherwise the school keeps
- *  the original package-hours rule (paid ÷ package price × code+driving hours). */
+/** Optional per-school rule set by the manager (settings.drivePackage):
+ *  subscription price (DH) and the number of driving hours it includes.
+ *  Hourly price = price / hours; entitled driving hours = floor(paid / hourly price).
+ *  Active only when both values are greater than zero; otherwise the school keeps
+ *  the original package-hours rule (paid ÷ candidate package price × code+driving hours). */
 function driveHourRule(data) {
-  const price = Number(data && data.settings && data.settings.driveHourPrice);
-  if (!(price > 0) || !isFinite(price)) return null;
-  return { price };
+  const r = data && data.settings && data.settings.drivePackage;
+  if (!r || typeof r !== 'object') return null;
+  const price = Number(r.price), hours = Number(r.hours);
+  if (!(price > 0) || !(hours > 0) || !isFinite(price) || !isFinite(hours)) return null;
+  return { price, hours, perHour: price / hours };
 }
 
 /** Hours a booked session consumes: under the drive-hour rule only driving
@@ -71,7 +74,7 @@ function entitledHours(data, c) {
   const paid = paidOf(data, c.id);
   const rule = driveHourRule(data);
   if (rule) {
-    return { applicable: true, mode: 'driveHours', unit: 'hours', entitled: hoursFromPayment(rule.price, paid), paid, price, packageHours: pack, rule };
+    return { applicable: true, mode: 'driveHours', unit: 'hours', entitled: hoursFromPayment(rule.perHour, paid), paid, price, packageHours: pack, rule };
   }
   if (!(price > 0) || !(pack > 0)) {
     return { applicable: false, mode: 'hours', unit: 'hours', entitled: null, paid, price, packageHours: pack };
@@ -345,7 +348,8 @@ function publicSnapshot(data, cid) {
     packageHours: s.packageHours,
     paid: s.paid,
     price: s.price,
-    driveHourPrice: s.rule ? s.rule.price : null,
+    driveHourPrice: s.rule ? s.rule.perHour : null,
+    drivePackage: s.rule ? { price: s.rule.price, hours: s.rule.hours, perHour: s.rule.perHour } : null,
   };
 }
 
@@ -355,14 +359,16 @@ function paymentPreview(data, cid, amount) {
   const rule = driveHourRule(data);
   if (!rule) return { applicable: false };
   const add = Math.max(0, Number(amount) || 0);
-  const fromPay = hoursFromPayment(rule.price, add);
+  const fromPay = hoursFromPayment(rule.perHour, add);
   const snap = snapshot(data, cid);
   const paidAfter = (Number(snap.paid) || 0) + add;
-  const entitledAfter = hoursFromPayment(rule.price, paidAfter);
+  const entitledAfter = hoursFromPayment(rule.perHour, paidAfter);
   const used = Number(snap.used) || 0;
   return {
     applicable: true,
-    price: rule.price,
+    price: rule.perHour,
+    packagePrice: rule.price,
+    packageHours: rule.hours,
     amount: add,
     hoursFromPayment: fromPay,
     paidAfter,
