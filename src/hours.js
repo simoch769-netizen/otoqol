@@ -184,7 +184,7 @@ function bookingDiff(stored, incoming, opts) {
 }
 
 function canOverride(role) {
-  return role === 'manager' || role === 'secretary';
+  return role === 'manager';
 }
 
 function stampOverride(att, actor, at) {

@@ -118,12 +118,13 @@ function futureSession(cid, id, extra) {
   pastIn.sessions.push({ id: 's-hist', date: '2026-08-01', time: '09:00', duration: 2, type: 'code', monitorId: 'm1', att: [{ cid: 'c-block', status: 'present' }] });
   t('past sessions are not blocked', hours.bookingDiff(data, pastIn).blocked.length === 0);
 
+  t('only the manager can confirm extra lessons', hours.canOverride('manager') && !hours.canOverride('secretary') && !hours.canOverride('monitor') && !hours.canOverride('owner'));
   const gSec = hours.guardBookings(data, incoming, { role: 'secretary', user: { id: 'u2', name: 'sec' } });
-  t('secretary without confirmation is blocked', !gSec.ok && gSec.error === 'paid_hours_blocked');
+  t('secretary cannot add a blocked future lesson', !gSec.ok && gSec.error === 'paid_hours_blocked');
   const incSec = JSON.parse(JSON.stringify(incoming));
   incSec.sessions.find(s => s.id === 's-fut').att[0].hoursOverride = { reason: 'manager' };
   const gSecOv = hours.guardBookings(data, incSec, { role: 'secretary', user: { id: 'u2', name: 'sec' } });
-  t('secretary with confirmation may add an extra lesson (stamped)', gSecOv.ok && gSecOv.overrides.length === 1 && incSec.sessions.find(s => s.id === 's-fut').att[0].hoursOverride.by === 'u2');
+  t('secretary with override flag is still blocked', !gSecOv.ok && gSecOv.error === 'paid_hours_blocked');
   const gMgr = hours.guardBookings(data, incoming, { role: 'manager', user: { id: 'u1', name: 'mgr' } });
   t('manager without override is also blocked', !gMgr.ok && gMgr.error === 'paid_hours_blocked');
   const incOv = JSON.parse(JSON.stringify(incoming));
@@ -166,7 +167,9 @@ function futureSession(cid, id, extra) {
   };
 
   const secPut = await tryAdd(sck, 'c-block', 's-sec-block');
-  t('secretary PUT future blocked lesson without confirmation -> 403', secPut.s === 403 && secPut.j.error === 'paid_hours_blocked', JSON.stringify(secPut.j));
+  t('secretary PUT future blocked lesson -> 403', secPut.s === 403 && secPut.j.error === 'paid_hours_blocked', JSON.stringify(secPut.j));
+  const secFlag = await tryAdd(sck, 'c-block', 's-sec-flag', true);
+  t('secretary PUT with override flag still 403', secFlag.s === 403 && secFlag.j.error === 'paid_hours_blocked', JSON.stringify(secFlag.j));
 
   const mon = await req(B, 'POST', '/api/signin', { username: 'karim', password: 'MonPass1' });
   const monPut = await tryAdd(mon.cookie, 'c-block', 's-mon-block', true);
@@ -194,9 +197,9 @@ function futureSession(cid, id, extra) {
     d.sessions.push(futureSession('c-block', 's-sec-yes', { time: '11:00', att: [{ cid: 'c-block', status: 'planned', reason: '', hoursOverride: { reason: 'manager' } }] }));
     return req(B, 'PUT', '/api/db', { version: afterEdit.j.version, data: d }, sck);
   })();
-  t('secretary PUT with confirmation -> 200', secYes.s === 200, JSON.stringify(secYes.j));
+  t('secretary PUT with confirmation -> 403', secYes.s === 403 && secYes.j.error === 'paid_hours_blocked', JSON.stringify(secYes.j));
   const afterSec = await req(B, 'GET', '/api/db', undefined, mck);
-  t('extra hours now 2 for the student', hours.extraHours(afterSec.j.data, 'c-block') === 2);
+  t('extra hours stay 1 after secretary attempt', hours.extraHours(afterSec.j.data, 'c-block') === 1 && !(afterSec.j.data.sessions || []).some(s => s.id === 's-sec-yes'));
 
   const wipe = JSON.parse(JSON.stringify(afterSec.j.data));
   wipe.hoursOverrides = [];
