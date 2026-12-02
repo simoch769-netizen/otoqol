@@ -64,6 +64,18 @@ function hoursUsed(data, cid, opts) {
   return sum;
 }
 
+/** Extra (hors forfait) hours: sessions the school confirmed past the paid hours (att.hoursOverride). */
+function extraHours(data, cid) {
+  let sum = 0;
+  (data && data.sessions || []).forEach(s => {
+    if (!s) return;
+    const a = (s.att || []).find(x => x && x.cid === cid);
+    if (!attUsed(a) || !a.hoursOverride) return;
+    sum += sessionDuration(s);
+  });
+  return sum;
+}
+
 function snapshot(data, cid, opts) {
   const c = (data && data.candidates || []).find(x => x && x.id === cid) || (opts && opts.candidate) || null;
   const base = entitledHours(data, c);
@@ -79,6 +91,7 @@ function snapshot(data, cid, opts) {
     cid: c ? c.id : cid,
     name: c ? c.name : '',
     used,
+    extra: extraHours(data, cid),
     left,
     warning,
     blocked: blockedFor(1),
@@ -171,7 +184,7 @@ function bookingDiff(stored, incoming, opts) {
 }
 
 function canOverride(role) {
-  return role === 'manager';
+  return role === 'manager' || role === 'secretary';
 }
 
 function stampOverride(att, actor, at) {
@@ -184,66 +197,68 @@ function stampOverride(att, actor, at) {
   };
 }
 
+/** Keep hoursOverride only where the server already stored it, or where this request legitimately added it. */
+function settleFlags(stored, incoming, allowedKeys) {
+  (incoming && incoming.sessions || []).forEach(s => {
+    (s && s.att || []).forEach(a => {
+      if (!a) return;
+      const was = stored ? attOn(sessionById(stored, s.id), a.cid) : null;
+      if (was && was.hoursOverride && typeof was.hoursOverride === 'object') {
+        a.hoursOverride = was.hoursOverride; // already confirmed earlier: keep the stored stamp
+      } else if (!(a.hoursOverride && allowedKeys[s.id + '|' + a.cid])) {
+        delete a.hoursOverride;
+      }
+    });
+  });
+}
+
 function guardBookings(stored, incoming, opts) {
-  const reason = (opts && opts.reason) || '';
   if (!stored) return { ok: true, skipped: 'no_stored' };
-  if (reason === 'import') return { ok: true, skipped: 'import' };
+  if (((opts && opts.reason) || '') === 'import') return { ok: true, skipped: 'import' };
   const role = (opts && opts.role) || '';
   const actor = (opts && opts.user) || null;
   const diff = bookingDiff(stored, incoming, opts);
-  if (!diff.blocked.length && !diff.allowed.length) return { ok: true, blocked: [], overrides: [] };
-
-  if (diff.blocked.length) {
-    const wantsOverride = diff.blocked.every(b => b.sessions.every(s => s.override));
-    if (!(wantsOverride && canOverride(role))) {
-      return { ok: false, error: 'paid_hours_blocked', status: 403, blocked: diff.blocked.map(b => ({
-        cid: b.cid, name: b.name, left: b.left, need: b.need,
-        entitled: b.entitled, used: b.used,
-      })) };
-    }
-    // manager marked override on the blocked ones — treat as allowed
-    diff.allowed = diff.allowed.concat(diff.blocked);
-    diff.blocked = [];
+  const none = {};
+  if (!diff.blocked.length && !diff.allowed.length) {
+    settleFlags(stored, incoming, none);
+    return { ok: true, blocked: [], overrides: [] };
   }
+  const rows = diff.blocked.concat(diff.allowed);
+  const fail = list => ({ ok: false, error: 'paid_hours_blocked', status: 403, blocked: list.map(b => ({
+    cid: b.cid, name: b.name, left: b.left, need: b.need, entitled: b.entitled, used: b.used,
+  })) });
 
-  if (diff.allowed.length && !canOverride(role)) {
-    return { ok: false, error: 'paid_hours_blocked', status: 403, blocked: diff.allowed.map(b => ({
-      cid: b.cid, name: b.name, left: b.left, need: b.need, entitled: b.entitled, used: b.used,
-    })) };
-  }
+  // Past the paid hours the school may still book an extra lesson (hors forfait), but only
+  // after an explicit confirmation by a manager or secretary (hoursOverride flag on the attendance).
+  if (!canOverride(role)) return fail(rows);
+  if (diff.blocked.some(b => !b.sessions.every(x => x.override))) return fail(diff.blocked);
 
   const at = new Date().toISOString();
+  const allowedKeys = {};
+  rows.forEach(b => b.sessions.forEach(x => { if (x.override) allowedKeys[x.sessionId + '|' + b.cid] = true; }));
   const overrides = [];
-  if (canOverride(role)) {
-    (incoming.sessions || []).forEach(s => {
-      if (!s || !isFutureSession(s, opts && opts.now)) return;
-      (s.att || []).forEach(a => {
-        if (!a || !a.hoursOverride) {
-          if (a) delete a.hoursOverride;
-          return;
-        }
-        const row = (diff.allowed || []).some(b => b.cid === a.cid && b.sessions.some(x => x.sessionId === s.id));
-        if (!row) { delete a.hoursOverride; return; }
-        a.hoursOverride = stampOverride(a, actor, at);
-        overrides.push({
-          id: 'ho-' + nodeCrypto.randomBytes(5).toString('hex'),
-          cid: a.cid,
-          sessionId: s.id,
-          date: s.date,
-          time: s.time,
-          duration: sessionDuration(s),
-          at,
-          by: a.hoursOverride.by,
-          byName: a.hoursOverride.byName,
-          reason: a.hoursOverride.reason || '',
-        });
+  (incoming.sessions || []).forEach(s => {
+    if (!s) return;
+    (s.att || []).forEach(a => {
+      if (!a || !a.hoursOverride || !allowedKeys[s.id + '|' + a.cid]) return;
+      const was = attOn(sessionById(stored, s.id), a.cid);
+      if (was && was.hoursOverride && typeof was.hoursOverride === 'object') return;
+      a.hoursOverride = stampOverride(a, actor, at);
+      overrides.push({
+        id: 'ho-' + nodeCrypto.randomBytes(5).toString('hex'),
+        cid: a.cid,
+        sessionId: s.id,
+        date: s.date,
+        time: s.time,
+        duration: sessionDuration(s),
+        at,
+        by: a.hoursOverride.by,
+        byName: a.hoursOverride.byName,
+        reason: a.hoursOverride.reason || '',
       });
     });
-  } else {
-    (incoming.sessions || []).forEach(s => {
-      (s.att || []).forEach(a => { if (a) delete a.hoursOverride; });
-    });
-  }
+  });
+  settleFlags(stored, incoming, allowedKeys);
   return { ok: true, blocked: [], overrides };
 }
 
@@ -284,6 +299,7 @@ function publicSnapshot(data, cid) {
     applicable: s.applicable,
     entitled: s.entitled,
     used: s.used,
+    extra: s.extra,
     left: s.left,
     warning: s.warning,
     blocked: s.blocked,
@@ -304,7 +320,7 @@ function install(app) {
 const hoursApi = {
   install, packageHours, paidOf, entitledHours, hoursUsed, snapshot, publicSnapshot,
   formatHours, isFutureSession, bookingDiff, guardBookings, applyOverrides,
-  canOverride, lowHoursStudents, casablancaParts, WARN_HOURS,
+  canOverride, extraHours, lowHoursStudents, casablancaParts, WARN_HOURS,
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = hoursApi;

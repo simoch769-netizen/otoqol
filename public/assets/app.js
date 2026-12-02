@@ -1285,6 +1285,10 @@ Object.assign(DICT.fr, {
   "السماح بهذا الحجز رغم نفاد الساعات المدفوعة؟": "Autoriser cette réservation malgré l’épuisement des heures payées ?",
   "ساعات مدفوعة على وشك النفاد": "Heures payées bientôt épuisées",
   "نفدت الساعات المدفوعة": "Heures payées épuisées",
+  "المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟": "Le candidat a épuisé ses heures. Voulez-vous ajouter une séance supplémentaire ?",
+  "ستُحتسب ضمن الساعات الإضافية.": "Elle sera comptée dans les heures supplémentaires (hors forfait).",
+  "ساعات إضافية": "Heures supplémentaires",
+  "إضافية": "suppl.",
   "الصندوق": "Caisse",
   "رصيد الافتتاح": "Solde d’ouverture",
   "رصيد الإقفال": "Solde de clôture",
@@ -1338,6 +1342,10 @@ Object.assign(DICT.en, {
   "السماح بهذا الحجز رغم نفاد الساعات المدفوعة؟": "Allow this booking even though paid hours have run out?",
   "ساعات مدفوعة على وشك النفاد": "Paid hours almost used up",
   "نفدت الساعات المدفوعة": "Paid hours used up",
+  "المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟": "The student has used all their hours. Add an extra lesson?",
+  "ستُحتسب ضمن الساعات الإضافية.": "It will be counted as extra hours (outside the package).",
+  "ساعات إضافية": "Extra hours",
+  "إضافية": "extra",
   "الصندوق": "Cash journal",
   "رصيد الافتتاح": "Opening balance",
   "رصيد الإقفال": "Closing balance",
@@ -1705,6 +1713,7 @@ const hoursDone = (db, cid, type) => db.sessions.reduce((s, x) => {
   const a = x.att.find(y => y.cid === cid);
   return s + (a && counted(a) && (!type || x.type === type) ? Number(x.duration) : 0);
 }, 0);
+const extraHrs = (db, cid) => window.OQHours ? OQHours.extraHours(db, cid) : 0;
 function PaidHoursBanner({
   db,
   cid
@@ -2209,9 +2218,9 @@ function SessionForm({
     };
     let withOverride = false;
     if (diff.blocked && diff.blocked.length) {
-      const msg = _t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة') + '\n' + diff.blocked.map(b => b.name + ' — ' + _t('تبقّى') + ' ' + (window.OQHours ? OQHours.formatHours(b.left) : b.left) + ' ' + _t('ساعة')).join('\n');
-      if (!(user && user.role === 'manager')) return alert(msg);
-      if (!confirm(msg + '\n\n' + _t('السماح بهذا الحجز رغم نفاد الساعات المدفوعة؟'))) return;
+      const lines = diff.blocked.map(b => b.name + ' — ' + _t('تبقّى') + ' ' + (window.OQHours ? OQHours.formatHours(b.left) : b.left) + ' ' + _t('ساعة')).join('\n');
+      if (!(user && window.OQHours && OQHours.canOverride(user.role))) return alert(_t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة') + '\n' + lines);
+      if (!confirm(lines + '\n\n' + _t('المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟') + '\n' + _t('ستُحتسب ضمن الساعات الإضافية.'))) return;
       withOverride = true;
     }
     upd(n => {
@@ -2985,7 +2994,10 @@ function CandidateModal({
     className: "bd"
   }, _t("كود"), " ", hoursDone(db, c.id, 'code'), "/", c.codeHours, " ", _t("س")), React.createElement("span", {
     className: "bd"
-  }, _t("سياقة"), " ", hoursDone(db, c.id, 'conduite'), "/", c.driveHours, " ", _t("س")), absCount(db, c.id) > 0 && React.createElement("span", {
+  }, _t("سياقة"), " ", hoursDone(db, c.id, 'conduite'), "/", c.driveHours, " ", _t("س")), extraHrs(db, c.id) > 0 && React.createElement("span", {
+    className: "bd warn",
+    "data-oq-extra-hours": OQHours.formatHours(extraHrs(db, c.id))
+  }, _t("ساعات إضافية"), ": ", OQHours.formatHours(extraHrs(db, c.id)), " ", _t("س")), absCount(db, c.id) > 0 && React.createElement("span", {
     className: 'bd ' + (absCount(db, c.id) >= db.settings.absLimit ? 'bad' : 'warn')
   }, _t("غيابات:"), " ", absCount(db, c.id))), c && React.createElement(PaidHoursBanner, {
     db: db,
@@ -3360,7 +3372,13 @@ function Candidates() {
       onClick: () => setSel(c.id)
     }, React.createElement("td", null, React.createElement("b", null, c.name)), React.createElement("td", null, c.phone), React.createElement("td", null, c.license), React.createElement("td", null, React.createElement("span", {
       className: "bd info"
-    }, stageLbl[c.stage])), React.createElement("td", null, hoursDone(db, c.id, 'code'), "/", c.codeHours), React.createElement("td", null, hoursDone(db, c.id, 'conduite'), "/", c.driveHours), React.createElement("td", null, left > 0 ? React.createElement("span", {
+    }, stageLbl[c.stage])), React.createElement("td", null, hoursDone(db, c.id, 'code'), "/", c.codeHours), React.createElement("td", null, hoursDone(db, c.id, 'conduite'), "/", c.driveHours, extraHrs(db, c.id) > 0 && React.createElement("span", {
+      className: "bd warn",
+      "data-oq-extra-list": c.id,
+      style: {
+        marginInlineStart: 6
+      }
+    }, "+", OQHours.formatHours(extraHrs(db, c.id)), " ", _t("س"), " ", _t("إضافية"))), React.createElement("td", null, left > 0 ? React.createElement("span", {
       className: "bd warn"
     }, fmt(left)) : React.createElement("span", {
       className: "bd ok"

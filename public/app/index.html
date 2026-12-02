@@ -251,7 +251,7 @@ html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] h3,html[dir=rtl] .stat b,html[di
 <script src="/assets/otoqol-drive.js"></script>
 <script src="/narsa-docs.js"></script>
 <script src="/templates.js"></script>
-<script src="/hours.js?v=24"></script>
+<script src="/hours.js?v=25"></script>
 <script type="text/plain" id="oq-app-src">
 
 const {useState,useEffect}=React;
@@ -693,7 +693,7 @@ Object.assign(DICT.fr,{
   "لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة":"Impossible de réserver une nouvelle séance : plus d’heures payées",
   "السماح بهذا الحجز رغم نفاد الساعات المدفوعة؟":"Autoriser cette réservation malgré l’épuisement des heures payées ?",
   "ساعات مدفوعة على وشك النفاد":"Heures payées bientôt épuisées",
-  "نفدت الساعات المدفوعة":"Heures payées épuisées",
+  "نفدت الساعات المدفوعة":"Heures payées épuisées","المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟":"Le candidat a épuisé ses heures. Voulez-vous ajouter une séance supplémentaire ?","ستُحتسب ضمن الساعات الإضافية.":"Elle sera comptée dans les heures supplémentaires (hors forfait).","ساعات إضافية":"Heures supplémentaires","إضافية":"suppl.",
   "الصندوق":"Caisse",
   "رصيد الافتتاح":"Solde d’ouverture",
   "رصيد الإقفال":"Solde de clôture",
@@ -746,7 +746,7 @@ Object.assign(DICT.en,{
   "لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة":"Cannot book a new lesson: no paid hours left",
   "السماح بهذا الحجز رغم نفاد الساعات المدفوعة؟":"Allow this booking even though paid hours have run out?",
   "ساعات مدفوعة على وشك النفاد":"Paid hours almost used up",
-  "نفدت الساعات المدفوعة":"Paid hours used up",
+  "نفدت الساعات المدفوعة":"Paid hours used up","المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟":"The student has used all their hours. Add an extra lesson?","ستُحتسب ضمن الساعات الإضافية.":"It will be counted as extra hours (outside the package).","ساعات إضافية":"Extra hours","إضافية":"extra",
   "الصندوق":"Cash journal",
   "رصيد الافتتاح":"Opening balance",
   "رصيد الإقفال":"Closing balance",
@@ -1007,6 +1007,7 @@ const defaultDB=()=>({
 const load=()=>{try{const r=localStorage.getItem(KEY);if(r){const o=Object.assign(defaultDB(),JSON.parse(r));if(!o.settings||!o.settings.school||o.settings.school==='مدرسة السياقة'||o.settings.school==='مدرسة الأمل')o.settings=Object.assign({},o.settings,{school:'Otoqol'});return o;}}catch(e){}return defaultDB();};
 
 const hoursDone=(db,cid,type)=>db.sessions.reduce((s,x)=>{const a=x.att.find(y=>y.cid===cid);return s+((a&&counted(a)&&(!type||x.type===type))?Number(x.duration):0);},0);
+const extraHrs=(db,cid)=>window.OQHours?OQHours.extraHours(db,cid):0;
 function PaidHoursBanner({db,cid}){if(!window.OQHours)return null;const h=OQHours.snapshot(db,cid);if(!h.applicable||!(h.warning||h.blocked))return null;return <div className={'al '+(h.blocked?'bad':'warn')} data-oq-hours-banner={h.blocked?'blocked':'warn'} data-oq-hours-left={OQHours.formatHours(h.left)} style={{marginBottom:10}}>{h.blocked?_t('نفدت الساعات المدفوعة'):_t('تبقّت لهذا المترشح ساعتان أو أقل من الساعات المدفوعة')}{' — '+_t('الساعات المدفوعة المتبقية')+': '+OQHours.formatHours(h.left)+' '+_t('ساعة')}</div>;}
 const absCount=(db,cid)=>db.sessions.reduce((s,x)=>s+(x.att.some(a=>a.cid===cid&&a.status==='absent')?1:0),0);
 const paidOf=(db,cid)=>db.payments.filter(p=>p.cid===cid).reduce((s,p)=>s+Number(p.amount),0);
@@ -1185,9 +1186,9 @@ function SessionForm({s,defDate,onClose}){
     const diff=window.OQHours?OQHours.bookingDiff(db,incoming):{blocked:[]};
     let withOverride=false;
     if(diff.blocked&&diff.blocked.length){
-      const msg=_t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة')+'\n'+diff.blocked.map(b=>b.name+' — '+_t('تبقّى')+' '+(window.OQHours?OQHours.formatHours(b.left):b.left)+' '+_t('ساعة')).join('\n');
-      if(!(user&&user.role==='manager'))return alert(msg);
-      if(!confirm(msg+'\n\n'+_t('السماح بهذا الحجز رغم نفاد الساعات المدفوعة؟')))return;
+      const lines=diff.blocked.map(b=>b.name+' — '+_t('تبقّى')+' '+(window.OQHours?OQHours.formatHours(b.left):b.left)+' '+_t('ساعة')).join('\n');
+      if(!(user&&window.OQHours&&OQHours.canOverride(user.role)))return alert(_t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة')+'\n'+lines);
+      if(!confirm(lines+'\n\n'+_t('المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟')+'\n'+_t('ستُحتسب ضمن الساعات الإضافية.')))return;
       withOverride=true;
     }
     upd(n=>{
@@ -1413,6 +1414,7 @@ function CandidateModal({id,onClose,startNarsa}){
       <span className="bd info">{stageLbl[c.stage]}</span>
       <span className="bd">{_t("كود")} {hoursDone(db,c.id,'code')}/{c.codeHours} {_t("س")}</span>
       <span className="bd">{_t("سياقة")} {hoursDone(db,c.id,'conduite')}/{c.driveHours} {_t("س")}</span>
+      {extraHrs(db,c.id)>0&&<span className="bd warn" data-oq-extra-hours={OQHours.formatHours(extraHrs(db,c.id))}>{_t("ساعات إضافية")}: {OQHours.formatHours(extraHrs(db,c.id))} {_t("س")}</span>}
       {absCount(db,c.id)>0&&<span className={'bd '+(absCount(db,c.id)>=db.settings.absLimit?'bad':'warn')}>{_t("غيابات:")} {absCount(db,c.id)}</span>}
     </div>}
     {c&&<PaidHoursBanner db={db} cid={c.id}/>}
@@ -1502,7 +1504,7 @@ function Candidates(){
     <div className="tw"><table><thead><tr><th>{_t("الاسم")}</th><th>{_t("الهاتف")}</th><th>{_t("الرخصة")}</th><th>{_t("المرحلة")}</th><th>{_t("الكود")}</th><th>{_t("السياقة")}</th><th>{_t("الباقي")}</th><th>{_t("غيابات")}</th>{user.role!=='monitor'&&<th></th>}</tr></thead><tbody>
       {list.map(c=>{const left=Math.max(0,Number(c.price)-paidOf(db,c.id));const ab=absCount(db,c.id);return <tr key={c.id} className="cl" onClick={()=>setSel(c.id)}>
         <td><b>{c.name}</b></td><td>{c.phone}</td><td>{c.license}</td><td><span className="bd info">{stageLbl[c.stage]}</span></td>
-        <td>{hoursDone(db,c.id,'code')}/{c.codeHours}</td><td>{hoursDone(db,c.id,'conduite')}/{c.driveHours}</td>
+        <td>{hoursDone(db,c.id,'code')}/{c.codeHours}</td><td>{hoursDone(db,c.id,'conduite')}/{c.driveHours}{extraHrs(db,c.id)>0&&<span className="bd warn" data-oq-extra-list={c.id} style={{marginInlineStart:6}}>+{OQHours.formatHours(extraHrs(db,c.id))} {_t("س")} {_t("إضافية")}</span>}</td>
         <td>{left>0?<span className="bd warn">{fmt(left)}</span>:<span className="bd ok">{_t("خالص")}</span>}</td>
         <td>{ab>0?<span className={'bd '+(ab>=db.settings.absLimit?'bad':'warn')}>{ab}</span>:'—'}</td>{user.role!=='monitor'&&<td><button type="button" className="b pri" data-oq-narsa-list={c.id} onClick={e=>{e.stopPropagation();setStartNarsa(true);setSel(c.id);}}>{_t("طباعة الوثائق")}</button> <button type="button" className="b" data-oq-livret-list={c.id} onClick={e=>{e.stopPropagation();const w=window.open('/api/docs/livret/'+encodeURIComponent(c.id)+'/print?lang='+(LANG||'ar'),'_blank');if(!w)alert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));}}>{_t("كناش التكوين")}</button></td>}</tr>;})}
       {!list.length&&<tr><td colSpan="8" className="empty">{_t("ما كاين حتى مترشح")}</td></tr>}
@@ -2870,7 +2872,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<Boundary><SchoolGat
 try{document.getElementById('root').setAttribute('data-oq-ready','1');}catch(e){}
 
 </script>
-<script src="/assets/app.js?v=f7b7e5c863"></script>
+<script src="/assets/app.js?v=352613d76b"></script>
 <script>
 (function(){
   try{

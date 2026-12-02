@@ -119,7 +119,11 @@ function futureSession(cid, id, extra) {
   t('past sessions are not blocked', hours.bookingDiff(data, pastIn).blocked.length === 0);
 
   const gSec = hours.guardBookings(data, incoming, { role: 'secretary', user: { id: 'u2', name: 'sec' } });
-  t('secretary cannot add a blocked future lesson', !gSec.ok && gSec.error === 'paid_hours_blocked');
+  t('secretary without confirmation is blocked', !gSec.ok && gSec.error === 'paid_hours_blocked');
+  const incSec = JSON.parse(JSON.stringify(incoming));
+  incSec.sessions.find(s => s.id === 's-fut').att[0].hoursOverride = { reason: 'manager' };
+  const gSecOv = hours.guardBookings(data, incSec, { role: 'secretary', user: { id: 'u2', name: 'sec' } });
+  t('secretary with confirmation may add an extra lesson (stamped)', gSecOv.ok && gSecOv.overrides.length === 1 && incSec.sessions.find(s => s.id === 's-fut').att[0].hoursOverride.by === 'u2');
   const gMgr = hours.guardBookings(data, incoming, { role: 'manager', user: { id: 'u1', name: 'mgr' } });
   t('manager without override is also blocked', !gMgr.ok && gMgr.error === 'paid_hours_blocked');
   const incOv = JSON.parse(JSON.stringify(incoming));
@@ -162,7 +166,7 @@ function futureSession(cid, id, extra) {
   };
 
   const secPut = await tryAdd(sck, 'c-block', 's-sec-block');
-  t('secretary PUT future blocked lesson -> 403', secPut.s === 403 && secPut.j.error === 'paid_hours_blocked', JSON.stringify(secPut.j));
+  t('secretary PUT future blocked lesson without confirmation -> 403', secPut.s === 403 && secPut.j.error === 'paid_hours_blocked', JSON.stringify(secPut.j));
 
   const mon = await req(B, 'POST', '/api/signin', { username: 'karim', password: 'MonPass1' });
   const monPut = await tryAdd(mon.cookie, 'c-block', 's-mon-block', true);
@@ -176,9 +180,27 @@ function futureSession(cid, id, extra) {
   const after = await req(B, 'GET', '/api/db', undefined, mck);
   t('override session persisted and logged', (after.j.data.sessions || []).some(s => s.id === 's-mgr-yes') && (after.j.data.hoursOverrides || []).some(o => o.cid === 'c-block' && o.sessionId === 's-mgr-yes') && (after.j.data.log || []).some(l => /تجاوز حظر/.test(l.text || '')), JSON.stringify({ ov: after.j.data.hoursOverrides, log: after.j.data.log && after.j.data.log[0] }));
 
-  const wipe = JSON.parse(JSON.stringify(after.j.data));
+  t('extra hours counted for the confirmed lesson', hours.extraHours(after.j.data, 'c-block') === 1 && hours.snapshot(after.j.data, 'c-block').extra === 1 && hours.publicSnapshot(after.j.data, 'c-block').extra === 1);
+  // editing the confirmed lesson later keeps the extra flag; a client-forged flag on an ordinary lesson is dropped
+  const edit = JSON.parse(JSON.stringify(after.j.data));
+  const es = edit.sessions.find(s => s.id === 's-mgr-yes'); es.notes = 'edited'; delete es.att[0].hoursOverride;
+  edit.sessions.push(futureSession('c-ok', 's-forged', { att: [{ cid: 'c-ok', status: 'planned', reason: '', hoursOverride: { reason: 'x' } }] }));
+  const editPut = await req(B, 'PUT', '/api/db', { version: after.j.version, data: edit }, sck);
+  t('secretary edit of a confirmed lesson is accepted', editPut.s === 200, JSON.stringify(editPut.j));
+  const afterEdit = await req(B, 'GET', '/api/db', undefined, mck);
+  t('stored extra flag survives edit; forged flag removed', hours.extraHours(afterEdit.j.data, 'c-block') === 1 && hours.extraHours(afterEdit.j.data, 'c-ok') === 0);
+  const secYes = await (async () => {
+    const d = JSON.parse(JSON.stringify(afterEdit.j.data));
+    d.sessions.push(futureSession('c-block', 's-sec-yes', { time: '11:00', att: [{ cid: 'c-block', status: 'planned', reason: '', hoursOverride: { reason: 'manager' } }] }));
+    return req(B, 'PUT', '/api/db', { version: afterEdit.j.version, data: d }, sck);
+  })();
+  t('secretary PUT with confirmation -> 200', secYes.s === 200, JSON.stringify(secYes.j));
+  const afterSec = await req(B, 'GET', '/api/db', undefined, mck);
+  t('extra hours now 2 for the student', hours.extraHours(afterSec.j.data, 'c-block') === 2);
+
+  const wipe = JSON.parse(JSON.stringify(afterSec.j.data));
   wipe.hoursOverrides = [];
-  const wiped = await req(B, 'PUT', '/api/db', { version: after.j.version, data: wipe }, mck);
+  const wiped = await req(B, 'PUT', '/api/db', { version: afterSec.j.version, data: wipe }, mck);
   t('PUT accepted while stripping hoursOverrides', wiped.s === 200);
   const kept = await req(B, 'GET', '/api/db', undefined, mck);
   t('hoursOverrides survive client PUT', (kept.j.data.hoursOverrides || []).some(o => o.sessionId === 's-mgr-yes'));
