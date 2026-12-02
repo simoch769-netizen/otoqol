@@ -271,6 +271,9 @@ const signin = async (u, p) => (await req('POST', '/api/signin', { username: u, 
       await page.locator('.md .mh button.x').click();
       t(lang + ' UI: reset password works', (await signin('said.' + lang, 'UiReset-' + lang + '9')).s === 200);
       await page.click('[data-oq-staff-toggle="said.' + lang + '"]');
+      await page.waitForSelector('[data-oq-dialog="confirm"]', { timeout: 8000 });
+      await page.locator('[data-oq-dialog-ok]').click();
+      await page.locator('[data-oq-dialog]').waitFor({ state: 'detached', timeout: 8000 });
       await page.waitForFunction(l => /معطّل|Désactivé|Disabled/.test(document.querySelector('[data-oq-staff-row="said.' + l + '"]').innerText), lang, { timeout: 15000 });
       t(lang + ' UI: disable works', (await signin('said.' + lang, 'UiReset-' + lang + '9')).s === 401);
       await page.screenshot({ path: path.join(OUT, lang + '-5-list-after.png'), fullPage: true });

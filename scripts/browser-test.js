@@ -113,8 +113,10 @@ const waitSaved = page => page.waitForSelector('[data-oq-sync=ok]', { timeout: 1
   } finally { srv.kill(); }
 
   // logout from the save badge
-  await pb.click('[data-oq-sync]'); pb.once('dialog', d => d.accept());
-  await pb.click('[data-oq-sync] >> xpath=.. >> button.b.del'); await pb.waitForSelector('[data-oq-signin]', { timeout: 15000 });
+  await pb.click('[data-oq-sync]');
+  await pb.click('[data-oq-sync] >> xpath=.. >> button.b.del');
+  try { await pb.waitForSelector('[data-oq-dialog-ok]', { timeout: 2000 }); await pb.click('[data-oq-dialog-ok]'); } catch (e) {}
+  await pb.waitForSelector('[data-oq-signin]', { timeout: 15000 });
   t('badge logout returns to the single sign-in', true);
   t('no page errors', errs.length === 0, errs.join(' | '));
   await browser.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

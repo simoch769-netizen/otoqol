@@ -310,10 +310,12 @@ function futureSession(cid, id, extra) {
     await page.locator('.md select').first().selectOption('code');
     await page.locator('.md .pick label').filter({ hasText: 'Blocked Student' }).locator('input[type=checkbox]').check();
     page.removeAllListeners('dialog');
-    let confirmed = false;
-    page.on('dialog', async d => { confirmed = /ساعات/.test(d.message()) || /heures/i.test(d.message()) || /paid hours/i.test(d.message()); await d.accept(); });
     await page.locator('.md button.b.pri', { hasText: 'حفظ' }).click();
-    await page.waitForTimeout(1200);
+    await page.waitForSelector('[data-oq-dialog="confirm"]', { timeout: 8000 });
+    const dlgMsg = await page.locator('[data-oq-dialog-msg]').innerText();
+    const confirmed = /ساعات/.test(dlgMsg) || /heures/i.test(dlgMsg) || /paid hours/i.test(dlgMsg);
+    await page.locator('[data-oq-dialog-ok]').click();
+    await page.locator('[data-oq-dialog]').waitFor({ state: 'detached', timeout: 8000 });
     t('UI: manager confirm override when saving a blocked booking', confirmed);
     await page.locator('.bar input[type=date]').fill(tom);
     await page.waitForTimeout(400);

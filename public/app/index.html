@@ -103,6 +103,18 @@ tr.cl{cursor:pointer}tr.cl:hover{background:#f8fafc}
 .md.wide{max-width:800px}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .x{border:0;background:#f1f5f9;border-radius:8px;width:30px;height:30px;cursor:pointer}
+
+.oq-dlg-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px 16px;z-index:80;overscroll-behavior:none}
+.oq-dlg{background:#fff;border-radius:16px;width:100%;max-width:400px;padding:20px 18px 16px;box-shadow:0 22px 48px -16px rgba(15,23,42,.45);max-height:min(80vh,560px);overflow:auto}
+.oq-dlg-msg{margin:0 0 16px;font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--t);font-weight:500}
+.oq-dlg-acts{display:flex;gap:8px;flex-wrap:wrap}
+.oq-dlg-acts .b{min-width:104px;min-height:44px;font-weight:600}
+.oq-dlg-acts .b.pri.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+@media(max-width:900px){
+  .oq-dlg-ov{padding:16px;align-items:center}
+  .oq-dlg{max-width:100%;border-radius:14px}
+  .oq-dlg-acts .b{flex:1}
+}
 .f{display:block;margin-bottom:10px}.f span{display:block;font-size:13px;color:var(--m);margin-bottom:3px}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -965,7 +977,84 @@ Object.assign(DICT.en,{
 /* i18n: staff accounts page (manager) — Arabic keys are MSA */
 Object.assign(DICT.fr,{"الحسابات": "Comptes", "حسابات دخول فريق مدرستك. أنت وحدك من ينشئ حسابات السكرتيرة والمدربين ويدير كلمات سرهم.": "Les accès de votre équipe. Vous seul créez les comptes de la secrétaire et des moniteurs et gérez leurs mots de passe.", "+ حساب جديد": "+ Nouveau compte", "حساب جديد": "Nouveau compte", "الدور": "Rôle", "الحالة": "Statut", "نشط": "Actif", "معطّل": "Désactivé", "بدون حساب دخول": "Sans accès", "أنت": "Vous", "تعطيل": "Désactiver", "تفعيل": "Activer", "إعادة تعيين كلمة السر": "Réinitialiser le mot de passe", "إنشاء حساب دخول": "Créer un accès", "إنشاء الحساب": "Créer le compte", "توليد": "Générer", "كلمة السر الأولية": "Mot de passe initial", "ربط بمدرب موجود بدون حساب": "Lier à un moniteur existant sans accès", "— مدرب جديد —": "— Nouveau moniteur —", "لا توجد حسابات": "Aucun compte", "الاسم واسم المستخدم ضروريان": "Le nom et l’identifiant sont obligatoires", "تعطيل هذا الحساب؟ سيتم تسجيل خروجه فورًا.": "Désactiver ce compte ? La personne sera déconnectée immédiatement.", "حذف حساب ": "Supprimer le compte de ", "سيُسجَّل خروج هذا المستخدم من جميع أجهزته.": "Cette personne sera déconnectée de tous ses appareils.", "سلّم هذه المعلومات للشخص المعني. لن تُعرض كلمة السر مرة أخرى.": "Transmettez ces informations à la personne concernée. Le mot de passe ne sera plus affiché.", "تم": "OK", "اسم المستخدم من 3 إلى 40 حرفًا (حروف أو أرقام أو . _ - @) بدون مسافات": "Identifiant : 3 à 40 caractères (lettres, chiffres, . _ - @), sans espaces", "اسم المستخدم محجوز، اختر اسمًا آخر": "Identifiant réservé, choisissez-en un autre", "كلمة السر 6 أحرف على الأقل": "Mot de passe : 6 caractères minimum", "الاسم مطلوب": "Le nom est obligatoire", "لهذا المدرب حصص مسجلة، عطّل الحساب بدل حذفه": "Ce moniteur a des séances enregistrées : désactivez le compte au lieu de le supprimer", "لهذا المدرب حساب بالفعل": "Ce moniteur a déjà un accès", "لا يمكنك تعديل حسابك من هنا": "Vous ne pouvez pas modifier votre propre compte ici", "هذه الصفحة للمدير فقط": "Cette page est réservée au directeur", "تعذّر تنفيذ العملية": "Opération impossible"});
 Object.assign(DICT.en,{"الحسابات": "Accounts", "حسابات دخول فريق مدرستك. أنت وحدك من ينشئ حسابات السكرتيرة والمدربين ويدير كلمات سرهم.": "Your team’s logins. Only you create the secretary and monitor accounts and manage their passwords.", "+ حساب جديد": "+ New account", "حساب جديد": "New account", "الدور": "Role", "الحالة": "Status", "نشط": "Active", "معطّل": "Disabled", "بدون حساب دخول": "No login", "أنت": "You", "تعطيل": "Disable", "تفعيل": "Enable", "إعادة تعيين كلمة السر": "Reset password", "إنشاء حساب دخول": "Create login", "إنشاء الحساب": "Create account", "توليد": "Generate", "كلمة السر الأولية": "Initial password", "ربط بمدرب موجود بدون حساب": "Link to an existing monitor without a login", "— مدرب جديد —": "— New monitor —", "لا توجد حسابات": "No accounts", "الاسم واسم المستخدم ضروريان": "Name and username are required", "تعطيل هذا الحساب؟ سيتم تسجيل خروجه فورًا.": "Disable this account? The person will be signed out immediately.", "حذف حساب ": "Delete the account of ", "سيُسجَّل خروج هذا المستخدم من جميع أجهزته.": "This person will be signed out of all their devices.", "سلّم هذه المعلومات للشخص المعني. لن تُعرض كلمة السر مرة أخرى.": "Give these details to the person. The password will not be shown again.", "تم": "OK", "اسم المستخدم من 3 إلى 40 حرفًا (حروف أو أرقام أو . _ - @) بدون مسافات": "Username: 3–40 characters (letters, digits, . _ - @), no spaces", "اسم المستخدم محجوز، اختر اسمًا آخر": "Reserved username, pick another", "كلمة السر 6 أحرف على الأقل": "Password: at least 6 characters", "الاسم مطلوب": "Name is required", "لهذا المدرب حصص مسجلة، عطّل الحساب بدل حذفه": "This monitor has recorded sessions: disable the account instead of deleting it", "لهذا المدرب حساب بالفعل": "This monitor already has a login", "لا يمكنك تعديل حسابك من هنا": "You can’t edit your own account here", "هذه الصفحة للمدير فقط": "This page is for the manager only", "تعذّر تنفيذ العملية": "Operation failed"});
+Object.assign(DICT.fr,{"حسنًا":"OK"});
+Object.assign(DICT.en,{"حسنًا":"OK"});
 const _t=s=>{if(typeof s!=='string')return s;if(LANG==='ar'){if(DICT_AR[s]!==undefined)return DICT_AR[s];const a=s.match(/^(\s*)([\s\S]*?)(\s*)$/);return a[2]&&DICT_AR[a[2]]!==undefined?a[1]+DICT_AR[a[2]]+a[3]:s;}const d=DICT[LANG];if(d[s]!==undefined)return d[s];const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);if(m[2]&&d[m[2]]!==undefined)return m[1]+d[m[2]]+m[3];return s;};
+
+/* In-app confirm / alert — replaces native window.confirm / window.alert */
+const oqDlgQ=[];
+let oqDlgBusy=false;
+function oqDialog(kind,msg,opts){
+  opts=opts||{};
+  return new Promise(resolve=>{oqDlgQ.push({kind:kind,msg:msg,opts:opts,resolve:resolve});oqDlgFlush();});
+}
+function oqDlgFlush(){
+  if(oqDlgBusy||!oqDlgQ.length)return;
+  oqDlgBusy=true;
+  const job=oqDlgQ.shift();
+  const kind=job.kind,opts=job.opts||{},prev=document.activeElement;
+  const danger=!!opts.danger;
+  const ov=document.createElement('div');
+  ov.className='oq-dlg-ov';
+  ov.setAttribute('data-oq-dialog',kind);
+  ov.setAttribute('role','presentation');
+  const box=document.createElement('div');
+  box.className='oq-dlg'+(danger?' danger':'');
+  box.setAttribute('role','dialog');
+  box.setAttribute('aria-modal','true');
+  box.setAttribute('aria-labelledby','oq-dlg-msg');
+  const p=document.createElement('p');
+  p.id='oq-dlg-msg';
+  p.className='oq-dlg-msg';
+  p.setAttribute('data-oq-dialog-msg','');
+  p.textContent=String(job.msg==null?'':job.msg);
+  const acts=document.createElement('div');
+  acts.className='oq-dlg-acts';
+  const ok=document.createElement('button');
+  ok.type='button';
+  ok.className='b pri'+(danger?' danger':'');
+  ok.setAttribute('data-oq-dialog-ok','');
+  ok.textContent=_t(opts.okLabel||(kind==='alert'?'حسنًا':'تأكيد'));
+  let cancel=null;
+  if(kind!=='alert'){
+    cancel=document.createElement('button');
+    cancel.type='button';
+    cancel.className='b';
+    cancel.setAttribute('data-oq-dialog-cancel','');
+    cancel.textContent=_t(opts.cancelLabel||'إلغاء');
+  }
+  const finish=v=>{
+    if(!ov.parentNode)return;
+    document.removeEventListener('keydown',onKey,true);
+    ov.remove();
+    oqDlgBusy=false;
+    try{if(prev&&typeof prev.focus==='function')prev.focus();}catch(e){}
+    job.resolve(v);
+    oqDlgFlush();
+  };
+  const onKey=e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(kind==='alert'?true:false);return;}
+    if(e.key!=='Tab')return;
+    const list=[ok].concat(cancel?[cancel]:[]);
+    const first=list[0],last=list[list.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  };
+  ok.addEventListener('click',()=>finish(true));
+  if(cancel)cancel.addEventListener('click',()=>finish(false));
+  ov.addEventListener('mousedown',e=>{if(e.target===ov)finish(kind==='alert'?true:false);});
+  document.addEventListener('keydown',onKey,true);
+  acts.appendChild(ok);
+  if(cancel)acts.appendChild(cancel);
+  box.appendChild(p);
+  box.appendChild(acts);
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+  setTimeout(()=>{(danger&&cancel?cancel:ok).focus();},0);
+}
+const oqConfirm=(msg,opts)=>oqDialog('confirm',msg,opts);
+const oqAlert=(msg,opts)=>oqDialog('alert',msg,opts);
+
 const lbl=o=>new Proxy(o,{get:(o2,k)=>(typeof k==='string'&&Object.prototype.hasOwnProperty.call(o2,k))?_t(o2[k]):o2[k]});
 const KEY='autoecole_db_v1';
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
@@ -1024,7 +1113,7 @@ const monStats=(db,mid)=>{
   return {cands:cids.length,sessions:ss.length,hoursTotal:done.reduce((t,s)=>t+Number(s.duration),0),hoursMonth:done.filter(s=>monthOf(s.date)===m).reduce((t,s)=>t+Number(s.duration),0),rate:exams.length?Math.round(pass*100/exams.length):null,absences:ss.reduce((t,s)=>t+s.att.filter(a=>a.status==='absent').length,0),cids};
 };
 const printReceipt=(db,c,p)=>{
-  const w=window.open('','_blank');if(!w)return alert(_t('سمح بالنوافذ المنبثقة (popups) باش تطبع'));
+  const w=window.open('','_blank');if(!w)return oqAlert(_t('سمح بالنوافذ المنبثقة (popups) باش تطبع'));
   const left=Math.max(0,Number(c.price)-paidOf(db,c.id));
   const row=(a,b)=>'<tr><td>'+_t(a)+'</td><td>'+b+'</td></tr>';
   w.document.write('<html dir="'+(LANG==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"><title>'+_t('وصل')+'</title><style>body{font-family:Tahoma,Arial;padding:30px;max-width:600px;margin:auto}h2{text-align:center}td{padding:8px;border-bottom:1px solid #ccc}table{width:100%;border-collapse:collapse}.s{margin-top:50px;display:flex;justify-content:space-between}</style></head><body><h2>'+esc(db.settings.school)+'</h2><h3 style="text-align:center">'+_t('وصل أداء رقم ')+esc(p.no)+'</h3><table>'+row('التاريخ',esc(p.date))+row('المترشح',esc(c.name))+row('رقم البطاقة الوطنية',esc(c.cin||'—'))+row('نوع الرخصة',esc(c.license))+row('المبلغ المؤدى','<b>'+fmt(p.amount)+'</b>')+row('ثمن الباقة',fmt(c.price))+row('مجموع المؤدى',fmt(paidOf(db,c.id)))+row('الباقي',fmt(left))+(p.note?row('ملاحظة',esc(p.note)):'')+'</table><div class="s"><span>'+_t('توقيع المترشح')+'</span><span>'+_t('ختم وتوقيع المدرسة')+'</span></div></body></html>');
@@ -1168,10 +1257,10 @@ function SessionForm({s,defDate,onClose}){
   const [q,setQ]=useState('');
   const set=(k,v)=>setF(Object.assign({},f,{[k]:v}));
   const elig=db.candidates.filter(c=>(c.stage!=='done'||sel.includes(c.id))&&c.name.toLowerCase().includes(q.toLowerCase()));
-  const save=()=>{
-    if(!f.monitorId)return alert(_t('اختار المونيتور (زيدو أولا من صفحة المونيتورات)'));
-    if(!sel.length)return alert(_t('اختار مترشح واحد على الأقل'));
-    if(f.type==='conduite'&&!f.vehicleId)return alert(_t('اختار السيارة (زيدها أولا من صفحة السيارات)'));
+  const save=async()=>{
+    if(!f.monitorId)return oqAlert(_t('اختار المونيتور (زيدو أولا من صفحة المونيتورات)'));
+    if(!sel.length)return oqAlert(_t('اختار مترشح واحد على الأقل'));
+    if(f.type==='conduite'&&!f.vehicleId)return oqAlert(_t('اختار السيارة (زيدها أولا من صفحة السيارات)'));
     const st=toMin(f.time),en=st+Number(f.duration)*60;let why='';
     db.sessions.forEach(x=>{
       if(why||x.id===f.id||x.date!==f.date)return;
@@ -1180,7 +1269,7 @@ function SessionForm({s,defDate,onClose}){
       else if(f.type==='conduite'&&x.type==='conduite'&&f.vehicleId&&x.vehicleId===f.vehicleId)why=_t('السيارة محجوزة فهاد الوقت');
       else{const c=x.att.find(a=>sel.includes(a.cid)&&a.status!=='absent');if(c)why=_t('المترشح ')+nm(db.candidates,c.cid)+_t(' عندو حصة أخرى فهاد الوقت');}
     });
-    if(why)return alert(_t('تضارب: ')+why);
+    if(why)return oqAlert(_t('تضارب: ')+why);
     const incoming=JSON.parse(JSON.stringify(db));
     const draftAtt=sel.map(cid=>{const old=s&&s.att.find(a=>a.cid===cid);return old?Object.assign({},old):{cid:cid,status:'planned',reason:''};});
     const draft={date:f.date,time:f.time,duration:Number(f.duration),type:f.type,monitorId:f.monitorId,vehicleId:f.type==='conduite'?f.vehicleId:'',notes:f.notes||'',att:draftAtt};
@@ -1190,8 +1279,8 @@ function SessionForm({s,defDate,onClose}){
     let withOverride=false;
     if(diff.blocked&&diff.blocked.length){
       const lines=diff.blocked.map(b=>b.name+' — '+_t('تبقّى')+' '+(window.OQHours?OQHours.formatHours(b.left):b.left)+' '+_t('ساعة')).join('\n');
-      if(!(user&&window.OQHours&&OQHours.canOverride(user.role)))return alert(_t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة')+'\n'+lines);
-      if(!confirm(lines+'\n\n'+_t('المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟')+'\n'+_t('ستُحتسب ضمن الساعات الإضافية.')))return;
+      if(!(user&&window.OQHours&&OQHours.canOverride(user.role)))return oqAlert(_t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة')+'\n'+lines);
+      if(!(await oqConfirm(lines+'\n\n'+_t('المتدرب استنفد ساعاته، هل تريد إضافة حصة إضافية؟')+'\n'+_t('ستُحتسب ضمن الساعات الإضافية.'))))return;
       withOverride=true;
     }
     upd(n=>{
@@ -1242,7 +1331,7 @@ function SessionCard({s,monitorMode}){
   const [req,setReq]=useState(false);
   const isMon=user.role==='monitor';
   const veh=db.vehicles.find(v=>v.id===s.vehicleId);
-  const del=()=>{if(!confirm(_t('حيد هاد الحصة؟')))return;upd(n=>{n.sessions=n.sessions.filter(x=>x.id!==s.id);notify(n,'m:'+s.monitorId,_t('تلغات حصة: ')+s.date+' '+s.time);L(n,_t('حذف حصة ')+s.date+' '+s.time);});if(confirm(_t('بغيتي تبعت رسالة الإلغاء للمترشحين عبر واتساب؟')))openSend({mode:'cancel',s:s});};
+  const del=async()=>{if(!(await oqConfirm(_t('حيد هاد الحصة؟'),{danger:true})))return;upd(n=>{n.sessions=n.sessions.filter(x=>x.id!==s.id);notify(n,'m:'+s.monitorId,_t('تلغات حصة: ')+s.date+' '+s.time);L(n,_t('حذف حصة ')+s.date+' '+s.time);});if(await oqConfirm(_t('بغيتي تبعت رسالة الإلغاء للمترشحين عبر واتساب؟')))openSend({mode:'cancel',s:s});};
   const pending=db.requests.find(r=>r.sessionId===s.id&&r.status==='pending');
   return <div className={'sc '+s.type}>
     <div className="sh">
@@ -1315,11 +1404,11 @@ function NarsaDocsModal({c,onClose}){
   const [missing,setMissing]=useState(null);
   const set=(k,v)=>setO(Object.assign({},o,{[k]:v}));
   const go=()=>{
-    if(!engine)return alert(_t('تعذر تحميل وحدة الوثائق'));
+    if(!engine)return oqAlert(_t('تعذر تحميل وحدة الوثائق'));
     const r=engine.build(db,c.id,{type:type,copies:copies,lang:LANG,overrides:Object.assign({},o,{examKind:examKind})});
     if(!r.ok){setMissing(r.missing||[]);return;}
     setMissing(null);
-    const w=window.open('','_blank');if(!w)return alert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));
+    const w=window.open('','_blank');if(!w)return oqAlert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));
     w.document.write(r.html);w.document.close();
   };
   const schoolMiss=(missing||[]).some(m=>/^school_|^legal_/.test(m.key));
@@ -1373,33 +1462,33 @@ function CandidateModal({id,onClose,startNarsa}){
   const set=(k,v)=>setF(Object.assign({},f,{[k]:v}));
   const staffDel=user.role==='manager';
   const save=()=>{
-    if(!f.name.trim())return alert(_t('الاسم ضروري'));
+    if(!f.name.trim())return oqAlert(_t('الاسم ضروري'));
     upd(n=>{
       if(c){const t=n.candidates.find(x=>x.id===c.id);BASIC.forEach(k=>{t[k]=f[k];});L(n,_t('تعديل مترشح: ')+f.name);}
       else{const o={id:uid(),exams:[],createdAt:today()};BASIC.forEach(k=>{o[k]=f[k];});n.candidates.push(o);L(n,_t('مترشح جديد: ')+f.name);}
     });
     onClose();
   };
-  const delC=()=>{if(!confirm(_t('حيد هاد المترشح؟ غادي تتحيد معاه الدفعات ديالو.')))return;upd(n=>{n.candidates=n.candidates.filter(x=>x.id!==c.id);n.payments=n.payments.filter(p=>p.cid!==c.id);n.sessions.forEach(s=>{s.att=s.att.filter(a=>a.cid!==c.id);});n.sessions=n.sessions.filter(s=>s.att.length);L(n,_t('حذف مترشح: ')+c.name);});onClose();};
+  const delC=async()=>{if(!(await oqConfirm(_t('حيد هاد المترشح؟ غادي تتحيد معاه الدفعات ديالو.'),{danger:true})))return;upd(n=>{n.candidates=n.candidates.filter(x=>x.id!==c.id);n.payments=n.payments.filter(p=>p.cid!==c.id);n.sessions.forEach(s=>{s.att=s.att.filter(a=>a.cid!==c.id);});n.sessions=n.sessions.filter(s=>s.att.length);L(n,_t('حذف مترشح: ')+c.name);});onClose();};
   const addEx=()=>upd(n=>{const t=n.candidates.find(x=>x.id===c.id);t.exams.push(Object.assign({id:uid()},ex));if(ex.result==='نجح'){if(ex.type==='code'&&t.stage!=='done')t.stage='drive';if(ex.type==='conduite')t.stage='done';}L(n,_t('امتحان ')+(ex.type==='code'?_t('كود'):_t('سياقة'))+' ('+_t(ex.result)+'): '+t.name);});
   const setExRes=(eid,r)=>upd(n=>{const t=n.candidates.find(x=>x.id===c.id);const e=t.exams.find(x=>x.id===eid);e.result=r;if(r==='نجح'){if(e.type==='code'&&t.stage!=='done')t.stage='drive';if(e.type==='conduite')t.stage='done';}});
   const delEx=eid=>upd(n=>{const t=n.candidates.find(x=>x.id===c.id);t.exams=t.exams.filter(x=>x.id!==eid);});
   const addPay=()=>{
-    if(!(Number(pay.amount)>0))return alert(_t('دخل مبلغ صحيح'));
+    if(!(Number(pay.amount)>0))return oqAlert(_t('دخل مبلغ صحيح'));
     upd(n=>{const no=n.payments.reduce((m,p)=>Math.max(m,p.no||0),0)+1;n.payments.push({id:uid(),no:no,cid:c.id,amount:Number(pay.amount),date:pay.date,note:pay.note});L(n,_t('دفعة ')+pay.amount+_t(' من ')+c.name);});
     setPay({amount:'',date:today(),note:''});
   };
-  const delPay=pid=>{if(!confirm(_t('حيد هاد الدفعة؟')))return;upd(n=>{n.payments=n.payments.filter(p=>p.id!==pid);L(n,_t('حذف دفعة'));});};
+  const delPay=async pid=>{if(!(await oqConfirm(_t('حيد هاد الدفعة؟'),{danger:true})))return;upd(n=>{n.payments=n.payments.filter(p=>p.id!==pid);L(n,_t('حذف دفعة'));});};
   const tabs=c?[['info',_t('البيانات')],['exams',_t('الامتحانات')],['ses',_t('الحصص والغياب')],['pay',_t('الدفعات')],['notes',_t('ملاحظات المدربين')]]:[['info',_t('البيانات')]];
   const sess=c?db.sessions.filter(s=>s.att.some(a=>a.cid===c.id)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)):[];
   return <Modal title={c?c.name:_t('مترشح جديد')} onClose={onClose} wide>
     {c&&<div className="row narsa-actions" style={{marginTop:0,marginBottom:10}}>
       {user.role!=='monitor'&&<button type="button" className="b pri" data-oq-narsa-open="" onClick={()=>setNarsaOpen(true)}>{_t("طباعة الوثائق")}</button>}
-      <button type="button" className="b" data-oq-livret="" onClick={()=>{const w=window.open('/api/docs/livret/'+encodeURIComponent(c.id)+'/print?lang='+(LANG||'ar'),'_blank');if(!w)alert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));}}>{_t("كناش التكوين")}</button>
+      <button type="button" className="b" data-oq-livret="" onClick={()=>{const w=window.open('/api/docs/livret/'+encodeURIComponent(c.id)+'/print?lang='+(LANG||'ar'),'_blank');if(!w)oqAlert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));}}>{_t("كناش التكوين")}</button>
       <button type="button" className="b" data-oq-portal-invite="" disabled={inviting} onClick={async()=>{
         setInviting(true);setCopied(false);
         try{const r=await OQ.api('POST','/api/portal/invite',{cid:c.id,email:(f.email||c.email||'')});setInvite(r);}
-        catch(e){const code=e.body&&e.body.error;alert(_t(code==='portal_disabled'?'بوابة التلميذ موقوفة. فعّلها من الإعدادات.':code==='username_taken'?'اسم المستخدم مستعمل من قبل':'ما قدرناش نرسلو الدعوة، عاود جرب'));}
+        catch(e){const code=e.body&&e.body.error;oqAlert(_t(code==='portal_disabled'?'بوابة التلميذ موقوفة. فعّلها من الإعدادات.':code==='username_taken'?'اسم المستخدم مستعمل من قبل':'ما قدرناش نرسلو الدعوة، عاود جرب'));}
         finally{setInviting(false);}
       }}>{_t("دعوة إلى بوابة التلميذ")}</button>
     </div>}
@@ -1509,7 +1598,7 @@ function Candidates(){
         <td><b>{c.name}</b></td><td>{c.phone}</td><td>{c.license}</td><td><span className="bd info">{stageLbl[c.stage]}</span></td>
         <td>{hoursDone(db,c.id,'code')}/{c.codeHours}</td><td>{hoursDone(db,c.id,'conduite')}/{c.driveHours}{extraHrs(db,c.id)>0&&<span className="bd warn" data-oq-extra-list={c.id} style={{marginInlineStart:6}}>+{OQHours.formatHours(extraHrs(db,c.id))} {_t("س")} {_t("إضافية")}</span>}</td>
         <td>{left>0?<span className="bd warn">{fmt(left)}</span>:<span className="bd ok">{_t("خالص")}</span>}</td>
-        <td>{ab>0?<span className={'bd '+(ab>=db.settings.absLimit?'bad':'warn')}>{ab}</span>:'—'}</td>{user.role!=='monitor'&&<td><button type="button" className="b pri" data-oq-narsa-list={c.id} onClick={e=>{e.stopPropagation();setStartNarsa(true);setSel(c.id);}}>{_t("طباعة الوثائق")}</button> <button type="button" className="b" data-oq-livret-list={c.id} onClick={e=>{e.stopPropagation();const w=window.open('/api/docs/livret/'+encodeURIComponent(c.id)+'/print?lang='+(LANG||'ar'),'_blank');if(!w)alert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));}}>{_t("كناش التكوين")}</button></td>}</tr>;})}
+        <td>{ab>0?<span className={'bd '+(ab>=db.settings.absLimit?'bad':'warn')}>{ab}</span>:'—'}</td>{user.role!=='monitor'&&<td><button type="button" className="b pri" data-oq-narsa-list={c.id} onClick={e=>{e.stopPropagation();setStartNarsa(true);setSel(c.id);}}>{_t("طباعة الوثائق")}</button> <button type="button" className="b" data-oq-livret-list={c.id} onClick={e=>{e.stopPropagation();const w=window.open('/api/docs/livret/'+encodeURIComponent(c.id)+'/print?lang='+(LANG||'ar'),'_blank');if(!w)oqAlert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));}}>{_t("كناش التكوين")}</button></td>}</tr>;})}
       {!list.length&&<tr><td colSpan="8" className="empty">{_t("ما كاين حتى مترشح")}</td></tr>}
     </tbody></table></div>
     {sel!==undefined&&<CandidateModal id={sel} startNarsa={startNarsa} onClose={()=>{setSel(undefined);setStartNarsa(false);}}/>}
@@ -1522,14 +1611,14 @@ function Monitors(){
   const [f,setF]=useState(null);
   const set=(k,v)=>setF(Object.assign({},f,{[k]:v}));
   const save=()=>{
-    if(!f.name.trim()||!f.username.trim()||(!f.id&&!String(f.password||'').trim()))return alert(_t('الاسم، اسم المستخدم وكلمة السر ضروريين')); // editing: blank password = unchanged (passwords stay on the server)
-    if(!emailOk(f.email))return alert(_t('البريد الإلكتروني غير صالح'));
+    if(!f.name.trim()||!f.username.trim()||(!f.id&&!String(f.password||'').trim()))return oqAlert(_t('الاسم، اسم المستخدم وكلمة السر ضروريين')); // editing: blank password = unchanged (passwords stay on the server)
+    if(!emailOk(f.email))return oqAlert(_t('البريد الإلكتروني غير صالح'));
     const unk=x=>String(x||'').trim().toLowerCase();const taken=db.users.concat(db.monitors).some(u=>unk(u.username)===unk(f.username)&&u.id!==f.id);
-    if(taken)return alert(_t('اسم المستخدم مستعمل من قبل'));
+    if(taken)return oqAlert(_t('اسم المستخدم مستعمل من قبل'));
     upd(n=>{if(f.id){Object.assign(n.monitors.find(m=>m.id===f.id),f);}else{n.monitors.push(Object.assign({},f,{id:uid()}));}L(n,_t('مونيتور: ')+f.name);});
     setF(null);
   };
-  const del=m=>{if(!confirm(_t('حيد المونيتور ')+m.name+_t('؟')))return;if(db.sessions.some(s=>s.monitorId===m.id))return alert(_t('عندو حصص مسجلة. بدل الحصص أولا.'));upd(n=>{n.monitors=n.monitors.filter(x=>x.id!==m.id);});};
+  const del=async m=>{if(!(await oqConfirm(_t('حيد المونيتور ')+m.name+_t('؟'),{danger:true})))return;if(db.sessions.some(s=>s.monitorId===m.id))return oqAlert(_t('عندو حصص مسجلة. بدل الحصص أولا.'));upd(n=>{n.monitors=n.monitors.filter(x=>x.id!==m.id);});};
   return <div>
     <div className="bar"><button className="b pri" onClick={()=>setF({name:'',phone:'',licenseNo:'',username:'',password:'',email:''})}>{_t("+ مونيتور جديد")}</button></div>
     <div className="tw"><table><thead><tr><th>{_t("الاسم")}</th><th>{_t("الهاتف")}</th><th>{_t("الرخصة المهنية")}</th><th>{_t("ساعات الشهر")}</th><th>{_t("المترشحون")}</th><th>{_t("نسبة النجاح")}</th><th>{_t("اسم الدخول")}</th><th></th></tr></thead><tbody>
@@ -1561,33 +1650,33 @@ function Accounts(){
   const [done,setDone]=useState(null); // credentials just set (shown once)
   const load=()=>OQ.api('GET','/api/staff').then(r=>{setRows(r.accounts||[]);setUnl(r.unlinkedMonitors||[]);setErr('');}).catch(e=>setErr(staffErr(e)));
   useEffect(()=>{load();},[]);
-  const run=async(fn)=>{if(busy)return false;setBusy(true);try{const r=await fn();try{if(OQ.pull)await OQ.pull();}catch(e){}await load();return r||true;}catch(e){alert(staffErr(e));return false;}finally{setBusy(false);}};
+  const run=async(fn)=>{if(busy)return false;setBusy(true);try{const r=await fn();try{if(OQ.pull)await OQ.pull();}catch(e){}await load();return r||true;}catch(e){oqAlert(staffErr(e));return false;}finally{setBusy(false);}};
   const kindLbl={manager:_t('المدير'),secretary:_t('السكريتيرة'),monitor:_t('المونيتور')};
   const openNew=()=>setF({role:'secretary',monitorId:'',name:'',username:'',password:genPw(),phone:'',email:''});
   const set=(k,v)=>setF(Object.assign({},f,{[k]:v}));
   const pickMon=id=>{const m=unl.find(x=>x.id===id);setF(Object.assign({},f,{monitorId:id,name:m?m.name:f.name}));};
   const create=async()=>{
-    if(!f.name.trim()||!f.username.trim())return alert(_t('الاسم واسم المستخدم ضروريان'));
-    if(String(f.password||'').length<6)return alert(_t(STAFF_ERR.weak_password));
-    if(f.email&&!emailOk(f.email))return alert(_t('البريد الإلكتروني غير صالح'));
+    if(!f.name.trim()||!f.username.trim())return oqAlert(_t('الاسم واسم المستخدم ضروريان'));
+    if(String(f.password||'').length<6)return oqAlert(_t(STAFF_ERR.weak_password));
+    if(f.email&&!emailOk(f.email))return oqAlert(_t('البريد الإلكتروني غير صالح'));
     const body={role:f.role,name:f.name,username:f.username,password:f.password,phone:f.phone,email:f.email};
     if(f.role==='monitor'&&f.monitorId)body.monitorId=f.monitorId;
     const r=await run(()=>OQ.api('POST','/api/staff',body));
     if(r){setDone({name:f.name,username:f.username.trim().toLowerCase(),password:f.password});setF(null);}
   };
   const saveEdit=async()=>{
-    if(!ed.name.trim()||!ed.username.trim())return alert(_t('الاسم واسم المستخدم ضروريان'));
-    if(ed.email&&!emailOk(ed.email))return alert(_t('البريد الإلكتروني غير صالح'));
+    if(!ed.name.trim()||!ed.username.trim())return oqAlert(_t('الاسم واسم المستخدم ضروريان'));
+    if(ed.email&&!emailOk(ed.email))return oqAlert(_t('البريد الإلكتروني غير صالح'));
     const r=await run(()=>OQ.api('PATCH','/api/staff/'+ed.kind+'/'+encodeURIComponent(ed.id),{name:ed.name,username:ed.username,email:ed.email,phone:ed.phone}));
     if(r)setEd(null);
   };
   const reset=async()=>{
-    if(String(pw.password||'').length<6)return alert(_t(STAFF_ERR.weak_password));
+    if(String(pw.password||'').length<6)return oqAlert(_t(STAFF_ERR.weak_password));
     const r=await run(()=>OQ.api('POST','/api/staff/'+pw.a.kind+'/'+encodeURIComponent(pw.a.id)+'/password',{password:pw.password}));
     if(r){setDone({name:pw.a.name,username:pw.a.username,password:pw.password});setPw(null);}
   };
-  const toggle=a=>{if(!a.disabled&&!confirm(_t('تعطيل هذا الحساب؟ سيتم تسجيل خروجه فورًا.')))return;run(()=>OQ.api('POST','/api/staff/'+a.kind+'/'+encodeURIComponent(a.id)+'/disabled',{disabled:!a.disabled}));};
-  const del=a=>{if(!confirm(_t('حذف حساب ')+a.name+_t('؟')))return;run(()=>OQ.api('DELETE','/api/staff/'+a.kind+'/'+encodeURIComponent(a.id),{}));};
+  const toggle=async a=>{if(!a.disabled&&!(await oqConfirm(_t('تعطيل هذا الحساب؟ سيتم تسجيل خروجه فورًا.'),{danger:true})))return;run(()=>OQ.api('POST','/api/staff/'+a.kind+'/'+encodeURIComponent(a.id)+'/disabled',{disabled:!a.disabled}));};
+  const del=async a=>{if(!(await oqConfirm(_t('حذف حساب ')+a.name+_t('؟'),{danger:true})))return;run(()=>OQ.api('DELETE','/api/staff/'+a.kind+'/'+encodeURIComponent(a.id),{}));};
   const pwField=(v,on)=><div className="row" style={{alignItems:'center'}}><input dir="ltr" autoComplete="off" data-oq-staff-pw="" value={v} onChange={e=>on(e.target.value)} style={{flex:1}}/><button type="button" className="b" onClick={()=>on(genPw())}>{_t('توليد')}</button></div>;
   return <div data-oq-accounts="">
     <div className="card"><h3>{_t('الحسابات')}</h3><p className="meta">{_t('حسابات دخول فريق مدرستك. أنت وحدك من ينشئ حسابات السكرتيرة والمدربين ويدير كلمات سرهم.')}</p></div>
@@ -1643,8 +1732,8 @@ function Vehicles(){
   const {db,upd,L,user}=useC();
   const [f,setF]=useState(null);
   const set=(k,v)=>setF(Object.assign({},f,{[k]:v}));
-  const save=()=>{if(!f.plate.trim())return alert(_t('رقم التسجيل ضروري'));upd(n=>{if(f.id)Object.assign(n.vehicles.find(v=>v.id===f.id),f);else n.vehicles.push(Object.assign({},f,{id:uid()}));L(n,_t('سيارة: ')+f.plate);});setF(null);};
-  const del=v=>{if(!confirm(_t('حيد السيارة ')+v.plate+_t('؟')))return;if(db.sessions.some(s=>s.vehicleId===v.id))return alert(_t('كاينين حصص مرتبطين بهاد السيارة.'));upd(n=>{n.vehicles=n.vehicles.filter(x=>x.id!==v.id);});};
+  const save=()=>{if(!f.plate.trim())return oqAlert(_t('رقم التسجيل ضروري'));upd(n=>{if(f.id)Object.assign(n.vehicles.find(v=>v.id===f.id),f);else n.vehicles.push(Object.assign({},f,{id:uid()}));L(n,_t('سيارة: ')+f.plate);});setF(null);};
+  const del=async v=>{if(!(await oqConfirm(_t('حيد السيارة ')+v.plate+_t('؟'),{danger:true})))return;if(db.sessions.some(s=>s.vehicleId===v.id))return oqAlert(_t('كاينين حصص مرتبطين بهاد السيارة.'));upd(n=>{n.vehicles=n.vehicles.filter(x=>x.id!==v.id);});};
   const badge=d=>d===null?<span className="meta">—</span>:<span className={'bd '+(d<0?'bad':d<=30?'warn':'ok')}>{d<0?_t('منتهي'):d===0?_t('اليوم'):d===1?_t('يوم واحد'):d+' '+_t('أيام')}</span>;
   return <div>
     <div className="bar"><button className="b pri" onClick={()=>setF({plate:'',model:'',insurance:'',visit:'',tax:''})}>{_t("+ سيارة جديدة")}</button></div>
@@ -1764,14 +1853,14 @@ function Caisse(){
     finally{setBusy('');}
   };
   const add=()=>{
-    if(!form.label.trim()||!(Number(form.amount)>0))return alert(_t('دخل وصفا ومبلغا صحيحين'));
+    if(!form.label.trim()||!(Number(form.amount)>0))return oqAlert(_t('دخل وصفا ومبلغا صحيحين'));
     run('add',OQ.api('POST','/api/caisse/entries',{date:form.date,direction:form.direction,label:form.label.trim(),amount:Number(form.amount),method:form.method,note:form.note})).then(r=>{if(r&&r.ok)setForm({date:form.date,direction:'in',label:'',amount:'',method:'cash',note:''});});
   };
-  const del=(id)=>{if(!confirm(_t('حيد القيد؟')))return;run('del:'+id,OQ.api('DELETE','/api/caisse/entries/'+encodeURIComponent(id),{}));};
+  const del=async (id)=>{if(!(await oqConfirm(_t('حيد القيد؟'),{danger:true})))return;run('del:'+id,OQ.api('DELETE','/api/caisse/entries/'+encodeURIComponent(id),{}));};
   const doClose=()=>{
     const day=closeFor;if(!day)return;
     const n=Number(counted);
-    if(!Number.isFinite(n)||n<0)return alert(_t('دخل مبلغ صحيح'));
+    if(!Number.isFinite(n)||n<0)return oqAlert(_t('دخل مبلغ صحيح'));
     run('close',OQ.api('POST','/api/caisse/close',{date:day,countedCash:n,note:closeNote})).then(r=>{if(r&&r.ok){setCloseFor(null);setCounted('');setCloseNote('');}});
   };
   const exp=async(fmt)=>{
@@ -1873,7 +1962,7 @@ function Registre(){
   const q=()=>'from='+encodeURIComponent(from)+'&to='+encodeURIComponent(to)+'&lang='+(LANG||'ar');
   const load=()=>OQ.api('GET','/api/docs/registre?'+q()).then(r=>{setBox(r);setErr('');}).catch(()=>setErr(_t('تعذر تحميل السجل')));
   useEffect(()=>{load();},[]);
-  const openPrint=()=>{const w=window.open('/api/docs/registre/print?'+q(),'_blank');if(!w)alert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));};
+  const openPrint=()=>{const w=window.open('/api/docs/registre/print?'+q(),'_blank');if(!w)oqAlert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));};
   const exp=async(fmt)=>{
     setBusy('exp:'+fmt);
     try{
@@ -1926,11 +2015,11 @@ function Finance(){
   const [ex,setEx]=useState({label:'',category:'بنزين',amount:'',date:today(),vehicleId:''});
   const addPay=()=>{
     const c=db.candidates.find(x=>x.id===pay.cid);
-    if(!c)return alert(_t('اختار المترشح'));if(!(Number(pay.amount)>0))return alert(_t('دخل مبلغ صحيح'));
+    if(!c)return oqAlert(_t('اختار المترشح'));if(!(Number(pay.amount)>0))return oqAlert(_t('دخل مبلغ صحيح'));
     upd(n=>{const no=n.payments.reduce((m,p)=>Math.max(m,p.no||0),0)+1;n.payments.push({id:uid(),no:no,cid:pay.cid,amount:Number(pay.amount),date:pay.date,note:pay.note});L(n,_t('دفعة ')+pay.amount+_t(' من ')+c.name);});
     setPay({cid:'',amount:'',date:today(),note:''});
   };
-  const addEx=()=>{if(!ex.label.trim()||!(Number(ex.amount)>0))return alert(_t('دخل الوصف والمبلغ'));upd(n=>{n.expenses.push(Object.assign({id:uid()},ex,{amount:Number(ex.amount)}));L(n,_t('مصروف ')+ex.amount+': '+ex.label);});setEx({label:'',category:'بنزين',amount:'',date:today(),vehicleId:''});};
+  const addEx=()=>{if(!ex.label.trim()||!(Number(ex.amount)>0))return oqAlert(_t('دخل الوصف والمبلغ'));upd(n=>{n.expenses.push(Object.assign({id:uid()},ex,{amount:Number(ex.amount)}));L(n,_t('مصروف ')+ex.amount+': '+ex.label);});setEx({label:'',category:'بنزين',amount:'',date:today(),vehicleId:''});};
   const arrears=db.candidates.map(c=>({c:c,left:Math.max(0,Number(c.price)-paidOf(db,c.id))})).filter(x=>x.left>0).sort((a,b)=>b.left-a.left);
   const months=[...new Set(db.payments.map(p=>monthOf(p.date)).concat(db.expenses.map(e=>monthOf(e.date))))].sort().reverse();
   const tabs=[['pay',_t('الدفعات')],['arr',_t('المتأخرات')]].concat(mgr?[['exp',_t('المصاريف')],['rep',_t('التقرير الشهري')]]:[]);
@@ -1958,7 +2047,7 @@ function Finance(){
         <F l={_t("السيارة (اختياري)")}><select value={ex.vehicleId} onChange={e=>setEx(Object.assign({},ex,{vehicleId:e.target.value}))}><option value="">—</option>{db.vehicles.map(v=><option key={v.id} value={v.id}>{v.plate}</option>)}</select></F>
       </div><button className="b pri" onClick={addEx}>{_t("تسجيل")}</button></div>
       <div className="tw"><table><thead><tr><th>{_t("التاريخ")}</th><th>{_t("الوصف")}</th><th>{_t("الصنف")}</th><th>{_t("السيارة")}</th><th>{_t("المبلغ")}</th><th></th></tr></thead><tbody>
-        {db.expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100).map(e=><tr key={e.id}><td>{e.date}</td><td>{e.label}</td><td>{_t(e.category)}</td><td>{e.vehicleId?nm(db.vehicles,e.vehicleId):'—'}</td><td>{fmt(e.amount)}</td><td><button className="b del" onClick={()=>{if(confirm(_t('حيد المصروف؟')))upd(n=>{n.expenses=n.expenses.filter(x=>x.id!==e.id);});}}>✕</button></td></tr>)}
+        {db.expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100).map(e=><tr key={e.id}><td>{e.date}</td><td>{e.label}</td><td>{_t(e.category)}</td><td>{e.vehicleId?nm(db.vehicles,e.vehicleId):'—'}</td><td>{fmt(e.amount)}</td><td><button className="b del" onClick={async()=>{if(await oqConfirm(_t('حيد المصروف؟'),{danger:true}))upd(n=>{n.expenses=n.expenses.filter(x=>x.id!==e.id);});}}>✕</button></td></tr>)}
         {!db.expenses.length&&<tr><td colSpan="6" className="empty">{_t("ما كاين حتى مصروف")}</td></tr>}
       </tbody></table></div>
     </div>}
@@ -1980,7 +2069,7 @@ function BookingsInbox(){
   const act=async(id,ok)=>{
     setBusy(id+(ok?'a':'r'));
     try{await OQ.api('POST','/api/portal/requests/'+id+'/'+(ok?'approve':'reject'),{});await load();}
-    catch(e){alert(_t('ما قدرناش نرسلو الدعوة، عاود جرب'));}
+    catch(e){oqAlert(_t('ما قدرناش نرسلو الدعوة، عاود جرب'));}
     finally{setBusy('');}
   };
   const pending=(rows||[]).filter(r=>r.status==='pending');
@@ -2089,7 +2178,7 @@ function MyCands(){
   const list=db.candidates.filter(c=>st.cids.includes(c.id));
   return <div>
     <div className="tw"><table><thead><tr><th>{_t("المترشح")}</th><th>{_t("الهاتف")}</th><th>{_t("الرخصة")}</th><th>{_t("الساعات")}</th><th>{_t("غيابات")}</th><th>{_t("آخر ملاحظة")}</th><th></th></tr></thead><tbody>
-      {list.map(c=>{const n=db.notes.find(x=>x.cid===c.id&&x.monitorId===user.id);return <tr key={c.id}><td><b>{c.name}</b></td><td>{c.phone}</td><td>{c.license}</td><td>{hoursDone(db,c.id)}/{Number(c.codeHours)+Number(c.driveHours)}</td><td>{absCount(db,c.id)||'—'}</td><td>{n?n.text:'—'}</td><td><button className="b" onClick={()=>setNoteFor(c.id)}>📝</button> <button type="button" className="b" data-oq-livret-mon={c.id} onClick={()=>{const w=window.open('/api/docs/livret/'+encodeURIComponent(c.id)+'/print?lang='+(LANG||'ar'),'_blank');if(!w)alert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));}}>{_t("كناش التكوين")}</button></td></tr>;})}
+      {list.map(c=>{const n=db.notes.find(x=>x.cid===c.id&&x.monitorId===user.id);return <tr key={c.id}><td><b>{c.name}</b></td><td>{c.phone}</td><td>{c.license}</td><td>{hoursDone(db,c.id)}/{Number(c.codeHours)+Number(c.driveHours)}</td><td>{absCount(db,c.id)||'—'}</td><td>{n?n.text:'—'}</td><td><button className="b" onClick={()=>setNoteFor(c.id)}>📝</button> <button type="button" className="b" data-oq-livret-mon={c.id} onClick={()=>{const w=window.open('/api/docs/livret/'+encodeURIComponent(c.id)+'/print?lang='+(LANG||'ar'),'_blank');if(!w)oqAlert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));}}>{_t("كناش التكوين")}</button></td></tr>;})}
       {!list.length&&<tr><td colSpan="7" className="empty">{_t("ما عندك حتى مترشح دابا")}</td></tr>}
     </tbody></table></div>
     {noteFor&&<Prompt title={_t('ملاحظة على ')+nm(db.candidates,noteFor)} label={_t("الملاحظة / التقييم")} required onOk={v=>upd(n=>{n.notes.unshift({id:uid(),cid:noteFor,monitorId:user.id,text:v,date:today()});})} onClose={()=>setNoteFor(null)}/>}
@@ -2112,12 +2201,12 @@ function PwRow({u}){
   const {upd,L}=useC();
   const [v,setV]=useState('');
   const [em,setEm]=useState(u.email||'');
-  const saveEmail=()=>{if(!emailOk(em))return alert(_t('البريد الإلكتروني غير صالح'));upd(n=>{const x=n.users.find(y=>y.id===u.id);if(x)x.email=em.trim();L(n,_t('تحديث البريد الإلكتروني لـ ')+u.name);});alert(_t('تم الحفظ'));};
+  const saveEmail=async()=>{if(!emailOk(em))return oqAlert(_t('البريد الإلكتروني غير صالح'));upd(n=>{const x=n.users.find(y=>y.id===u.id);if(x)x.email=em.trim();L(n,_t('تحديث البريد الإلكتروني لـ ')+u.name);});oqAlert(_t('تم الحفظ'));};
   return <div style={{marginBottom:12,paddingBottom:12,borderBottom:'1px solid var(--bd)'}} data-oq-staff-row={u.username}>
     <div className="row" style={{alignItems:'center'}}><span style={{minWidth:90}}>{_t(u.name)} ({u.username})</span></div>
     <F l={_t("البريد الإلكتروني")}><input type="email" dir="ltr" data-oq-user-email={u.username} value={em} placeholder={_t("اختياري — لاسترجاع كلمة السر")} onChange={e=>setEm(e.target.value)}/></F>
     <div className="row"><button type="button" className="b" data-oq-save-email={u.username} onClick={saveEmail}>{_t("حفظ البريد")}</button></div>
-    <div className="row" style={{alignItems:'center'}}><input style={{maxWidth:200}} placeholder={_t("كلمة سر جديدة")} value={v} onChange={e=>setV(e.target.value)}/><button className="b" onClick={()=>{if(v.trim().length<4)return alert(_t('4 حروف على الأقل'));upd(n=>{n.users.find(x=>x.id===u.id).password=v.trim();L(n,_t('تغيير كلمة سر ')+u.name);});setV('');alert(_t('تبدلات'));}}>{_t("تغيير")}</button></div>
+    <div className="row" style={{alignItems:'center'}}><input style={{maxWidth:200}} placeholder={_t("كلمة سر جديدة")} value={v} onChange={e=>setV(e.target.value)}/><button className="b" onClick={async()=>{if(v.trim().length<4)return oqAlert(_t('4 حروف على الأقل'));upd(n=>{n.users.find(x=>x.id===u.id).password=v.trim();L(n,_t('تغيير كلمة سر ')+u.name);});setV('');oqAlert(_t('تبدلات'));}}>{_t("تغيير")}</button></div>
   </div>;
 }
 
@@ -2175,7 +2264,7 @@ function DriveBackup({db,replace}){
     catch(e){if(e&&e.code==='unauthorized')throw e;const x=new Error('list');x.userMsg='تعذّر تحميل النسخة من Drive.';throw x;}
   });
   const pick=f=>run(async()=>{
-    if(!confirm(_t('غادي تتعوض كل الداتا الحالية بالنسخة الاحتياطية. كمل؟')))return;
+    if(!(await oqConfirm(_t('غادي تتعوض كل الداتا الحالية بالنسخة الاحتياطية. كمل؟'),{danger:true})))return;
     const D=window.OQDrive;
     let data;
     try{data=await withToken(tk=>D.downloadBackup(tk,f.id));}
@@ -2183,7 +2272,7 @@ function DriveBackup({db,replace}){
     replace(Object.assign(defaultDB(),data));
     setFiles(null);
     setMsg(_t('تم الاسترجاع'));
-    alert(_t('تم الاسترجاع'));
+    oqAlert(_t('تم الاسترجاع'));
   });
   if(!cfg)return <div className="meta" style={{marginTop:12}} data-oq-drive="loading">{_t('كنحملو…')}</div>;
   if(!cfg.googleClientId)return <p className="meta" style={{marginTop:12}} data-oq-drive="unconfigured">{_t('ربط Google Drive غير مضبوط بعد.')}</p>;
@@ -2245,8 +2334,8 @@ function MessageTemplates(){
       if(OQ.pull)OQ.pull();
     }).catch(()=>setErr(_t('تعذر حفظ القالب'))).finally(()=>setBusy(false));
   };
-  const reset=()=>{
-    if(!confirm(_t('استعادة النص الافتراضي')+'؟'))return;
+  const reset=async()=>{
+    if(!(await oqConfirm(_t('استعادة النص الافتراضي')+'؟')))return;
     setBusy(true);setErr('');setMsg('');
     OQ.api('POST','/api/templates/'+type+'/reset',{}).then(j=>{
       apply(j);setMsg(_t('تم استعادة النص الافتراضي'));
@@ -2299,7 +2388,7 @@ function AdminSettings(){
   const [legal,setLegal]=useState({address:db.settings.address||'',phone:db.settings.phone||'',fax:db.settings.fax||'',email:db.settings.email||'',city:db.settings.city||'',licenseNo:db.settings.licenseNo||'',nationalRegNo:db.settings.nationalRegNo||'',patente:db.settings.patente||'',rc:db.settings.rc||'',rcCity:db.settings.rcCity||'',legalFirst:db.settings.legalFirst||'',legalLast:db.settings.legalLast||'',legalAddress:db.settings.legalAddress||'',legalPhone:db.settings.legalPhone||''});
   const setL=(k,v)=>setLegal(Object.assign({},legal,{[k]:v}));
   const exp=()=>{const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-'+today()+'.json';a.click();};
-  const imp=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.candidates))throw 1;if(!confirm(_t('غادي تتعوض كل الداتا الحالية بالنسخة الاحتياطية. كمل؟')))return;replace(Object.assign(defaultDB(),o));alert(_t('تم الاسترجاع'));}catch(x){alert(_t('ملف غير صالح'));}};r.readAsText(fl);e.target.value='';};
+  const imp=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=async()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.candidates))throw 1;if(!(await oqConfirm(_t('غادي تتعوض كل الداتا الحالية بالنسخة الاحتياطية. كمل؟'),{danger:true})))return;replace(Object.assign(defaultDB(),o));oqAlert(_t('تم الاسترجاع'));}catch(x){oqAlert(_t('ملف غير صالح'));}};r.readAsText(fl);e.target.value='';};
   return <div>
     <div className="card"><h3>{_t("المدرسة")}</h3><div className="fg">
       <F l={_t("اسم المدرسة")}><input value={school} onChange={e=>setSchool(e.target.value)}/></F>
@@ -2337,7 +2426,7 @@ function AdminSettings(){
     <div className="card" data-oq-team-accounts=""><h3>{_t("حسابات الفريق")}</h3><p className="meta">{_t("أضف بريدًا إلكترونيًا لكل حساب حتى يتمكن من استرجاع كلمة السر.")}</p>{db.users.map(u=><PwRow key={u.id} u={u}/>)}</div>
     <div className="card"><h3>{_t("النسخ الاحتياطي")}</h3>
       <p className="meta">{_t("الداتا كتتحفظ أوتوماتيكيا فهاد المتصفح. دير نسخة احتياطية بشكل منتظم (مرة فالأسبوع على الأقل).")}</p>
-      <div className="row"><button className="b pri" onClick={exp} data-oq-backup-download="">{_t("⬇ تحميل نسخة احتياطية")}</button><label className="b" data-oq-backup-restore-file="">{_t("⬆ استرجاع من ملف")}<input type="file" accept=".json" onChange={imp} style={{display:'none'}}/></label><button className="b del" onClick={()=>{if(confirm(_t('غادي تمسح كل الداتا نهائيا!'))&&confirm(_t('متأكد؟')))replace(defaultDB());}}>{_t("مسح كل شيء")}</button></div>
+      <div className="row"><button className="b pri" onClick={exp} data-oq-backup-download="">{_t("⬇ تحميل نسخة احتياطية")}</button><label className="b" data-oq-backup-restore-file="">{_t("⬆ استرجاع من ملف")}<input type="file" accept=".json" onChange={imp} style={{display:'none'}}/></label><button className="b del" onClick={async()=>{if((await oqConfirm(_t('غادي تمسح كل الداتا نهائيا!'),{danger:true}))&&(await oqConfirm(_t('متأكد؟'),{danger:true})))replace(defaultDB());}}>{_t("مسح كل شيء")}</button></div>
       <DriveBackup db={db} replace={replace}/></div>
   </div>;
 }
@@ -2714,18 +2803,18 @@ const OQ=(()=>{
       if(e.status===409){inflight=false;await pull();return;}
       if(e.body&&e.body.error==='username_taken'){
         setStatus('taken');blocked=true;
-        try{alert(_t('اسم المستخدم مستعمل من قبل'));}catch(x){}
+        try{oqAlert(_t('اسم المستخدم مستعمل من قبل'));}catch(x){}
       }else if(e.body&&e.body.error==='paid_hours_blocked'){
         setStatus('ok');blocked=true;
         try{
           const b=(e.body.blocked||[])[0];
           const left=b&&window.OQHours?OQHours.formatHours(b.left):'';
-          alert(_t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة')+(left?(' ('+_t('تبقّى')+' '+left+' '+_t('ساعة')+')'):''));
+          oqAlert(_t('لا يمكن حجز حصة جديدة: لم تبقَ ساعات مدفوعة')+(left?(' ('+_t('تبقّى')+' '+left+' '+_t('ساعة')+')'):''));
         }catch(x){}
         if(base){last=base;dirty=false;persist();try{if(setter)setter(JSON.parse(base));}catch(x){}}
       }else if(e.body&&e.body.error==='caisse_day_closed'){
         setStatus('ok');blocked=true;
-        try{alert(_t('لا يمكن تعديل يوم مقفل. يُرجى التواصل مع المدير.'));}catch(x){}
+        try{oqAlert(_t('لا يمكن تعديل يوم مقفل. يُرجى التواصل مع المدير.'));}catch(x){}
         if(base){last=base;dirty=false;persist();try{if(setter)setter(JSON.parse(base));}catch(x){}}
       }else if(e.status===401||e.status===403)setStatus('auth');
       else{setStatus('offline');schedule(10000);}
@@ -2781,13 +2870,13 @@ const OQ=(()=>{
     else if(document.visibilityState==='visible')check();});
   window.addEventListener('online',()=>check());
   async function logoutSchool(force){
-    if(force!==true&&dirty&&!confirm(_t('كاينين تغييرات مازال ما تسجلوش فالسيرفر. واش متأكد بغيتي تخرج؟')))return;
+    if(force!==true&&dirty&&!(await oqConfirm(_t('كاينين تغييرات مازال ما تسجلوش فالسيرفر. واش متأكد بغيتي تخرج؟'))))return;
     try{await api('POST','/api/logout',{});}catch(e){}
     if(school&&!dirty){ls.del(ck('cache'));ls.del(ck('state'));ls.del(KEY);}
     try{sessionStorage.removeItem('ae_user');localStorage.removeItem('ae_user');}catch(e){}
     ls.del('oq_last_school');location.reload();
   }
-  return {api:api,start:start,changed:changed,push:push,pull:pull,merge3:merge3,logoutSchool:logoutSchool,
+  return {api:api,start:start,changed:changed,push:push,pull:pull,merge3:merge3,logoutSchool:logoutSchool,confirm:oqConfirm,alert:oqAlert,
     bind:f=>{setter=f;return ()=>{setter=null;};},sub:f=>{subs.push(f);return ()=>{subs=subs.filter(x=>x!==f);};},
     get status(){return status;},get version(){return ver;},get school(){return school;},get dirty(){return dirty;}};
 })();
@@ -2838,7 +2927,7 @@ function SchoolGate(){
   // first-time setup of a fresh school: the default DB, with the owner's admin password = the password just typed
   const setupUsernames=code=>{const raw=String(code||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20);const suffix=raw||('s'+Date.now().toString(36).slice(-6));return {mgr:'admin_'+suffix,sec:'sec_'+suffix};};
   const setupDB=()=>{const d=defaultDB();const pwd=pend.current.setupPw;const names=setupUsernames(pend.current.setupCode);pend.current.setupNames=names;const a=d.users.find(x=>x.id==='u1');if(a){if(pwd)a.password=pwd;a.username=names.mgr;}const s=d.users.find(x=>x.id==='u2');if(s)s.username=names.sec;return d;};
-  const announceSetup=()=>{const n=pend.current.setupNames;if(!n)return;pend.current.setupNames=null;try{alert(_t('تم إنشاء حساب المدرسة.')+'\n'+_t('اسم المستخدم للمدير')+': '+n.mgr+'\n'+_t('اسم المستخدم للسكرتيرة')+': '+n.sec+'\n'+_t('احفظ هذين الاسمين لتسجيل الدخول في المرات القادمة.'));}catch(x){}};
+  const announceSetup=()=>{const n=pend.current.setupNames;if(!n)return;pend.current.setupNames=null;try{oqAlert(_t('تم إنشاء حساب المدرسة.')+'\n'+_t('اسم المستخدم للمدير')+': '+n.mgr+'\n'+_t('اسم المستخدم للسكرتيرة')+': '+n.sec+'\n'+_t('احفظ هذين الاسمين لتسجيل الدخول في المرات القادمة.'));}catch(x){}};
   const setAppUser=(u,data)=>{ // log the app user in (what the app's own Login screen used to do)
     if(u&&data&&u.role!=='monitor'&&!(data.users||[]).some(x=>x.id===u.id)){const m=(data.users||[]).find(x=>x.role==='manager');if(m)u={id:m.id,name:m.name,role:m.role};}
     try{sessionStorage.removeItem('ae_user');if(u)localStorage.setItem('ae_user',JSON.stringify(u));}catch(e){}
@@ -2923,7 +3012,7 @@ function SchoolGate(){
     <div className="al" style={{marginBottom:12}}>{_t('لقينا داتا قديمة محفوظة فهاد الجهاز')}: {legacy.candidates.length} {_t('مترشح')}{_t('،')} {(legacy.sessions||[]).length} {_t('حصة')}. {_t('بغيتي ترفعها لحساب المدرسة فالسيرفر؟')}</div>
     {err&&<div className="al bad">{err}</div>}
     <button type="button" className="b pri" style={{width:'100%',marginBottom:8}} disabled={busy} onClick={()=>doImport(true)}>{_t('⬆ رفع الداتا للسيرفر')}</button>
-    <button type="button" className="b" style={{width:'100%'}} disabled={busy} onClick={()=>{if(confirm(_t('الداتا القديمة غادي تتمسح من هاد الجهاز. كمل؟')))doImport(false);}}>{_t('بداية جديدة بلا الداتا القديمة')}</button>
+    <button type="button" className="b" style={{width:'100%'}} disabled={busy} onClick={async()=>{if(await oqConfirm(_t('الداتا القديمة غادي تتمسح من هاد الجهاز. كمل؟'),{danger:true}))doImport(false);}}>{_t('بداية جديدة بلا الداتا القديمة')}</button>
   </div></div>;
   if(fpStep==='user'||fpStep==='code'||fpStep==='done')return <div className="login"><div className="card" data-oq-forgot={fpStep} onKeyDown={e=>{if(e.key==='Enter'){if(fpStep==='user')requestCode();else if(fpStep==='code')submitReset();}}}>
     {LangSel}
@@ -2965,7 +3054,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<Boundary><SchoolGat
 try{document.getElementById('root').setAttribute('data-oq-ready','1');}catch(e){}
 
 </script>
-<script src="/assets/app.js?v=0b2a288c79"></script>
+<script src="/assets/app.js?v=7b4276deef"></script>
 <script>
 (function(){
   try{
