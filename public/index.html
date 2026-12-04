@@ -278,7 +278,7 @@ html[dir=rtl] .ct b{unicode-bidi:isolate}
 footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
 .ft{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .ft img{height:26px}
-.ft nav{display:flex;gap:22px}.ft a:hover{color:#fff}
+.ft nav{display:flex;flex-wrap:wrap;gap:22px;max-width:100%}.ft nav a{flex:none;max-width:100%}.ft a:hover{color:#fff}
 .fc{display:flex;gap:18px;flex-wrap:wrap;width:100%;order:3;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)}
 .fc a{display:inline-flex;align-items:center;gap:8px}.fc svg{width:18px;height:18px;flex:none;color:var(--aqua)}
 /* whatsapp cta */
@@ -358,7 +358,8 @@ footer{background:var(--ink);color:#CBD5E1;padding:36px 0;font-size:14px}
   .cbox{padding:36px 24px;border-radius:22px}
   .cbox h2{font-size:28px}
   .cbox .cta,.cbox .cta .btn{width:100%}
-  .ft{flex-direction:column;text-align:center}
+  .ft{flex-direction:column;text-align:center;min-width:0}
+  .ft nav{justify-content:center;gap:10px 16px}
   .fc{justify-content:center;gap:12px 18px}
 }
 </style>
