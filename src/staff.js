@@ -197,7 +197,7 @@ function install(app, deps) {
     target(req, res, (data, rec, kind) => {
       if (!rec.username) return { error: 'no_login', status: 409 };
       rec.password = hashPw(req.body.password);
-      return { account: view(rec, kind), log: 'إعادة تعيين كلمة سر: ' + rec.name };
+      return { account: view(rec, kind), log: 'إعادة تعيين كلمة المرور: ' + rec.name };
     }, 'staff-password');
   });
 

@@ -254,11 +254,6 @@ app.post('/api/signin', loginLimiter, accountLimiter, (req, res) => {
     return res.status(400).json({ error: 'bad_request' });
   const hits = store.findAccountsByUsername(username).filter(a => !a.disabled);
   if (hits.length) {
-    const schools = [...new Map(hits.map(h => [h.schoolId, h.school])).values()];
-    if (schools.length === 1) {
-      const blocked = onboard.statusError(schools[0], store);
-      if (blocked) { store.checkPassword({ password_hash: DUMMY_HASH }, password); return res.status(403).json({ error: blocked }); }
-    }
     const matched = hits.filter(h => pwMatches(h.rec.password, password));
     if (matched.length > 1) return res.status(400).json({ error: 'ambiguous_login' });
     if (matched.length === 1) {
@@ -512,7 +507,13 @@ app.get('/api/db', auth, (req, res) => {
     c = { version: d.version, body: JSON.stringify({ version: d.version, updated_at: d.updated_at, data: d.data == null ? null : redact(JSON.parse(d.data)) }) };
     bodyCache.set(req.school.id, c);
   }
-  res.set('Cache-Control', 'no-store'); res.type('application/json').send(c.body);
+  let body = c.body;
+  if (req.role === 'monitor') {
+    const parsed = JSON.parse(c.body);
+    if (parsed.data) parsed.data = redactForMonitor(parsed.data, req.appUser);
+    body = JSON.stringify(parsed);
+  }
+  res.set('Cache-Control', 'no-store'); res.type('application/json').send(body);
 });
 app.get('/api/db/version', auth, (req, res) => {
   if (req.role === 'student') return res.status(403).json({ error: 'forbidden' });
@@ -538,6 +539,93 @@ function validDB(o) {
   if (o.taskState !== undefined && (!o.taskState || typeof o.taskState !== 'object' || Array.isArray(o.taskState))) return false;
   return Array.isArray(o.candidates) && Array.isArray(o.users);
 }
+
+/** Fields a monitor must not learn from GET /api/db. Writes are reconciled in scopeMonitorWrite. */
+function redactForMonitor(data, user) {
+  if (!data || typeof data !== 'object') return data;
+  const d = JSON.parse(JSON.stringify(data));
+  const mid = user && user.id ? String(user.id) : '';
+  for (const k of ['payments', 'expenses', 'reminders', 'caisseEntries', 'caisseCloses', 'portalUsers', 'portalInvites', 'bookings', 'log', 'tasks', 'hoursOverrides']) d[k] = [];
+  delete d.messageTemplates;
+  d.taskState = {};
+  d.notifs = (d.notifs || []).filter(n => n && n.to === 'm:' + mid);
+  d.requests = (d.requests || []).filter(r => r && r.monitorId === mid);
+  const s = d.settings && typeof d.settings === 'object' ? d.settings : {};
+  d.settings = { school: s.school || '', absLimit: s.absLimit, studentPortal: s.studentPortal !== false };
+  d.users = (d.users || []).filter(u => u && typeof u === 'object').map(u => ({ id: u.id, name: u.name || '', role: u.role || '' }));
+  d.monitors = (d.monitors || []).filter(m => m && typeof m === 'object').map(m => ({ id: m.id, name: m.name || '', phone: m.phone || '' }));
+  d.vehicles = (d.vehicles || []).filter(v => v && typeof v === 'object').map(v => ({ id: v.id, plate: v.plate || '', model: v.model || '' }));
+  const ownCids = new Set();
+  (d.sessions || []).forEach(sess => {
+    if (sess && sess.monitorId === mid) (sess.att || []).forEach(a => { if (a && a.cid) ownCids.add(a.cid); });
+  });
+  (d.candidates || []).forEach(c => { if (c && c.monitorId === mid) ownCids.add(c.id); });
+  d.notes = (d.notes || []).filter(n => n && (n.monitorId === mid || ownCids.has(n.cid)));
+  d.candidates = (d.candidates || []).filter(c => c && ownCids.has(c.id)).map(c => ({
+    id: c.id, name: c.name || '', phone: c.phone || '', license: c.license || '',
+    codeHours: c.codeHours, driveHours: c.driveHours, stage: c.stage || '', monitorId: c.monitorId || '',
+    exams: Array.isArray(c.exams) ? c.exams.map(e => e && ({ id: e.id, type: e.type, date: e.date, result: e.result })) : [],
+  }));
+  d.sessions = (d.sessions || []).map(sess => {
+    if (!sess || sess.monitorId === mid) return sess;
+    const copy = { ...sess };
+    delete copy.notes;
+    return copy;
+  });
+  return d;
+}
+
+/** A monitor may update their own lessons, notes and notifications, not the rest of the school. */
+function scopeMonitorWrite(stored, data, user) {
+  if (!stored || !data) return;
+  const mid = user && user.id ? String(user.id) : '';
+  const oldC = new Map((stored.candidates || []).filter(c => c && c.id != null).map(c => [c.id, c]));
+  const seen = new Set();
+  const cands = [];
+  for (const c of (data.candidates || [])) {
+    if (!c || c.id == null) continue;
+    seen.add(c.id);
+    cands.push(oldC.has(c.id) ? oldC.get(c.id) : c);
+  }
+  for (const [id, o] of oldC) if (!seen.has(id)) cands.push(o);
+  data.candidates = cands;
+
+  const incomingS = new Map((data.sessions || []).filter(s => s && s.id != null).map(s => [s.id, s]));
+  const sessions = [];
+  const keptS = new Set();
+  for (const s of (stored.sessions || [])) {
+    if (!s || s.id == null) continue;
+    keptS.add(s.id);
+    if (s.monitorId === mid && incomingS.has(s.id)) {
+      const next = incomingS.get(s.id);
+      next.monitorId = mid;
+      sessions.push(next);
+    } else sessions.push(s);
+  }
+  for (const s of (data.sessions || [])) {
+    if (s && s.id != null && s.monitorId === mid && !keptS.has(s.id)) { s.monitorId = mid; sessions.push(s); }
+  }
+  data.sessions = sessions;
+
+  const nids = new Set((stored.notes || []).filter(n => n && n.id != null).map(n => n.id));
+  const extraN = (data.notes || []).filter(n => n && n.id != null && !nids.has(n.id) && n.monitorId === mid);
+  data.notes = extraN.concat(stored.notes || []);
+
+  const lids = new Set((stored.log || []).filter(x => x && x.id != null).map(x => x.id));
+  const extraL = (data.log || []).filter(x => x && x.id != null && !lids.has(x.id));
+  data.log = extraL.concat(stored.log || []);
+
+  const mine = 'm:' + mid;
+  const ownUpdates = new Map((data.notifs || []).filter(n => n && n.id != null && n.to === mine).map(n => [n.id, n]));
+  const haveN = new Set((stored.notifs || []).filter(n => n && n.id != null).map(n => n.id));
+  const extraNf = (data.notifs || []).filter(n => n && n.id != null && !haveN.has(n.id));
+  data.notifs = (stored.notifs || []).map(n => (n && n.to === mine && ownUpdates.has(n.id)) ? ownUpdates.get(n.id) : n).concat(extraNf);
+
+  const haveR = new Set((stored.requests || []).filter(r => r && r.id != null).map(r => r.id));
+  const extraR = (data.requests || []).filter(r => r && r.id != null && !haveR.has(r.id) && r.monitorId === mid).map(r => ({ ...r, status: 'pending', monitorId: mid }));
+  data.requests = extraR.concat(stored.requests || []);
+}
+
 // What each role may NOT change through the API (same limits as the app's screens): taken from the stored copy.
 const LOCKED = { secretary: ['users', 'monitors', 'settings'], monitor: ['users', 'monitors', 'settings', 'vehicles', 'payments', 'expenses'] };
 app.put('/api/db', auth, (req, res) => {
@@ -562,6 +650,7 @@ app.put('/api/db', auth, (req, res) => {
     if (!stored) return res.status(403).json({ error: 'forbidden' });
     for (const k of locked) { if (stored[k] === undefined) delete data[k]; else data[k] = stored[k]; }
   }
+  if (req.role === 'monitor') scopeMonitorWrite(stored, data, req.appUser);
   securePasswords(data, stored);
   if (!sanitizeEmails(data)) return res.status(400).json({ error: 'invalid_email' });
   if (store.usernameConflict(data, req.school.id)) return res.status(400).json({ error: 'username_taken' });

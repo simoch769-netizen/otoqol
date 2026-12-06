@@ -133,7 +133,7 @@ const TYPES = {
     placeholders: ['school', 'student', 'link', 'username', 'phone'],
     labelAr: 'دعوة بوابة التلميذ',
     defaults: {
-      ar: 'مرحبا {student}، ادخل إلى بوابة التلميذ لمدرسة {school} وعيّن كلمة السر من هذا الرابط: {link} — اسم المستخدم: {username}',
+      ar: 'مرحبا {student}، ادخل إلى بوابة التلميذ لمدرسة {school} وعيّن كلمة المرور من هذا الرابط: {link} — اسم المستخدم: {username}',
       fr: 'Bonjour {student}, accédez à l’espace élève de {school} et définissez votre mot de passe via ce lien : {link} — identifiant : {username}',
       en: 'Hello {student}, open the {school} student portal and set your password at this link: {link} — username: {username}'
     }

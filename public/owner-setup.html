@@ -56,12 +56,12 @@ html,body{max-width:100%;overflow-x:hidden}
   </header>
   <div class="card" id="card" data-oq-owner-setup="">
     <h1 data-t="title">إنشاء حساب المالك</h1>
-    <p class="sub" data-t="sub">اختر اسم مستخدم وكلمة سر خاصين بك للوحة المدارس. هذا الرابط يُستخدم مرة واحدة.</p>
+    <p class="sub" data-t="sub">اختر اسم مستخدم وكلمة مرور خاصين بك للوحة المدارس. هذا الرابط يُستخدم مرة واحدة.</p>
     <div class="al bad" id="pre-err" hidden></div>
     <form id="form" hidden>
       <label><span data-t="username">اسم المستخدم</span><input name="username" required maxlength="40" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus></label>
-      <label><span data-t="password">كلمة السر</span><input name="password" type="password" required minlength="8" maxlength="200" dir="ltr" autocomplete="new-password"></label>
-      <label><span data-t="password2">تأكيد كلمة السر</span><input name="password2" type="password" required minlength="8" maxlength="200" dir="ltr" autocomplete="new-password"></label>
+      <label><span data-t="password">كلمة المرور</span><input name="password" type="password" required minlength="8" maxlength="200" dir="ltr" autocomplete="new-password"></label>
+      <label><span data-t="password2">تأكيد كلمة المرور</span><input name="password2" type="password" required minlength="8" maxlength="200" dir="ltr" autocomplete="new-password"></label>
       <div class="al bad" id="err" hidden></div>
       <button type="submit" class="btn" id="go" data-t="submit">حفظ الحساب</button>
     </form>
@@ -74,9 +74,9 @@ html,body{max-width:100%;overflow-x:hidden}
 <script>
 (function(){
   var T={
-    ar:{title:"إنشاء حساب المالك",sub:"اختر اسم مستخدم وكلمة سر خاصين بك للوحة المدارس. هذا الرابط يُستخدم مرة واحدة.",username:"اسم المستخدم",password:"كلمة السر",password2:"تأكيد كلمة السر",submit:"حفظ الحساب",ok:"تم إنشاء حسابك. يمكنك الدخول إلى اللوحة الآن.",open:"فتح لوحة المالك",
-      fill:"املأ جميع الخانات",mismatch:"كلمتا السر غير متطابقتين",weak:"كلمة السر يجب ألا تقل عن 8 أحرف",
-      invalid_username:"اسم المستخدم غير صالح",weak_password:"كلمة السر يجب ألا تقل عن 8 أحرف",
+    ar:{title:"إنشاء حساب المالك",sub:"اختر اسم مستخدم وكلمة مرور خاصة بك للوحة المدارس. هذا الرابط يُستخدم مرة واحدة.",username:"اسم المستخدم",password:"كلمة المرور",password2:"تأكيد كلمة المرور",submit:"حفظ الحساب",ok:"تم إنشاء حسابك. يمكنك الدخول إلى اللوحة الآن.",open:"فتح لوحة المالك",
+      fill:"املأ جميع الحقول",mismatch:"كلمتا المرور غير متطابقتين",weak:"كلمة المرور يجب ألا تقل عن 8 أحرف",
+      invalid_username:"اسم المستخدم غير صالح",weak_password:"كلمة المرور يجب ألا تقل عن 8 أحرف",
       invalid_token:"هذا الرابط غير صالح.",used_token:"هذا الرابط استُعمل من قبل.",expired_token:"انتهت صلاحية هذا الرابط.",
       too_many:"محاولات كثيرة، أعد المحاولة بعد قليل",server:"تعذّر الاتصال بالخادم",missing:"هذا الرابط غير مكتمل.",doc:"Otoqol — إنشاء حساب المالك"},
     fr:{title:"Créer le compte propriétaire",sub:"Choisissez un identifiant et un mot de passe pour l’espace des écoles. Ce lien ne peut être utilisé qu’une seule fois.",username:"Identifiant",password:"Mot de passe",password2:"Confirmation du mot de passe",submit:"Enregistrer le compte",ok:"Votre compte a été créé. Vous pouvez accéder à l’espace maintenant.",open:"Ouvrir l’espace propriétaire",

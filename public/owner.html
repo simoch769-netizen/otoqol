@@ -97,7 +97,7 @@ html,body{max-width:100%;overflow-x:hidden}
     <p class="sub" data-t="login_sub">سجّل الدخول بحساب المالك لإدارة حسابات المدارس.</p>
     <form id="form">
       <label><span data-t="username">اسم المستخدم</span><input name="username" required maxlength="100" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus></label>
-      <label><span data-t="password">كلمة السر</span><input name="password" type="password" required dir="ltr" autocomplete="current-password"></label>
+      <label><span data-t="password">كلمة المرور</span><input name="password" type="password" required dir="ltr" autocomplete="current-password"></label>
       <div class="al bad" id="err" hidden></div>
       <button type="submit" class="btn full" id="go" data-t="enter">دخول</button>
     </form>
@@ -114,7 +114,7 @@ html,body{max-width:100%;overflow-x:hidden}
         <div class="grid2">
           <label><span data-t="name">اسم المدرسة</span><input name="name" required maxlength="80"></label>
           <label><span data-t="manager_user">اسم مستخدم المدير</span><input name="managerUsername" required maxlength="40" dir="ltr" autocapitalize="none" autocomplete="off"></label>
-          <label><span data-t="manager_pass">كلمة سر المدير</span><input name="managerPassword" type="password" required minlength="6" maxlength="200" dir="ltr" autocomplete="new-password"></label>
+          <label><span data-t="manager_pass">كلمة مرور المدير</span><input name="managerPassword" type="password" required minlength="6" maxlength="200" dir="ltr" autocomplete="new-password"></label>
         </div>
         <div class="al bad" id="add-err" hidden></div>
         <div class="al ok" id="add-ok" hidden></div>
@@ -146,7 +146,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <script>
 (function(){
   var T={
-    ar:{login_title:"لوحة المالك",login_sub:"سجّل الدخول بحساب المالك لإدارة حسابات المدارس.",username:"اسم المستخدم",password:"كلمة السر",enter:"دخول",logout:"خروج",
+    ar:{login_title:"لوحة المالك",login_sub:"سجّل الدخول بحساب المالك لإدارة حسابات المدارس.",username:"اسم المستخدم",password:"كلمة المرور",enter:"دخول",logout:"خروج",
       dash_title:"لوحة المالك",dash_sub:"حسابات المدارس فقط: الحالات، الإحصائيات، الموافقة، الإضافة والمسح.",
       list_title:"المدارس",list_sub:"الطلبات قيد الانتظار أولًا، ثم المدارس المفعّلة.",
       pending:"قيد الانتظار",active:"مفعّلة",rejected:"مرفوضة",inactive:"موقوفة",
@@ -156,10 +156,10 @@ html,body{max-width:100%;overflow-x:hidden}
       delete_mismatch:"اسم المدرسة غير مطابق.",protected_school:"لا يمكن مسح المدرسة الافتراضية.",school_not_found:"المدرسة غير موجودة.",name_mismatch:"اسم المدرسة غير مطابق.",
       city:"المدينة",manager:"المدير",email:"البريد",phone:"الهاتف",created:"تاريخ الإنشاء",activity:"آخر نشاط",
       candidates:"المترشحون",sessions:"الحصص",payments:"مجموع الأداءات",users:"المستخدمون",schools:"المدارس",
-      add_title:"إضافة مدرسة",name:"اسم المدرسة",code:"رمز المدرسة",manager_user:"اسم مستخدم المدير",manager_pass:"كلمة سر المدير",add_submit:"إنشاء الحساب",
-      added:"تم إنشاء المدرسة وتفعيلها.",fill:"املأ جميع الخانات",weak:"كلمة السر يجب ألا تقل عن 6 أحرف",
-      bad:"اسم المستخدم أو كلمة السر غير صحيحة",too_many:"محاولات كثيرة، أعد المحاولة بعد قليل",server:"تعذّر الاتصال بالخادم",disabled:"لوحة المالك غير مفعّلة.",
-      invalid_name:"اسم المدرسة غير صالح",invalid_username:"اسم المستخدم غير صالح",username_taken:"اسم المستخدم مستعمل، اختر اسمًا آخر",weak_password:"كلمة السر يجب ألا تقل عن 6 أحرف",
+      add_title:"إضافة مدرسة",name:"اسم المدرسة",code:"رمز المدرسة",manager_user:"اسم مستخدم المدير",manager_pass:"كلمة مرور المدير",add_submit:"إنشاء الحساب",
+      added:"تم إنشاء المدرسة وتفعيلها.",fill:"املأ جميع الحقول",weak:"كلمة المرور يجب ألا تقل عن 6 أحرف",
+      bad:"اسم المستخدم أو كلمة المرور غير صحيحة",too_many:"محاولات كثيرة، أعد المحاولة بعد قليل",server:"تعذّر الاتصال بالخادم",disabled:"لوحة المالك غير مفعّلة.",
+      invalid_name:"اسم المدرسة غير صالح",invalid_username:"اسم المستخدم غير صالح",username_taken:"اسم المستخدم مستعمل، اختر اسمًا آخر",weak_password:"كلمة المرور يجب ألا تقل عن 6 أحرف",
       invalid_code:"رمز المدرسة غير صالح",code_taken:"رمز المدرسة مستعمل، اختر رمزًا آخر",email_used:"هذا البريد مرتبط بحساب قائم",
       doc:"Otoqol — لوحة المالك"},
     fr:{login_title:"Espace propriétaire",login_sub:"Connectez-vous avec le compte propriétaire pour gérer les comptes des écoles.",username:"Identifiant",password:"Mot de passe",enter:"Entrer",logout:"Déconnexion",

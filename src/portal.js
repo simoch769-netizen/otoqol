@@ -313,6 +313,7 @@ function install(app, deps) {
       if (!data) continue;
       const inv = (data.portalInvites || []).find(x => x && x.hash === hash);
       if (!inv) continue;
+      if (!s.active || (s.status && s.status !== 'active')) return res.status(400).json({ error: 'invalid_invite' });
       if (!portalEnabled(data.settings)) return res.status(403).json({ error: 'portal_disabled' });
       if (inv.expires && inv.expires <= now) return res.status(400).json({ error: 'invite_expired' });
       if (inv.usedAt) return res.status(400).json({ error: 'invite_used' });
@@ -343,7 +344,7 @@ function install(app, deps) {
       const inv = data && (data.portalInvites || []).find(x => x && x.hash === hash);
       if (inv) { school = store.getSchoolById(s.id); break; }
     }
-    if (!school) return res.status(400).json({ error: 'invalid_invite' });
+    if (!school || !school.active || (school.status && school.status !== 'active')) return res.status(400).json({ error: 'invalid_invite' });
     const hashed = hashPw(pw);
     const r = mutate(school.id, 'portal-activate', data => {
       if (!portalEnabled(data.settings)) return { error: 'portal_disabled', status: 403 };
@@ -639,8 +640,8 @@ function install(app, deps) {
       let b = (data.bookings || []).find(x => x && x.id === id && x.cid === req.cid);
       let sess = (data.sessions || []).find(s => s && s.id === id && (s.att || []).some(a => a.cid === req.cid && attActive(a)));
       if (!b && !sess) {
-        // maybe the id is a session tied to a booking
-        sess = (data.sessions || []).find(s => s && (s.portalBookingId === id || s.id === id));
+        // maybe the id is a session tied to a booking of this student
+        sess = (data.sessions || []).find(s => s && (s.portalBookingId === id || s.id === id) && (s.att || []).some(a => a && a.cid === req.cid));
       }
       if (b && b.kind === 'book' && b.status === 'pending') {
         b.status = 'cancelled';

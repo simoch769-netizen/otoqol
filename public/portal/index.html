@@ -80,7 +80,7 @@ th{font-size:12px;color:var(--m);font-weight:700}
 <div id="root"></div>
 <script type="text/babel">
 const {useState,useEffect} = React;
-let LANG=(()=>{try{return localStorage.getItem('ae_lang')||'ar';}catch(e){return 'ar';}})();
+let LANG=(()=>{try{const l=localStorage.getItem('ae_lang');if(l==='fr'||l==='en')return l;if(l&&l!=='ar')localStorage.setItem('ae_lang','ar');return 'ar';}catch(e){return 'ar';}})();
 const DICT={fr:{},en:{}};
 Object.assign(DICT.fr,{
   "بوابة التلميذ":"Espace élève",
@@ -285,7 +285,40 @@ Object.assign(DICT.en,{
   "طباعة كناش التكوين":"Print the training booklet",
   "كناش التكوين":"Training booklet"
 });
-const _t=s=>{if(typeof s!=='string')return s;if(LANG==='ar')return s;const d=DICT[LANG];if(d&&d[s]!==undefined)return d[s];return s;};
+const DICT_AR={
+  "كلمة السر":"كلمة المرور",
+  "نسيت كلمة السر؟":"نسيت كلمة المرور؟",
+  "كنحملو…":"جارٍ التحميل…",
+  "ساعات الكود":"الساعات النظرية",
+  "ما كاين حتى حصة قادمة":"لا توجد حصة قادمة",
+  "المونيتور":"المدرب",
+  "المونيتور المعيّن":"المدرب المعيّن",
+  "— اختار —":"— اختر —",
+  "كود (نظري)":"نظري",
+  "مرحلة الكود":"المرحلة النظرية",
+  "ما كاين حتى موعد متاح فالأيام الجاية":"لا يوجد موعد متاح في الأيام القادمة",
+  "اختار المونيتور باش تشوف المواعيد المتاحة":"اختر المدرب لعرض المواعيد المتاحة",
+  "هاد الموعد تحجز":"هذا الموعد محجوز",
+  "تعيين كلمة السر":"تعيين كلمة المرور",
+  "تأكيد كلمة السر":"تأكيد كلمة المرور",
+  "كلمتا السر غير متطابقتين":"كلمتا المرور غير متطابقتين",
+  "4 حروف على الأقل":"4 أحرف على الأقل",
+  "خاص توافق على معالجة البيانات":"يجب الموافقة على معالجة البيانات",
+  "عمر جميع الخانات":"املأ جميع الحقول",
+  "اسم المستخدم أو كلمة السر غالطين":"اسم المستخدم أو كلمة المرور غير صحيحة",
+  "بزاف ديال المحاولات، عاود من بعد شوية":"محاولات كثيرة، أعد المحاولة بعد قليل",
+  "ما قدرناش نتواصلو مع السيرفر":"تعذّر الاتصال بالخادم",
+  "كلمة السر الجديدة":"كلمة المرور الجديدة",
+  "استرجاع كلمة السر":"استرجاع كلمة المرور",
+  "أدخل الرمز الذي وصلك في البريد وكلمة السر الجديدة.":"أدخل الرمز الذي وصلك في البريد وكلمة المرور الجديدة.",
+  "تغيير كلمة السر":"تغيير كلمة المرور",
+  "تم تغيير كلمة السر. يمكنك تسجيل الدخول الآن.":"تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
+  "ما كاين حتى دفعة":"لا توجد أي دفعة",
+  "ما كاين حتى ملاحظة":"لا توجد أي ملاحظة",
+  "كناش التكوين":"كناش التكوين",
+  "طباعة كناش التكوين":"طباعة كناش التكوين"
+};
+const _t=s=>{if(typeof s!=='string')return s;if(LANG==='ar'||!DICT[LANG]){if(LANG!=='ar'&&LANG!=='fr'&&LANG!=='en')LANG='ar';if(DICT_AR[s]!==undefined)return DICT_AR[s];return s;}const d=DICT[LANG];if(d&&d[s]!==undefined)return d[s];return s;};
 const setLang=(l)=>{LANG=l;try{localStorage.setItem('ae_lang',l);}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';};
 const fmt=n=>(Number(n)||0).toLocaleString(LANG==='en'?'en-US':'fr-FR')+_t(' د.م');
 const stageLbl={reg:_t('مرحلة التسجيل'),code:_t('مرحلة الكود'),drive:_t('مرحلة السياقة'),done:_t('حصل على الرخصة')};

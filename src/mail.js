@@ -69,12 +69,12 @@ function escapeHtml(s) {
 
 function buildEmail(code) {
   const c = String(code);
-  const subject = 'رمز إعادة تعيين كلمة السر — Code de réinitialisation | Otoqol';
+  const subject = 'رمز إعادة تعيين كلمة المرور — Code de réinitialisation | Otoqol';
   const text = [
     'Otoqol',
     'إدارة مدارس السياقة · Gestion d’auto-écoles',
     '',
-    'إعادة تعيين كلمة السر',
+    'إعادة تعيين كلمة المرور',
     'Réinitialisation du mot de passe',
     '',
     'رمز التحقق الخاص بك هو:',
@@ -85,7 +85,7 @@ function buildEmail(code) {
     'هذا الرمز صالح لمدة 15 دقيقة.',
     'Ce code est valable 15 minutes.',
     '',
-    'إذا لم تطلب إعادة تعيين كلمة السر، يمكنك تجاهل هذه الرسالة.',
+    'إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة.',
     'Si vous n’avez pas demandé cette réinitialisation, ignorez ce message.',
     '',
     'فريق Otoqol',
@@ -104,14 +104,14 @@ function buildEmail(code) {
       <div style="font-size:13px;opacity:0.9;margin-top:4px;">إدارة مدارس السياقة · Gestion d’auto-écoles</div>
     </div>
     <div style="padding:24px;">
-      <h1 style="font-size:18px;margin:0 0 4px;text-align:right;direction:rtl;">إعادة تعيين كلمة السر</h1>
+      <h1 style="font-size:18px;margin:0 0 4px;text-align:right;direction:rtl;">إعادة تعيين كلمة المرور</h1>
       <p style="margin:0 0 16px;color:#64748b;text-align:left;direction:ltr;">Réinitialisation du mot de passe</p>
       <p style="margin:0 0 6px;text-align:right;direction:rtl;">رمز التحقق الخاص بك هو:</p>
       <p style="margin:0 0 12px;color:#64748b;text-align:left;direction:ltr;">Votre code de vérification est :</p>
       <div style="text-align:center;margin:16px 0;padding:16px;background:#f0fdfa;border-radius:10px;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f766e;font-family:Consolas,Menlo,monospace;direction:ltr;">${escapeHtml(c)}</div>
       <p style="margin:0 0 4px;text-align:right;direction:rtl;">هذا الرمز صالح لمدة 15 دقيقة.</p>
       <p style="margin:0 0 16px;color:#64748b;text-align:left;direction:ltr;">Ce code est valable 15 minutes.</p>
-      <p style="margin:0 0 4px;text-align:right;direction:rtl;font-size:13px;color:#64748b;">إذا لم تطلب إعادة تعيين كلمة السر، يمكنك تجاهل هذه الرسالة.</p>
+      <p style="margin:0 0 4px;text-align:right;direction:rtl;font-size:13px;color:#64748b;">إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة.</p>
       <p style="margin:0 0 20px;font-size:13px;color:#64748b;text-align:left;direction:ltr;">Si vous n’avez pas demandé cette réinitialisation, ignorez ce message.</p>
       <p style="margin:0;font-weight:700;">فريق Otoqol</p>
     </div>
@@ -318,7 +318,7 @@ function buildApprovedEmail(info) {
     `<p style="margin:0 0 6px;text-align:right;direction:rtl;">تمت الموافقة على حساب مدرستك في Otoqol.</p>
      <p style="margin:0 0 16px;color:#64748b;text-align:left;direction:ltr;">Le compte de votre auto-école sur Otoqol a été approuvé.</p>` +
     userRow +
-    `<p style="margin:16px 0 6px;text-align:right;direction:rtl;">سجّل الدخول من الرابط التالي باسم المستخدم أعلاه (لا نرسل كلمة السر في البريد).</p>
+    `<p style="margin:16px 0 6px;text-align:right;direction:rtl;">سجّل الدخول من الرابط التالي باسم المستخدم أعلاه (لا نرسل كلمة المرور في البريد).</p>
      <p style="margin:0 0 12px;color:#64748b;text-align:left;direction:ltr;">Connectez-vous via le lien ci-dessous avec l’identifiant ci-dessus (le mot de passe n’est pas envoyé par e-mail).</p>
      <p style="text-align:center;margin:16px 0;"><a href="${escapeHtml(link)}" style="display:inline-block;background:#0f766e;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;">${escapeHtml(link)}</a></p>`;
   const bodyText = [
@@ -329,7 +329,7 @@ function buildApprovedEmail(info) {
     'رابط تسجيل الدخول / Lien de connexion :',
     link,
     '',
-    'سجّل الدخول باسم المستخدم أعلاه. لا نرسل كلمة السر في البريد.',
+    'سجّل الدخول باسم المستخدم أعلاه. لا نرسل كلمة المرور في البريد.',
     'Connectez-vous avec l’identifiant ci-dessus. Le mot de passe n’est pas envoyé par e-mail.',
   ].join('\n');
   return wrapEmail({
@@ -360,10 +360,10 @@ function buildStudentInviteEmail({ name, schoolName, username, url, alreadyActiv
   const titleFr = alreadyActive ? 'Lien vers votre espace élève' : 'Invitation à l’espace élève';
   const bodyText = (text && String(text).trim()) ? String(text) : alreadyActive
     ? ('مرحبا ' + who + '،\n\nيمكنك الدخول إلى بوابة التلميذ لمدرسة ' + school + ' من هذا الرابط:\n' + link + '\n\nاسم المستخدم: ' + user + '\n\n— Otoqol')
-    : ('مرحبا ' + who + '،\n\nدعَتك مدرسة ' + school + ' إلى بوابة التلميذ. افتح الرابط التالي وعيّن كلمة السر:\n' + link + '\n\nاسم المستخدم: ' + user + '\nصالح لمدة 7 أيام.\n\n— Otoqol');
+    : ('مرحبا ' + who + '،\n\nدعَتك مدرسة ' + school + ' إلى بوابة التلميذ. افتح الرابط التالي وعيّن كلمة المرور:\n' + link + '\n\nاسم المستخدم: ' + user + '\nصالح لمدة 7 أيام.\n\n— Otoqol');
   const bodyHtml = alreadyActive
     ? ('<p>مرحبا ' + escapeHtml(who) + '،</p><p>يمكنك الدخول إلى بوابة التلميذ لمدرسة <b>' + escapeHtml(school) + '</b> من الرابط التالي:</p><p><a href="' + escapeHtml(link) + '">' + escapeHtml(link) + '</a></p><p>اسم المستخدم: <b dir="ltr">' + escapeHtml(user) + '</b></p>')
-    : ('<p>مرحبا ' + escapeHtml(who) + '،</p><p>دعَتك مدرسة <b>' + escapeHtml(school) + '</b> إلى بوابة التلميذ. افتح الرابط وعيّن كلمة السر:</p><p><a href="' + escapeHtml(link) + '">' + escapeHtml(link) + '</a></p><p>اسم المستخدم: <b dir="ltr">' + escapeHtml(user) + '</b></p><p>الدعوة صالحة لمدة 7 أيام.</p>');
+    : ('<p>مرحبا ' + escapeHtml(who) + '،</p><p>دعَتك مدرسة <b>' + escapeHtml(school) + '</b> إلى بوابة التلميذ. افتح الرابط وعيّن كلمة المرور:</p><p><a href="' + escapeHtml(link) + '">' + escapeHtml(link) + '</a></p><p>اسم المستخدم: <b dir="ltr">' + escapeHtml(user) + '</b></p><p>الدعوة صالحة لمدة 7 أيام.</p>');
   return wrapEmail({ titleAr, titleFr, bodyHtml, bodyText });
 }
 
