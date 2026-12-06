@@ -135,11 +135,32 @@ function suggestUsername(name, cin, taken) {
 }
 
 function waDigits(phone) {
-  let p = String(phone || '').replace(/\D/g, '');
-  if (p.startsWith('00')) p = p.slice(2);
-  else if (p.startsWith('0')) p = '212' + p.slice(1);
-  else if (p.length === 9 && /^[5-7]/.test(p)) p = '212' + p;
-  return p;
+  return canonicalPhone(phone);
+}
+
+/** Moroccan phone → 212 + 9 digits (no leading 0). Accepts 06/07/05…, +212, 00212, spaces and dashes. */
+function canonicalPhone(raw) {
+  if (raw == null) return '';
+  let s = String(raw).trim()
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  s = s.replace(/[\s().\-/]/g, '');
+  if (s.startsWith('+')) s = s.slice(1);
+  if (s.startsWith('00')) s = s.slice(2);
+  if (!/^\d+$/.test(s)) return '';
+  let nat = '';
+  if (s.startsWith('212') && s.length === 12) nat = s.slice(3);
+  else if (s.length === 10 && s.startsWith('0')) nat = s.slice(1);
+  else if (s.length === 9) nat = s;
+  else return '';
+  if (!/^[5-7]\d{8}$/.test(nat)) return '';
+  return '212' + nat;
+}
+
+/** Local display, 0XXXXXXXXX. */
+function displayPhone(raw) {
+  const c = canonicalPhone(raw);
+  return c ? '0' + c.slice(3) : '';
 }
 
 function waLink(phone, text) {
@@ -220,6 +241,20 @@ function publicBooking(b, data) {
     sessionId: b.sessionId || null, createdAt: b.createdAt, decidedAt: b.decidedAt || null,
     message, whatsappUrl: (c && c.phone && message) ? templates.waLink(c.phone, message) : '',
   };
+}
+
+/** Another activated portal account, or a live invite, already uses this phone in the same school. */
+function portalPhoneConflict(data, cid, canon) {
+  if (!canon) return 'phone_required';
+  const now = Date.now();
+  for (const u of (data && data.portalUsers) || []) {
+    if (!u || u.cid === cid || u.active === false || u.disabled === true) continue;
+    const other = (data.candidates || []).find(x => x && x.id === u.cid);
+    if (!other || canonicalPhone(other.phone) !== canon) continue;
+    const live = (data.portalInvites || []).some(i => i && i.cid === u.cid && !i.usedAt && (!i.expires || i.expires > now));
+    if (u.activatedAt || live) return 'phone_taken';
+  }
+  return '';
 }
 
 function hashInvite(secret, token) {
@@ -323,6 +358,7 @@ function install(app, deps) {
         schoolName: (data.settings && data.settings.school) || s.name,
         studentName: c.name,
         username: inv.username,
+        phone: displayPhone(c.phone),
         consentVersion: CONSENT_VERSION,
       });
     }
@@ -363,6 +399,7 @@ function install(app, deps) {
       }
       user.password = hashed;
       user.active = true;
+      user.phone = canonicalPhone(c.phone) || user.phone || '';
       user.name = c.name;
       user.email = inv.email || user.email || c.email || '';
       user.username = inv.username || user.username;
@@ -385,6 +422,10 @@ function install(app, deps) {
     if (!portalEnabled(data0.settings)) return res.status(403).json({ error: 'portal_disabled' });
     const c = (data0.candidates || []).find(x => x && x.id === cid);
     if (!c) return res.status(404).json({ error: 'candidate_not_found' });
+    const phoneCanon = canonicalPhone(c.phone);
+    if (!phoneCanon) return res.status(400).json({ error: 'phone_required' });
+    const phoneClash = portalPhoneConflict(data0, cid, phoneCanon);
+    if (phoneClash) return res.status(400).json({ error: phoneClash });
     const emailIn = (typeof email === 'string' ? email : (c.email || '')).trim();
     if (emailIn && !deps.validEmail(emailIn)) return res.status(400).json({ error: 'invalid_email' });
     const existing = (data0.portalUsers || []).find(x => x && x.cid === cid && x.activatedAt);
@@ -400,11 +441,11 @@ function install(app, deps) {
       if (emailIn && mail.isConfigured()) {
         void mail.sendStudentInviteEmail({
           to: emailIn, name: c.name, schoolName: schoolName0,
-          username: existing.username, url: loginUrl, alreadyActive: true, text,
+          username: existing.username, phone: displayPhone(phoneCanon), url: loginUrl, alreadyActive: true, text,
         }).catch(e => console.error('[mail] student invite send error:', e && e.message));
       }
       return res.json({
-        alreadyActive: true, username: existing.username, url: loginUrl, loginUrl,
+        alreadyActive: true, username: existing.username, phone: displayPhone(phoneCanon), url: loginUrl, loginUrl,
         whatsappUrl, emailSent: !!(emailIn && mail.isConfigured()),
       });
     }
@@ -417,13 +458,18 @@ function install(app, deps) {
       if (!portalEnabled(data.settings)) return { error: 'portal_disabled', status: 403 };
       const cand = (data.candidates || []).find(x => x && x.id === cid);
       if (!cand) return { error: 'candidate_not_found', status: 404 };
+      const canon = canonicalPhone(cand.phone);
+      if (!canon) return { error: 'phone_required', status: 400 };
+      const clash = portalPhoneConflict(data, cid, canon);
+      if (clash) return { error: clash, status: 400 };
       if (emailIn) cand.email = emailIn;
       let user = (data.portalUsers || []).find(x => x && x.cid === cid);
       if (!user) {
-        user = { id: 'p-' + uid(), cid, username: un, email: emailIn, name: cand.name, active: true };
+        user = { id: 'p-' + uid(), cid, username: un, email: emailIn, name: cand.name, phone: canon, active: true };
         data.portalUsers.push(user);
       } else {
         user.username = un;
+        user.phone = canon;
         if (emailIn) user.email = emailIn;
         user.name = cand.name;
       }
@@ -449,13 +495,13 @@ function install(app, deps) {
     let emailSent = false;
     if (emailIn && mail.isConfigured()) {
       try {
-        await mail.sendStudentInviteEmail({ to: emailIn, name: c.name, schoolName, username: un, url, text });
+        await mail.sendStudentInviteEmail({ to: emailIn, name: c.name, schoolName, username: un, phone: displayPhone(phoneCanon), url, text });
         emailSent = true;
       } catch (e) {
         console.error('[mail] student invite send error:', e && e.message);
       }
     }
-    res.json({ alreadyActive: false, username: un, url, whatsappUrl, emailSent, expiresInDays: Math.round(INVITE_TTL_MS / 864e5) });
+    res.json({ alreadyActive: false, username: un, phone: displayPhone(phoneCanon), url, whatsappUrl, emailSent, expiresInDays: Math.round(INVITE_TTL_MS / 864e5) });
   });
 
   app.get('/api/portal/requests', auth, staff, (req, res) => {
@@ -688,6 +734,6 @@ function install(app, deps) {
 
 module.exports = {
   install, CONSENT_VERSION, portalEnabled, overlaps, freeSlots, hoursDone, paidOf,
-  suggestUsername, waLink, waDigits, casablancaNow, addDays, toMin, studentPayload,
+  suggestUsername, waLink, waDigits, canonicalPhone, displayPhone, casablancaNow, addDays, toMin, studentPayload,
   hashInvite, attActive, sessionStartPast, openHours,
 };

@@ -327,7 +327,7 @@ function futureSession(cid, id, extra) {
     const p2 = await portalCtx.newPage();
     await p2.goto(B2 + '/portal', { waitUntil: 'networkidle', timeout: 30000 });
     await p2.waitForSelector('[data-oq-portal-signin]', { timeout: 20000 });
-    await p2.fill('[data-oq-portal-user]', invTok.j.username);
+    await p2.fill('[data-oq-portal-phone]', '06 00 00 00 01');
     await p2.fill('[data-oq-portal-pass]', 'StudPass1');
     await p2.locator('[data-oq-portal-signin] button.b.pri').click();
     await p2.waitForSelector('[data-oq-hours-banner="blocked"]', { timeout: 20000 });

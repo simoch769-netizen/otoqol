@@ -351,19 +351,21 @@ async function sendSchoolApprovedEmail({ to, name, username }) {
 }
 
 
-function buildStudentInviteEmail({ name, schoolName, username, url, alreadyActive, text }) {
+function buildStudentInviteEmail({ name, schoolName, url, alreadyActive, text, phone }) {
   const school = String(schoolName || 'Otoqol');
   const who = String(name || '');
-  const user = String(username || '');
   const link = String(url || '');
+  const phoneShown = String(phone || '');
   const titleAr = alreadyActive ? 'رابط بوابة التلميذ' : 'دعوة إلى بوابة التلميذ';
   const titleFr = alreadyActive ? 'Lien vers votre espace élève' : 'Invitation à l’espace élève';
+  const phoneLine = phoneShown ? ('\nرقم الهاتف: ' + phoneShown + '\n') : '';
+  const phoneHtml = phoneShown ? ('<p>رقم الهاتف: <b dir="ltr">' + escapeHtml(phoneShown) + '</b></p>') : '';
   const bodyText = (text && String(text).trim()) ? String(text) : alreadyActive
-    ? ('مرحبا ' + who + '،\n\nيمكنك الدخول إلى بوابة التلميذ لمدرسة ' + school + ' من هذا الرابط:\n' + link + '\n\nاسم المستخدم: ' + user + '\n\n— Otoqol')
-    : ('مرحبا ' + who + '،\n\nدعَتك مدرسة ' + school + ' إلى بوابة التلميذ. افتح الرابط التالي وعيّن كلمة المرور:\n' + link + '\n\nاسم المستخدم: ' + user + '\nصالح لمدة 7 أيام.\n\n— Otoqol');
+    ? ('مرحبا ' + who + '،\n\nيمكنك الدخول إلى بوابة التلميذ لمدرسة ' + school + ' برقم هاتفك وكلمة المرور من هذا الرابط:\n' + link + phoneLine + '\n— Otoqol')
+    : ('مرحبا ' + who + '،\n\nدعَتك مدرسة ' + school + ' إلى بوابة التلميذ. افتح الرابط وعيّن كلمة المرور. الدخول بعد ذلك يكون برقم هاتفك وكلمة المرور:\n' + link + phoneLine + '\nصالح لمدة 7 أيام.\n\n— Otoqol');
   const bodyHtml = alreadyActive
-    ? ('<p>مرحبا ' + escapeHtml(who) + '،</p><p>يمكنك الدخول إلى بوابة التلميذ لمدرسة <b>' + escapeHtml(school) + '</b> من الرابط التالي:</p><p><a href="' + escapeHtml(link) + '">' + escapeHtml(link) + '</a></p><p>اسم المستخدم: <b dir="ltr">' + escapeHtml(user) + '</b></p>')
-    : ('<p>مرحبا ' + escapeHtml(who) + '،</p><p>دعَتك مدرسة <b>' + escapeHtml(school) + '</b> إلى بوابة التلميذ. افتح الرابط وعيّن كلمة المرور:</p><p><a href="' + escapeHtml(link) + '">' + escapeHtml(link) + '</a></p><p>اسم المستخدم: <b dir="ltr">' + escapeHtml(user) + '</b></p><p>الدعوة صالحة لمدة 7 أيام.</p>');
+    ? ('<p>مرحبا ' + escapeHtml(who) + '،</p><p>يمكنك الدخول إلى بوابة التلميذ لمدرسة <b>' + escapeHtml(school) + '</b> برقم هاتفك وكلمة المرور:</p><p><a href="' + escapeHtml(link) + '">' + escapeHtml(link) + '</a></p>' + phoneHtml)
+    : ('<p>مرحبا ' + escapeHtml(who) + '،</p><p>دعَتك مدرسة <b>' + escapeHtml(school) + '</b> إلى بوابة التلميذ. افتح الرابط وعيّن كلمة المرور. الدخول بعد ذلك يكون برقم هاتفك وكلمة المرور.</p><p><a href="' + escapeHtml(link) + '">' + escapeHtml(link) + '</a></p>' + phoneHtml + '<p>الدعوة صالحة لمدة 7 أيام.</p>');
   return wrapEmail({ titleAr, titleFr, bodyHtml, bodyText });
 }
 

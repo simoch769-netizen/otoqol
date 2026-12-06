@@ -1650,6 +1650,16 @@ Object.assign(DICT.fr, {
 Object.assign(DICT.en, {
   "حسنًا": "OK"
 });
+Object.assign(DICT.fr, {
+  "أضف رقم هاتف لهذا المترشح قبل تفعيل بوابة التلميذ. الدخول يكون برقم الهاتف وكلمة المرور.": "Ajoutez un numéro de téléphone à ce candidat avant d’activer le portail. La connexion se fait avec le téléphone et le mot de passe.",
+  "رقم الهاتف مستعمل لمترشح آخر في هذه المدرسة.": "Ce numéro est déjà utilisé par un autre candidat de cette école.",
+  "الدخول برقم الهاتف": "Connexion avec le téléphone"
+});
+Object.assign(DICT.en, {
+  "أضف رقم هاتف لهذا المترشح قبل تفعيل بوابة التلميذ. الدخول يكون برقم الهاتف وكلمة المرور.": "Add a phone number for this student before enabling the portal. Sign-in uses the phone number and password.",
+  "رقم الهاتف مستعمل لمترشح آخر في هذه المدرسة.": "This phone number is already used by another student at this school.",
+  "الدخول برقم الهاتف": "Sign in with phone"
+});
 Object.assign(DICT_AR, {
   "كلمة السر": "كلمة المرور",
   "كلمة سر جديدة": "كلمة مرور جديدة",
@@ -3238,7 +3248,14 @@ function CandidateModal({
       const w = window.open('/api/docs/livret/' + encodeURIComponent(c.id) + '/print?lang=' + (LANG || 'ar'), '_blank');
       if (!w) oqAlert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));
     }
-  }, _t("كناش التكوين")), React.createElement("button", {
+  }, _t("كناش التكوين")), c && user.role !== 'monitor' && !String(c.phone || '').trim() && React.createElement("p", {
+    className: "meta",
+    "data-oq-portal-phone-needed": "",
+    style: {
+      flexBasis: '100%',
+      margin: 0
+    }
+  }, _t('أضف رقم هاتف لهذا المترشح قبل تفعيل بوابة التلميذ. الدخول يكون برقم الهاتف وكلمة المرور.')), React.createElement("button", {
     type: "button",
     className: "b",
     "data-oq-portal-invite": "",
@@ -3254,7 +3271,7 @@ function CandidateModal({
         setInvite(r);
       } catch (e) {
         const code = e.body && e.body.error;
-        oqAlert(_t(code === 'portal_disabled' ? 'بوابة التلميذ موقوفة. فعّلها من الإعدادات.' : code === 'username_taken' ? 'اسم المستخدم مستعمل من قبل' : 'ما قدرناش نرسلو الدعوة، عاود جرب'));
+        oqAlert(_t(code === 'portal_disabled' ? 'بوابة التلميذ موقوفة. فعّلها من الإعدادات.' : code === 'phone_required' ? 'أضف رقم هاتف لهذا المترشح قبل تفعيل بوابة التلميذ. الدخول يكون برقم الهاتف وكلمة المرور.' : code === 'phone_taken' ? 'رقم الهاتف مستعمل لمترشح آخر في هذه المدرسة.' : code === 'username_taken' ? 'اسم المستخدم مستعمل من قبل' : 'ما قدرناش نرسلو الدعوة، عاود جرب'));
       } finally {
         setInviting(false);
       }
@@ -3265,11 +3282,11 @@ function CandidateModal({
     style: {
       marginBottom: 10
     }
-  }, React.createElement("b", null, invite.alreadyActive ? _t("الحساب مفعّل") : _t("أُرسلت الدعوة")), invite.username && React.createElement("div", {
+  }, React.createElement("b", null, invite.alreadyActive ? _t("الحساب مفعّل") : _t("أُرسلت الدعوة")), invite.phone && React.createElement("div", {
     className: "meta"
-  }, _t("اسم المستخدم"), ": ", React.createElement("b", {
+  }, _t("الدخول برقم الهاتف"), ": ", React.createElement("b", {
     dir: "ltr"
-  }, invite.username)), invite.url && React.createElement("div", {
+  }, invite.phone)), invite.url && React.createElement("div", {
     className: "meta",
     dir: "ltr",
     style: {

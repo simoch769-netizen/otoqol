@@ -141,6 +141,12 @@ Object.assign(DICT.fr,{
   "خاص توافق على معالجة البيانات":"Veuillez accepter le traitement des données",
   "عمر جميع الخانات":"Remplissez tous les champs",
   "اسم المستخدم أو كلمة السر غالطين":"Identifiant ou mot de passe incorrect",
+  "رقم الهاتف":"Numéro de téléphone",
+  "رقم الهاتف أو كلمة المرور غير صحيحة":"Numéro de téléphone ou mot de passe incorrect",
+  "مؤكدة":"Confirmée",
+  "مرفوضة":"Refusée",
+  "اختر المدرسة":"Choisissez l’école",
+  "ستدخل برقم الهاتف":"Vous vous connecterez avec le numéro",
   "بوابة التلميذ موقوفة حالياً":"L’espace élève est actuellement désactivé",
   "بزاف ديال المحاولات، عاود من بعد شوية":"Trop de tentatives, réessayez plus tard",
   "ما قدرناش نتواصلو مع السيرفر":"Impossible de joindre le serveur",
@@ -238,6 +244,12 @@ Object.assign(DICT.en,{
   "خاص توافق على معالجة البيانات":"Please accept the data-processing terms",
   "عمر جميع الخانات":"Fill in all fields",
   "اسم المستخدم أو كلمة السر غالطين":"Wrong username or password",
+  "رقم الهاتف":"Phone number",
+  "رقم الهاتف أو كلمة المرور غير صحيحة":"Phone number or password is incorrect",
+  "مؤكدة":"Confirmed",
+  "مرفوضة":"Rejected",
+  "اختر المدرسة":"Choose the school",
+  "ستدخل برقم الهاتف":"You will sign in with",
   "بوابة التلميذ موقوفة حالياً":"The student portal is currently off",
   "بزاف ديال المحاولات، عاود من بعد شوية":"Too many attempts, try again later",
   "ما قدرناش نتواصلو مع السيرفر":"Cannot reach the server",
@@ -323,7 +335,8 @@ const setLang=(l)=>{LANG=l;try{localStorage.setItem('ae_lang',l);}catch(e){}docu
 const fmt=n=>(Number(n)||0).toLocaleString(LANG==='en'?'en-US':'fr-FR')+_t(' د.م');
 const stageLbl={reg:_t('مرحلة التسجيل'),code:_t('مرحلة الكود'),drive:_t('مرحلة السياقة'),done:_t('حصل على الرخصة')};
 const typeLbl={code:_t('كود (نظري)'),conduite:_t('تطبيقي (سياقة)')};
-const statusLbl={pending:_t('في الانتظار'),planned:_t('مبرمجة'),present:_t('حاضر'),late:_t('متأخر'),absent:_t('غائب'),cancelled:_t('إلغاء')};
+const statusLbl={pending:_t('في الانتظار'),planned:_t('مؤكدة'),confirmed:_t('مؤكدة'),rejected:_t('مرفوضة'),present:_t('حاضر'),late:_t('متأخر'),absent:_t('غائب'),cancelled:_t('إلغاء')};
+function bookingLbl(r){if(!r)return '';if(r.kind==='cancel'&&r.status==='pending')return _t('طلب إلغاء');if(r.status==='rejected')return _t('مرفوضة');if(r.status==='approved')return _t('مؤكدة');return _t('في الانتظار');}
 async function api(method,url,body){
   const r=await fetch(url,{method,headers:{'Content-Type':'application/json','X-Otoqol':'1'},credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body)});
   let j=null;try{j=await r.json();}catch(e){}
@@ -395,7 +408,7 @@ function Schedule({me,reload}){
   };
   if(!sch&&!err)return <div className="meta">{_t('كنحملو…')}</div>;
   const upcoming=(sch&&sch.upcoming)||[];
-  const reqs=((sch&&sch.requests)||[]).filter(r=>r.status==='pending');
+  const reqs=((sch&&sch.requests)||[]).filter(r=>(r.kind==='cancel'&&r.status==='pending')||(r.kind!=='cancel'&&(r.status==='pending'||r.status==='rejected')));
   const slots=(sch&&sch.slots)||[];
   const ph=me.paidHours||{};
   const noBook=!!(ph.applicable&&ph.blocked&&!(phDrive(ph)&&typ==='code'));
@@ -409,12 +422,12 @@ function Schedule({me,reload}){
     <div className="card">
       <h3>{_t('حصصي')}</h3>
       {!upcoming.length&&<div className="meta">{_t('ما كاين حتى حصة قادمة')}</div>}
-      {upcoming.map(s=><div className="slot" key={s.id} data-oq-lesson={s.id}><div><b>{s.date} · {s.time}</b> <span className="bd">{typeLbl[s.type]||s.type}</span> <span className={'bd '+(s.status==='pending'?'warn':'info')}>{statusLbl[s.status]||s.status}</span> <span className="meta">{s.monitorName}</span></div>
+      {upcoming.map(s=><div className="slot" key={s.id} data-oq-lesson={s.id}><div><b>{s.date} · {s.time}</b> <span className="bd">{typeLbl[s.type]||s.type}</span> <span className={'bd '+(s.status==='pending'?'warn':'ok')} data-oq-lesson-status={s.status}>{statusLbl[s.status]||s.status}</span> <span className="meta">{s.monitorName}</span></div>
         <button className="b del" disabled={!!busy} onClick={()=>cancel(s.portalBookingId||s.id,s.status==='pending')}>{s.status==='pending'?_t('سحب الطلب'):_t('طلب إلغاء')}</button></div>)}
     </div>
     {!!reqs.length&&<div className="card">
       <h3>{_t('الطلبات')}</h3>
-      {reqs.map(r=><div className="slot" key={r.id} data-oq-request={r.id}><div><b>{r.date} · {r.time}</b> <span className="bd warn">{r.kind==='cancel'?_t('طلب إلغاء'):_t('في الانتظار')}</span></div>
+      {reqs.map(r=><div className="slot" key={r.id} data-oq-request={r.id}><div><b>{r.date} · {r.time}</b> <span className={'bd '+(r.status==='rejected'?'bad':'warn')} data-oq-request-status={r.status}>{bookingLbl(r)}</span></div>
         {r.kind==='book'&&<button className="b del" disabled={!!busy} onClick={()=>cancel(r.id,true)}>{_t('سحب الطلب')}</button>}</div>)}
     </div>}
     <div className="card">
@@ -555,7 +568,7 @@ function Invite({token,onDone,lang,onLang}){
   return <div className="login"><div className="card" data-oq-portal-activate="">
     <LangSel lang={lang} onLang={onLang}/>
     <div className="lk"><Logo/><div className="tag">{_t('قبول الدعوة')}</div></div>
-    {info&&<p className="meta">{info.schoolName} — {info.studentName}<br/>{_t('اسم المستخدم')}: <b dir="ltr">{info.username}</b></p>}
+    {info&&<p className="meta">{info.schoolName} — {info.studentName}{info.phone?<><br/>{_t('ستدخل برقم الهاتف')}: <b dir="ltr">{info.phone}</b></>:null}</p>}
     {err&&!info&&<div className="al bad">{err}</div>}
     {info&&<div>
       <F l={_t('تعيين كلمة السر')}><input type="password" data-oq-portal-pw="" dir="ltr" autoComplete="new-password" value={pw} onChange={e=>setPw(e.target.value)}/></F>
@@ -575,6 +588,7 @@ function Gate(){
   const [me,setMe]=useState(null);
   const [lang,setLangS]=useState(LANG);
   const [un,setUn]=useState('');const [pw,setPw]=useState('');
+  const [schools,setSchools]=useState(null);
   const [err,setErr]=useState('');const [busy,setBusy]=useState(false);
   const [fp,setFp]=useState(null);const [fpUn,setFpUn]=useState('');const [fpCode,setFpCode]=useState('');
   const [fpPw,setFpPw]=useState('');const [fpPw2,setFpPw2]=useState('');const [fpMsg,setFpMsg]=useState('');
@@ -590,23 +604,27 @@ function Gate(){
     }
   };
   useEffect(()=>{loadMe();},[]);
-  const go=async()=>{
+  const go=async(school)=>{
     if(busy)return;setErr('');
     if(!un.trim()||!pw)return setErr(_t('عمر جميع الخانات'));
     setBusy(true);
     try{
-      const r=await api('POST','/api/signin',{username:un.trim(),password:pw});
+      const body={phone:un.trim(),password:pw};
+      if(school){body.schoolId=school.id;body.accountId=school.accountId;}
+      const r=await api('POST','/api/signin',body);
+      if(r.chooseSchool&&r.schools&&r.schools.length>1){setSchools(r.schools);return;}
       if(r.user&&r.user.role!=='student'){location.replace('/app');return;}
+      setSchools(null);
       await loadMe();
     }catch(e){
       const code=e.body&&e.body.error;
-      setErr(_t(code==='portal_disabled'?'بوابة التلميذ موقوفة حالياً':e.status===401?'اسم المستخدم أو كلمة السر غالطين':e.status===429?'بزاف ديال المحاولات، عاود من بعد شوية':'ما قدرناش نتواصلو مع السيرفر'));
+      setErr(_t(code==='portal_disabled'?'بوابة التلميذ موقوفة حالياً':e.status===401?'رقم الهاتف أو كلمة المرور غير صحيحة':e.status===429?'بزاف ديال المحاولات، عاود من بعد شوية':'ما قدرناش نتواصلو مع السيرفر'));
     }finally{setBusy(false);}
   };
   const requestCode=async()=>{
     if(!fpUn.trim())return setErr(_t('عمر جميع الخانات'));
     setBusy(true);setErr('');
-    try{await api('POST','/api/forgot-password',{username:fpUn.trim()});setFpMsg(_t('إذا كان هذا الحساب مرتبطًا ببريد إلكتروني، فقد أرسلنا إليه رمز التحقق.'));setFp('code');}
+    try{await api('POST','/api/forgot-password',{phone:fpUn.trim()});setFpMsg(_t('إذا كان هذا الحساب مرتبطًا ببريد إلكتروني، فقد أرسلنا إليه رمز التحقق.'));setFp('code');}
     catch(e){setErr(e.status===429?_t('بزاف ديال المحاولات، عاود من بعد شوية'):_t('ما قدرناش نتواصلو مع السيرفر'));}
     finally{setBusy(false);}
   };
@@ -615,7 +633,7 @@ function Gate(){
     if(fpPw!==fpPw2)return setErr(_t('كلمتا السر غير متطابقتين'));
     if(fpPw.trim().length<4)return setErr(_t('4 حروف على الأقل'));
     setBusy(true);setErr('');
-    try{await api('POST','/api/reset-password',{username:fpUn.trim(),code:fpCode.trim(),password:fpPw});setFp('done');}
+    try{await api('POST','/api/reset-password',{phone:fpUn.trim(),code:fpCode.trim(),password:fpPw});setFp('done');}
     catch(e){setErr(e.status===400?_t('الدعوة غير صالحة أو انتهت صلاحيتها.'):_t('ما قدرناش نتواصلو مع السيرفر'));}
     finally{setBusy(false);}
   };
@@ -627,7 +645,7 @@ function Gate(){
       <LangSel lang={lang} onLang={onLang}/>
       <div className="lk"><Logo/><div className="tag">{_t('استرجاع كلمة السر')}</div></div>
       {fp==='user'&&<div>
-        <F l={_t('اسم المستخدم')}><input value={fpUn} dir="ltr" autoComplete="username" onChange={e=>setFpUn(e.target.value)}/></F>
+        <F l={_t('رقم الهاتف')}><input value={fpUn} dir="ltr" inputMode="tel" autoComplete="tel" onChange={e=>setFpUn(e.target.value)}/></F>
         {err&&<div className="al bad">{err}</div>}
         <button type="button" className="b pri" style={{width:'100%'}} disabled={busy} onClick={requestCode}>{_t('أرسل رمز التحقق')}</button>
       </div>}
@@ -647,10 +665,11 @@ function Gate(){
   return <div className="login"><div className="card" data-oq-portal-signin="" onKeyDown={e=>{if(e.key==='Enter')go();}}>
     <LangSel lang={lang} onLang={onLang}/>
     <div className="lk"><Logo/><div className="tag">{_t('بوابة التلميذ')}</div></div>
-    <F l={_t('اسم المستخدم')}><input name="username" data-oq-portal-user="" value={un} dir="ltr" autoComplete="username" autoCapitalize="none" onChange={e=>setUn(e.target.value)} autoFocus/></F>
+    <F l={_t('رقم الهاتف')}><input name="phone" data-oq-portal-phone="" data-oq-portal-user="" value={un} dir="ltr" inputMode="tel" autoComplete="tel" onChange={e=>{setUn(e.target.value);setSchools(null);}} autoFocus/></F>
     <F l={_t('كلمة السر')}><input name="password" type="password" data-oq-portal-pass="" value={pw} dir="ltr" autoComplete="current-password" onChange={e=>setPw(e.target.value)}/></F>
+    {schools&&schools.length>1&&<div data-oq-portal-schools=""><p className="meta">{_t('اختر المدرسة')}</p>{schools.map(s=><button type="button" key={s.id+':'+s.accountId} className="b" data-oq-portal-school={s.id} style={{width:'100%',marginBottom:6}} disabled={busy} onClick={()=>go(s)}>{s.name}{s.student?' — '+s.student:''}</button>)}</div>}
     {err&&<div className="al bad">{err}</div>}
-    <button type="button" className="b pri" style={{width:'100%'}} disabled={busy} onClick={go}>{_t('دخول')}</button>
+    <button type="button" className="b pri" style={{width:'100%'}} disabled={busy} onClick={()=>go()}>{_t('دخول')}</button>
     <button type="button" className="fp-link" onClick={()=>{setFp('user');setFpUn(un);setErr('');}}>{_t('نسيت كلمة السر؟')}</button>
     <a className="fp-link" href="/app">{_t('تسجيل الدخول للموظفين')}</a>
   </div></div>;

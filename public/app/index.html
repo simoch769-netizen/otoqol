@@ -979,6 +979,16 @@ Object.assign(DICT.fr,{"الحسابات": "Comptes", "حسابات دخول ف�
 Object.assign(DICT.en,{"الحسابات": "Accounts", "حسابات دخول فريق مدرستك. أنت وحدك من ينشئ حسابات السكرتيرة والمدربين ويدير كلمات سرهم.": "Your team’s logins. Only you create the secretary and monitor accounts and manage their passwords.", "+ حساب جديد": "+ New account", "حساب جديد": "New account", "الدور": "Role", "الحالة": "Status", "نشط": "Active", "معطّل": "Disabled", "بدون حساب دخول": "No login", "أنت": "You", "تعطيل": "Disable", "تفعيل": "Enable", "إعادة تعيين كلمة السر": "Reset password", "إنشاء حساب دخول": "Create login", "إنشاء الحساب": "Create account", "توليد": "Generate", "كلمة السر الأولية": "Initial password", "ربط بمدرب موجود بدون حساب": "Link to an existing monitor without a login", "— مدرب جديد —": "— New monitor —", "لا توجد حسابات": "No accounts", "الاسم واسم المستخدم ضروريان": "Name and username are required", "تعطيل هذا الحساب؟ سيتم تسجيل خروجه فورًا.": "Disable this account? The person will be signed out immediately.", "حذف حساب ": "Delete the account of ", "سيُسجَّل خروج هذا المستخدم من جميع أجهزته.": "This person will be signed out of all their devices.", "سلّم هذه المعلومات للشخص المعني. لن تُعرض كلمة السر مرة أخرى.": "Give these details to the person. The password will not be shown again.", "تم": "OK", "اسم المستخدم من 3 إلى 40 حرفًا (حروف أو أرقام أو . _ - @) بدون مسافات": "Username: 3–40 characters (letters, digits, . _ - @), no spaces", "اسم المستخدم محجوز، اختر اسمًا آخر": "Reserved username, pick another", "كلمة السر 6 أحرف على الأقل": "Password: at least 6 characters", "الاسم مطلوب": "Name is required", "لهذا المدرب حصص مسجلة، عطّل الحساب بدل حذفه": "This monitor has recorded sessions: disable the account instead of deleting it", "لهذا المدرب حساب بالفعل": "This monitor already has a login", "لا يمكنك تعديل حسابك من هنا": "You can’t edit your own account here", "هذه الصفحة للمدير فقط": "This page is for the manager only", "تعذّر تنفيذ العملية": "Operation failed"});
 Object.assign(DICT.fr,{"حسنًا":"OK"});
 Object.assign(DICT.en,{"حسنًا":"OK"});
+Object.assign(DICT.fr,{
+  "أضف رقم هاتف لهذا المترشح قبل تفعيل بوابة التلميذ. الدخول يكون برقم الهاتف وكلمة المرور.":"Ajoutez un numéro de téléphone à ce candidat avant d’activer le portail. La connexion se fait avec le téléphone et le mot de passe.",
+  "رقم الهاتف مستعمل لمترشح آخر في هذه المدرسة.":"Ce numéro est déjà utilisé par un autre candidat de cette école.",
+  "الدخول برقم الهاتف":"Connexion avec le téléphone"
+});
+Object.assign(DICT.en,{
+  "أضف رقم هاتف لهذا المترشح قبل تفعيل بوابة التلميذ. الدخول يكون برقم الهاتف وكلمة المرور.":"Add a phone number for this student before enabling the portal. Sign-in uses the phone number and password.",
+  "رقم الهاتف مستعمل لمترشح آخر في هذه المدرسة.":"This phone number is already used by another student at this school.",
+  "الدخول برقم الهاتف":"Sign in with phone"
+});
 /* Arabic display for strings that are still Darija (or «كلمة السر») in the source. Keys stay unchanged so French and English keep working. */
 Object.assign(DICT_AR,{
   "كلمة السر":"كلمة المرور",
@@ -1531,16 +1541,17 @@ function CandidateModal({id,onClose,startNarsa}){
     {c&&<div className="row narsa-actions" style={{marginTop:0,marginBottom:10}}>
       {user.role!=='monitor'&&<button type="button" className="b pri" data-oq-narsa-open="" onClick={()=>setNarsaOpen(true)}>{_t("طباعة الوثائق")}</button>}
       <button type="button" className="b" data-oq-livret="" onClick={()=>{const w=window.open('/api/docs/livret/'+encodeURIComponent(c.id)+'/print?lang='+(LANG||'ar'),'_blank');if(!w)oqAlert(_t('يُرجى السماح بالنوافذ المنبثقة للطباعة'));}}>{_t("كناش التكوين")}</button>
+      {c&&user.role!=='monitor'&&!String(c.phone||'').trim()&&<p className="meta" data-oq-portal-phone-needed="" style={{flexBasis:'100%',margin:0}}>{_t('أضف رقم هاتف لهذا المترشح قبل تفعيل بوابة التلميذ. الدخول يكون برقم الهاتف وكلمة المرور.')}</p>}
       <button type="button" className="b" data-oq-portal-invite="" disabled={inviting} onClick={async()=>{
         setInviting(true);setCopied(false);
         try{const r=await OQ.api('POST','/api/portal/invite',{cid:c.id,email:(f.email||c.email||'')});setInvite(r);}
-        catch(e){const code=e.body&&e.body.error;oqAlert(_t(code==='portal_disabled'?'بوابة التلميذ موقوفة. فعّلها من الإعدادات.':code==='username_taken'?'اسم المستخدم مستعمل من قبل':'ما قدرناش نرسلو الدعوة، عاود جرب'));}
+        catch(e){const code=e.body&&e.body.error;oqAlert(_t(code==='portal_disabled'?'بوابة التلميذ موقوفة. فعّلها من الإعدادات.':code==='phone_required'?'أضف رقم هاتف لهذا المترشح قبل تفعيل بوابة التلميذ. الدخول يكون برقم الهاتف وكلمة المرور.':code==='phone_taken'?'رقم الهاتف مستعمل لمترشح آخر في هذه المدرسة.':code==='username_taken'?'اسم المستخدم مستعمل من قبل':'ما قدرناش نرسلو الدعوة، عاود جرب'));}
         finally{setInviting(false);}
       }}>{_t("دعوة إلى بوابة التلميذ")}</button>
     </div>}
     {invite&&<div className="al ok" data-oq-portal-invite-result="" style={{marginBottom:10}}>
       <b>{invite.alreadyActive?_t("الحساب مفعّل"):_t("أُرسلت الدعوة")}</b>
-      {invite.username&&<div className="meta">{_t("اسم المستخدم")}: <b dir="ltr">{invite.username}</b></div>}
+      {invite.phone&&<div className="meta">{_t("الدخول برقم الهاتف")}: <b dir="ltr">{invite.phone}</b></div>}
       {invite.url&&<div className="meta" dir="ltr" style={{overflowWrap:'anywhere'}}>{invite.url}</div>}
       {!invite.alreadyActive&&<div className="meta">{_t("الدعوة صالحة 7 أيام")}</div>}
       <div className="row" style={{marginTop:8}}>
@@ -3117,7 +3128,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<Boundary><SchoolGat
 try{document.getElementById('root').setAttribute('data-oq-ready','1');}catch(e){}
 
 </script>
-<script src="/assets/app.js?v=d41d68c8a7"></script>
+<script src="/assets/app.js?v=03e4efa5d8"></script>
 <script>
 (function(){
   try{

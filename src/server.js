@@ -80,7 +80,14 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60_000, skipSuccessfulRequests: 
   message: { error: 'too_many_attempts' } });
 // second limiter per account (username), across all IPs: slows distributed guessing of short in-app passwords
 const accountLimiter = rateLimit({ windowMs: 15 * 60_000, skipSuccessfulRequests: true, limit: Number(process.env.LOGIN_PER_ACCOUNT_15MIN || 30), standardHeaders: false, legacyHeaders: false,
-  keyGenerator: req => 'acct:' + String((req.body && req.body.username) || '').trim().toLowerCase().slice(0, 100),
+  keyGenerator: req => {
+    const body = req.body || {};
+    if (typeof body.phone === 'string' && body.phone.trim()) {
+      const canon = portal.canonicalPhone(body.phone);
+      return 'acct:' + (canon || ('raw:' + String(body.phone).replace(/\D/g, '').slice(0, 20)));
+    }
+    return 'acct:' + String(body.username || '').trim().toLowerCase().slice(0, 100);
+  },
   validate: { keyGeneratorIpFallback: false }, message: { error: 'too_many_attempts' } });
 app.use('/api', apiLimiter);
 
@@ -177,7 +184,7 @@ function findAppUser(data, username, password) {
     const x = (list || []).find(y => y && typeof y === 'object' && nz(y.username).toLowerCase() === un && !isOff(y));
     return x ? { rec: x, role: role || x.role } : null;
   };
-  const cands = [pick(data.users), pick(data.monitors, 'monitor'), pick(data.portalUsers, 'student')].filter(Boolean);
+  const cands = [pick(data.users), pick(data.monitors, 'monitor')].filter(Boolean);
   for (const c of cands) if (pwMatches(c.rec.password, password)) return { id: c.rec.id, name: c.rec.name, role: c.role, rec: c.rec, cid: c.rec.cid };
   if (!cands.length) bcrypt.compareSync(nz(password), DUMMY_HASH); // same cost whether the username exists or not
   return null;
@@ -247,12 +254,92 @@ function sessionUser(found) {
   return { id: found.id, name: found.name, role: found.role, tag: pwTag(found.rec.password), cid: found.cid || found.rec && found.rec.cid };
 }
 
+function findPortalAccountsByPhone(canon) {
+  const out = [];
+  if (!canon) return out;
+  for (const row of store.listSchools()) {
+    const s = store.getSchoolById(row.id);
+    if (!s) continue;
+    const data = parseData(s.id);
+    if (!data) continue;
+    for (const u of data.portalUsers || []) {
+      if (!u || typeof u !== 'object' || isOff(u) || !u.activatedAt) continue;
+      const c = (data.candidates || []).find(x => x && x.id === u.cid);
+      if (!c || portal.canonicalPhone(c.phone) !== canon) continue;
+      out.push({ school: s, data, rec: u, cid: u.cid, candidate: c });
+    }
+  }
+  return out;
+}
+function migrateStudentHit(hit) {
+  if (!hit || isHash(hit.rec.password)) return hit;
+  const cur = store.getData(hit.school.id);
+  const data = parseData(hit.school.id);
+  if (data && cur && cur.data != null && securePasswords(data, JSON.parse(cur.data))) {
+    store.putData(hit.school.id, null, JSON.stringify(data), 'before-password-hashing');
+    dataCache.delete(hit.school.id);
+    bodyCache.delete(hit.school.id);
+  }
+  const fresh = parseData(hit.school.id);
+  const rec = fresh && (fresh.portalUsers || []).find(x => x && x.id === hit.rec.id);
+  if (!rec) return null;
+  return Object.assign({}, hit, { data: fresh, rec });
+}
+/** Student portal: phone + password only. Same error whether the number is unknown or the password is wrong. */
+function studentPhoneSignin(req, res) {
+  const body = req.body || {};
+  const phone = body.phone;
+  const password = body.password;
+  if (typeof phone !== 'string' || typeof password !== 'string' || !phone.trim() || !password || phone.length > 40 || password.length > 200)
+    return res.status(400).json({ error: 'bad_request' });
+  const canon = portal.canonicalPhone(phone);
+  if (!canon) {
+    bcrypt.compareSync(nz(password), DUMMY_HASH);
+    return res.status(401).json({ error: 'bad_credentials' });
+  }
+  const hits = findPortalAccountsByPhone(canon);
+  if (!hits.length) {
+    bcrypt.compareSync(nz(password), DUMMY_HASH);
+    return res.status(401).json({ error: 'bad_credentials' });
+  }
+  const matched = hits.filter(h => pwMatches(h.rec.password, password));
+  if (!matched.length) return res.status(401).json({ error: 'bad_credentials' });
+  const usable = matched.filter(h => !onboard.statusError(h.school, store) && portal.portalEnabled(h.data && h.data.settings));
+  let picked = usable;
+  if (body.schoolId != null && body.schoolId !== '') picked = picked.filter(h => h.school.id === Number(body.schoolId));
+  if (body.accountId != null && body.accountId !== '') picked = picked.filter(h => String(h.rec.id) === String(body.accountId));
+  if (!picked.length) {
+    if (matched.length === 1 && !(body.schoolId != null && body.schoolId !== '' && Number(body.schoolId) !== matched[0].school.id)) {
+      const blocked = onboard.statusError(matched[0].school, store);
+      if (blocked) return res.status(403).json({ error: blocked });
+      return res.status(403).json({ error: 'portal_disabled' });
+    }
+    return res.status(401).json({ error: 'bad_credentials' });
+  }
+  if (picked.length > 1) {
+    return res.json({
+      chooseSchool: true,
+      schools: picked.map(h => ({
+        id: h.school.id,
+        accountId: h.rec.id,
+        name: (h.data.settings && h.data.settings.school) || h.school.name,
+        student: h.rec.name || (h.candidate && h.candidate.name) || '',
+      })),
+    });
+  }
+  const hit = migrateStudentHit(picked[0]);
+  if (!hit) return res.status(500).json({ error: 'server_error' });
+  const user = { id: hit.rec.id, name: hit.rec.name || (hit.candidate && hit.candidate.name) || '', role: 'student', rec: hit.rec, cid: hit.rec.cid };
+  return finishSignin(res, hit.school, sessionUser(user), false);
+}
+
 app.post('/api/signin', loginLimiter, accountLimiter, (req, res) => {
+  if (typeof (req.body || {}).phone === 'string' && String(req.body.phone).trim()) return studentPhoneSignin(req, res);
   const { username, password } = req.body || {};
   if (typeof username !== 'string' || typeof password !== 'string' ||
       !username.trim() || !password || username.length > 100 || password.length > 200)
     return res.status(400).json({ error: 'bad_request' });
-  const hits = store.findAccountsByUsername(username).filter(a => !a.disabled);
+  const hits = store.findAccountsByUsername(username).filter(a => !a.disabled && a.role !== 'student');
   if (hits.length) {
     const matched = hits.filter(h => pwMatches(h.rec.password, password));
     if (matched.length > 1) return res.status(400).json({ error: 'ambiguous_login' });
@@ -396,7 +483,14 @@ const forgotIpLimiter = rateLimit({
 });
 const forgotAccountLimiter = rateLimit({
   windowMs: 15 * 60_000, limit: Number(process.env.FORGOT_PER_ACCOUNT_15MIN || 3),
-  keyGenerator: req => 'fp:' + String((req.body && req.body.username) || '').trim().toLowerCase().slice(0, 100),
+  keyGenerator: req => {
+    const body = req.body || {};
+    if (typeof body.phone === 'string' && body.phone.trim()) {
+      const canon = portal.canonicalPhone(body.phone);
+      return 'fp:' + (canon || String(body.phone).replace(/\D/g, '').slice(0, 20));
+    }
+    return 'fp:' + String(body.username || '').trim().toLowerCase().slice(0, 100);
+  },
   validate: { keyGeneratorIpFallback: false },
   standardHeaders: false, legacyHeaders: false, message: { error: 'too_many_attempts' },
 });
@@ -408,13 +502,36 @@ const resetIpLimiter = rateLimit({
 const forgotGeneric = (res) => res.json({ ok: true });
 
 app.post('/api/forgot-password', forgotIpLimiter, forgotAccountLimiter, async (req, res) => {
-  const { username } = req.body || {};
+  const body = req.body || {};
+  const phone = body.phone;
+  const username = body.username;
+  if (typeof phone === 'string' && phone.trim()) {
+    if (phone.length > 40) return res.status(400).json({ error: 'bad_request' });
+    const dummyPhone = hashResetCode(genResetCode());
+    void dummyPhone;
+    const canon = portal.canonicalPhone(phone);
+    if (!canon) return forgotGeneric(res);
+    const phoneHits = findPortalAccountsByPhone(canon).filter(h => h.school && h.school.active && !onboard.statusError(h.school, store) && portal.portalEnabled(h.data && h.data.settings));
+    if (phoneHits.length !== 1) return forgotGeneric(res);
+    const acc = phoneHits[0];
+    const email = normEmail(acc.rec.email || (acc.candidate && acc.candidate.email) || '');
+    if (!email || !validEmail(email)) return forgotGeneric(res);
+    if (!mail.isConfigured()) {
+      console.warn('[mail] mail not configured — password reset email not sent');
+      return forgotGeneric(res);
+    }
+    const code = storeResetCode(acc.school.id, 'p:' + canon, { userId: acc.rec.id, role: 'student' });
+    void mail.sendResetEmail({ to: email, code }).catch((e) => {
+      console.error('[mail] forgot-password send error:', e && e.message);
+    });
+    return forgotGeneric(res);
+  }
   if (typeof username !== 'string' || !username.trim() || username.length > 100)
     return res.status(400).json({ error: 'bad_request' });
   // Always spend a comparable amount of work, then return the same payload.
   const dummy = hashResetCode(genResetCode());
   void dummy;
-  const hits = store.findAccountsByUsername(username).filter(a => !a.disabled);
+  const hits = store.findAccountsByUsername(username).filter(a => !a.disabled && a.role !== 'student');
   if (hits.length !== 1) return forgotGeneric(res);
   const acc = hits[0];
   const s = acc.school;
@@ -450,7 +567,12 @@ function clearResetCodesForSchool(schoolId) {
 }
 
 app.post('/api/reset-password', resetIpLimiter, (req, res) => {
-  const { username, code, password } = req.body || {};
+  const body = req.body || {};
+  const { code, password } = body;
+  const phone = body.phone;
+  const username = (typeof phone === 'string' && phone.trim())
+    ? ('p:' + (portal.canonicalPhone(phone) || ''))
+    : body.username;
   if (typeof username !== 'string' || typeof code !== 'string' || typeof password !== 'string' ||
       !username.trim() || username.length > 100 || code.length > 20 || password.length > 200)
     return res.status(400).json({ error: 'bad_request' });

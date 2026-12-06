@@ -97,6 +97,11 @@ function seedData() {
   }, 'm1', { now: { date: '2026-12-01', time: '08:00' }, days: 1 });
   t('freeSlots skips taken 09:00', slots.every(s => !(s.date === '2026-12-01' && s.time === '09:00')) && slots.some(s => s.time === '10:00'), JSON.stringify(slots));
   t('CONSENT_VERSION set', !!portal.CONSENT_VERSION);
+  t('canonical phone 06', portal.canonicalPhone('06 12-34-56-78') === '212612345678');
+  t('canonical phone +212', portal.canonicalPhone('+212 612 345 678') === '212612345678');
+  t('canonical phone 00212', portal.canonicalPhone('00212-612345678') === '212612345678');
+  t('canonical phone 07', portal.canonicalPhone('0712345678') === '212712345678');
+  t('canonical phone rejects junk', portal.canonicalPhone('12345') === '');
 
   // ---------- API ----------
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oq-portal-'));
@@ -204,7 +209,7 @@ function seedData() {
   data2.settings.studentPortal = false;
   const off = await req(B, 'PUT', '/api/db', { version: cur2.j.version, data: data2 }, mck);
   t('manager can turn the portal off', off.s === 200);
-  const signOff = await req(B, 'POST', '/api/signin', { username: inv1.j.username, password: 'StudPass1' });
+  const signOff = await req(B, 'POST', '/api/signin', { phone: '0600000001', password: 'StudPass1' });
   t('student sign-in blocked when portal is off', signOff.s === 403 && signOff.j.error === 'portal_disabled');
   // turn back on for UI test
   const cur3 = await req(B, 'GET', '/api/db', undefined, mck);
