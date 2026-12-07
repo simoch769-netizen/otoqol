@@ -52,8 +52,9 @@ app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,
     directives: {
-      // JSX is compiled ahead of time (public/assets/app.js and portal.js), so script-src does not need unsafe-eval.
-      'script-src': ["'self'", "'unsafe-inline'", 'https://accounts.google.com'],
+      // Scripts are external files. No inline scripts and no eval.
+      'script-src': ["'self'", 'https://accounts.google.com'],
+      'script-src-attr': ["'none'"],
       'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
       'img-src': ["'self'", 'data:', 'blob:'],

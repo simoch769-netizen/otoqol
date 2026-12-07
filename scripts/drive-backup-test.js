@@ -1,6 +1,7 @@
 // Google Drive backup helpers + /api/config + settings UI (manager only).
 // node scripts/drive-backup-test.js
 'use strict';
+const { clickNavItem } = require('./click-nav');
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const Drive = require('../public/assets/otoqol-drive.js');
 
@@ -227,7 +228,7 @@ async function uiTests() {
     await page.waitForSelector('.nav', { timeout: 20000 });
   }
   async function openSettings(page) {
-    await page.getByText('الإعدادات', { exact: false }).first().click();
+    await clickNavItem(page, 'settings');
     await page.waitForTimeout(300);
   }
 

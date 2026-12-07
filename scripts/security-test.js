@@ -40,10 +40,18 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     t('/ = landing page, /app = the app (security headers on both)', /data-login/.test(home.text) && !/SchoolGate/.test(home.text) && /SchoolGate/.test(appPage.text)
       && (appPage.h.get('content-security-policy') || '') === (home.h.get('content-security-policy') || '') && appPage.h.get('x-frame-options') === 'DENY');
     t('/app deep refresh (e.g. /app/settings) serves the app', /SchoolGate/.test((await req('GET', '/app/settings')).text));
-    t('landing has no external scripts', !/<script[^>]+src=/i.test(home.text));
+    const scriptSrcs = [...home.text.matchAll(/<script\b([^>]*)>/gi)].map(m => m[1]);
+    const external = scriptSrcs.filter(a => /\ssrc\s*=/.test(a));
+    const inlineExec = [...home.text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m => {
+      const attrs = m[1];
+      const type = (/type\s*=\s*"([^"]+)"/i.exec(attrs) || [])[1] || '';
+      return !/\ssrc\s*=/.test(attrs) && type !== 'application/ld+json' && type !== 'text/plain' && m[2].trim();
+    });
+    t('landing scripts are same-origin files, not inline code', external.length > 0 && external.every(a => /src="\/assets\//.test(a)) && inlineExec.length === 0, 'inline=' + inlineExec.length);
     const hh = k => home.h.get(k) || '';
     t('CSP present, no framing (frame-ancestors none)', /frame-ancestors 'none'/.test(hh('content-security-policy')) && /object-src 'none'/.test(hh('content-security-policy')));
-    t('CSP does not allow unsafe-eval or a script CDN', !/unsafe-eval|unpkg\.com/.test(hh('content-security-policy')));
+    const cspDirs = Object.fromEntries(hh('content-security-policy').split(';').map(s => { const p = s.trim().split(/\s+/); return [p[0], p.slice(1).join(' ')]; }));
+    t('script-src has no unsafe-inline, unsafe-eval, or a script CDN', !/unsafe-inline|unsafe-eval|unpkg\.com/.test(cspDirs['script-src'] || 'missing'));
     const portalPage = await req('GET', '/portal');
     t('portal is precompiled, not Babel-in-the-browser', /\/assets\/portal\.js/.test(portalPage.text) && !/text\/babel|unpkg\.com\/@babel|unpkg\.com\/react@/.test(portalPage.text));
     const { csvEscape } = require('../src/safe');
@@ -222,6 +230,15 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     t('wrong password on a pending school is 401, not a status leak', pendBad.s === 401 && pendBad.j?.error === 'bad_credentials', JSON.stringify(pendBad.j));
     const pendOk = await signin('penduser', 'RightPass1', nextIp());
     t('right password on a pending school is still school_pending', pendOk.s === 403 && pendOk.j?.error === 'school_pending', JSON.stringify(pendOk.j));
+
+    const signupIp = { 'X-Forwarded-For': '10.8.8.8' };
+    const signupBody = (id, email) => ({ name: 'مدرسة الحد', city: 'فاس', managerName: 'مدير الحد', email: email || (id + '@example.com'), phone: '0612000000', username: 'limit' + id, password: 'LimitPass1' });
+    const made = await req('POST', '/api/signup', signupBody('a', 'taken-limit@example.com'), signupIp);
+    const taken = await req('POST', '/api/signup', signupBody('b', 'taken-limit@example.com'), signupIp);
+    t('signup still says when the email is already used', made.s === 200 && taken.s === 400 && taken.j.error === 'email_used', JSON.stringify(taken.j));
+    let limited;
+    for (let i = 0; i < 4; i++) limited = await req('POST', '/api/signup', signupBody('c' + i), signupIp);
+    t('signup is rate limited after repeated attempts', limited.s === 429 && limited.j.error === 'too_many_attempts', JSON.stringify(limited.j));
 
     // ---- stored XSS (browser)
     let pw = null; try { pw = require('playwright-core'); } catch (e) { try { pw = require('/tmp/pw/node_modules/playwright-core'); } catch (e2) {} }

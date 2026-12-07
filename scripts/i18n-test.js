@@ -1,5 +1,6 @@
 // Crawls every screen in AR/FR/EN with seeded Latin-named data and reports any Arabic text left in FR/EN.
 // node scripts/i18n-test.js [baseUrl] [school] [password]
+const { clickNavItem } = require('./click-nav');
 let pw; try { pw = require('playwright-core'); } catch (e) { pw = require('/tmp/pw/node_modules/playwright-core'); }
 const B = process.argv[2] || 'http://localhost:3000', SC = process.argv[3] || 'demo', SP = process.argv[4] || 'Demo2026!';
 const SHOTS = __dirname + '/../test-shots/';
@@ -8,8 +9,8 @@ let fails = 0; const t = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL ') + 
 const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 const seed = () => ({
   settings: { school: 'Auto Ecole Demo', absLimit: 2 },
-  users: [{ id: 'u1', name: 'المدير', role: 'manager', username: 'admin', password: '1234' }, { id: 'u2', name: 'السكريتيرة', role: 'secretary', username: 'secretary', password: '1234' }],
-  monitors: [{ id: 'm1', name: 'Karim Monitor', phone: '0612345678', licenseNo: 'M-1', username: 'karim', password: '1234' }],
+  users: [{ id: 'u1', name: 'Samir Director', role: 'manager', username: 'admin', password: 'Staff1234' }, { id: 'u2', name: 'Nadia Secretary', role: 'secretary', username: 'secretary', password: 'Staff1234' }],
+  monitors: [{ id: 'm1', name: 'Karim Monitor', phone: '0612345678', licenseNo: 'M-1', username: 'karim', password: 'Staff1234' }],
   vehicles: [{ id: 'v1', plate: '12345-A-6', model: 'Dacia Logan', insurance: d(10), visit: d(-3), tax: d(200) }],
   candidates: [
     { id: 'c1', name: 'Youssef Alami', cin: 'AB12345', phone: '0600000001', address: 'Casablanca', license: 'B', price: 3500, codeHours: 10, driveHours: 20, stage: 'drive', medical: true, notes: '', createdAt: d(-30),
@@ -57,7 +58,7 @@ const arabicLeft = page => page.evaluate(() => {
     t(`[${lang}] landing dir`, (await page.evaluate(() => document.documentElement.dir)) === (lang === 'ar' ? 'rtl' : 'ltr'));
     t(`[${lang}] landing login button`, (await page.locator('header a[data-login]').innerText()).trim() === { ar: 'تسجيل الدخول', fr: 'Connexion', en: 'Log in' }[lang]);
     t(`[${lang}] landing has no pricing`, !/درهم|\bMAD\b|\bDH\b|\bprix\b|tarif|\bprices?\b|pricing/i.test(await page.evaluate(() => document.body.innerText)));
-    add('landing', (await arabicLeft(page)).filter(x => !/^(العربية)$/.test(x)));
+    add('landing', (await arabicLeft(page)).filter(x => !/^(العربية|دليل برنامج تسيير مدرسة السياقة)$/.test(x)));
     t(`[${lang}] landing: no horizontal overflow`, (await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1);
     await page.screenshot({ path: SHOTS + `landing-${lang}-desktop.png`, fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -71,24 +72,17 @@ const arabicLeft = page => page.evaluate(() => {
       await page.fill('[data-oq-signin] input[name=username]', u); await page.fill('[data-oq-signin] input[name=password]', p); await page.click('[data-oq-signin] button.b.pri'); };
     // wrong password: error message on the single screen must be translated too
     await signIn('admin', 'wrong'); await page.waitForSelector('[data-oq-signin] .al.bad'); add('sign-in error', await arabicLeft(page));
-    await signIn('admin', '1234');
+    await signIn('admin', 'Staff1234');
     await page.waitForSelector('.nav'); await page.waitForTimeout(300);
     t(`[${lang}] one sign-in goes straight to the app`, (await page.locator('.login').count()) === 0);
     t(`[${lang}] header logout button translated`, (await page.locator('[data-oq-logout]').getAttribute('aria-label') || '').includes({ ar: 'تسجيل الخروج', fr: 'Déconnexion', en: 'Log out' }[lang]));
-    const clickNav = async (b) => {
-      if (await b.isVisible()) { await b.click(); return; }
-      const more = page.locator('[data-oq-nav-more]');
-      if (await more.isVisible()) { await more.click(); await b.click(); return; }
-      const toggle = page.locator('[data-oq-nav-toggle]');
-      if (await toggle.isVisible()) { await toggle.click(); await b.click(); return; }
-      await b.click();
-    };
     const navBtns = page.locator('.nav button[data-oq-nav-item]');
     const navCount = await navBtns.count();
     for (let i = 0; i < navCount; i++) {
-      const b = navBtns.nth(i); const name = (await b.innerText()).trim();
+      const b = navBtns.nth(i);
+      const name = (await b.evaluate(el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim()));
       const navKey = await b.getAttribute('data-oq-nav-item');
-      await clickNav(b); await page.waitForTimeout(150);
+      await clickNavItem(page, navKey); await page.waitForTimeout(150);
       add('page ' + name, await arabicLeft(page));
       const tabs = page.locator('.wrap .tabs button'); const tc = await tabs.count();
       for (let k = 0; k < tc; k++) { await tabs.nth(k).click(); await page.waitForTimeout(100); add('page ' + name + ' / tab ' + (await tabs.nth(k).innerText()).trim(), await arabicLeft(page));
@@ -122,11 +116,18 @@ const arabicLeft = page => page.evaluate(() => {
     // monitor role
     await page.evaluate(() => OQ.logoutSchool(true)); await page.waitForSelector('[data-oq-signin]', { timeout: 15000 });
     add('sign-in (after logout)', await arabicLeft(page));
-    await signIn('karim', '1234');
+    await signIn('karim', 'Staff1234');
     await page.waitForSelector('.nav'); const monBtns = page.locator('.nav button[data-oq-nav-item]'); const mn = await monBtns.count();
-    for (let i = 0; i < mn; i++) { const b = monBtns.nth(i); const name = (await b.innerText()).trim(); await clickNav(b); await page.waitForTimeout(150); add('monitor ' + name, await arabicLeft(page));
+    for (let i = 0; i < mn; i++) { const b = monBtns.nth(i); const name = (await b.evaluate(el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim())); const navKey = await b.getAttribute('data-oq-nav-item'); await clickNavItem(page, navKey); await page.waitForTimeout(150); add('monitor ' + name, await arabicLeft(page));
       const tabs = page.locator('.wrap .tabs button'); const tc = await tabs.count(); for (let k = 0; k < tc; k++) { await tabs.nth(k).click(); await page.waitForTimeout(100); add('monitor ' + name + ' / tab ' + k, await arabicLeft(page)); } }
-    // sync badge menu
+    // The saved toast hides itself. A small local edit brings it back so the menu can be scanned.
+    await page.evaluate(() => {
+      const db = JSON.parse(localStorage.autoecole_db_v1);
+      db.log = db.log || [];
+      db.log.push({ id: 'i18n-sync', date: new Date().toISOString(), user: 'test', text: 'sync-check' });
+      OQ.changed(db);
+    });
+    await page.waitForSelector('[data-oq-sync]', { state: 'visible', timeout: 8000 });
     await page.click('[data-oq-sync]'); add('sync badge', await arabicLeft(page));
     // horizontal overflow check (layout)
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); t(`[${lang}] no horizontal overflow`, ov <= 1, 'overflow ' + ov);

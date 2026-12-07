@@ -8340,4 +8340,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(
 try {
   document.getElementById('root').setAttribute('data-oq-ready', '1');
 } catch (e) {}
+try { window.sessionMsg = sessionMsg; window.absMsg = absMsg; } catch (e) {}
 })();

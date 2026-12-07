@@ -54,7 +54,7 @@ async function signIn(page, base, user, pass) {
     await page.fill('[data-oq-signin] input[name=username]', user);
     await page.fill('[data-oq-signin] input[name=password]', pass);
     await page.click('[data-oq-signin] button.b.pri');
-    await page.waitForSelector('.nav', { timeout: 20000 });
+    await page.waitForSelector('[data-oq-logout]', { state: 'visible', timeout: 20000 });
   }
 }
 
@@ -118,20 +118,19 @@ async function signIn(page, base, user, pass) {
       const toggle = page.locator('[data-oq-nav-toggle]');
       const toggleDisplay = await toggle.evaluate(el => getComputedStyle(el).display);
       if (v.width <= 900) {
-        t(label + ' shows hamburger', toggleDisplay !== 'none');
+        t(label + ' hamburger stays hidden', toggleDisplay === 'none');
         const hubHidden = await page.locator('[data-oq-hub]').evaluate(el => getComputedStyle(el).display === 'none').catch(() => true);
         t(label + ' home hub is hidden', hubHidden);
-        const moreHidden = await page.locator('[data-oq-nav-more]').evaluate(el => getComputedStyle(el).display === 'none');
-        t(label + ' More button is hidden', moreHidden);
+        t(label + ' bottom bar is visible', await page.locator('[data-oq-tabbar]').isVisible());
         t(label + ' header has icon logout', await page.locator('.top-icon[data-oq-logout]').isVisible());
-        const navTransform = await page.locator('[data-oq-nav]').evaluate(el => getComputedStyle(el).transform);
-        t(label + ' drawer starts closed', !/\bopen\b/.test(await page.locator('[data-oq-nav]').getAttribute('class') || '') && navTransform !== 'none');
-        await toggle.click();
-        t(label + ' drawer opens', /\bopen\b/.test(await page.locator('[data-oq-nav]').getAttribute('class') || ''));
-        const navBtnH = await page.locator('[data-oq-nav] button').first().evaluate(el => el.getBoundingClientRect().height);
+        t(label + ' more sheet starts closed', await page.locator('[data-oq-more-sheet]').count() === 0);
+        await page.locator('[data-oq-tab="more"]').click();
+        await page.waitForSelector('[data-oq-more-sheet]', { state: 'visible', timeout: 8000 });
+        t(label + ' more sheet opens', await page.locator('[data-oq-more-sheet]').isVisible());
+        const navBtnH = await page.locator('[data-oq-more-sheet] [data-oq-sheet-item]').first().evaluate(el => el.getBoundingClientRect().height);
         t(label + ' nav tap target >= 44px', navBtnH >= 44, 'h=' + navBtnH);
         await page.screenshot({ path: path.join(OUT, 'app-menu-' + v.name + '.png') });
-        await page.locator('[data-oq-nav] button', { hasText: 'المترشحون' }).click();
+        await page.locator('[data-oq-tab="candidates"]').click();
       } else {
         t(label + ' hides hamburger', toggleDisplay === 'none');
         t(label + ' top nav is visible', await page.locator('[data-oq-nav]').evaluate(el => getComputedStyle(el).display) !== 'none');

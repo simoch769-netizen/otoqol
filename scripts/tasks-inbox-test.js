@@ -328,10 +328,9 @@ function patchData(dbFile, fn) {
     await page.fill('[data-oq-signin] input[name=username]', 'admin');
     await page.fill('[data-oq-signin] input[name=password]', 'MgrPass1');
     await page.click('[data-oq-signin] button.b.pri');
-    await page.waitForSelector('.nav', { timeout: 20000 });
-    await page.waitForSelector('[data-oq-nav-item="tasks"]', { timeout: 15000 });
-    await page.waitForSelector('[data-oq-task-count]', { timeout: 15000 });
-    const badge = Number(await page.locator('[data-oq-task-count]').innerText());
+    await page.waitForSelector('[data-oq-logout]', { state: 'visible', timeout: 20000 });
+    await page.waitForSelector('[data-oq-hub-item="tasks"] [data-oq-task-count]', { timeout: 15000 });
+    const badge = Number(await page.locator('[data-oq-hub-item="tasks"] [data-oq-task-count]').innerText());
     t('UI: nav badge shows a count', badge > 0, String(badge));
     await clickNavItem(page, 'tasks');
     await page.waitForSelector('[data-oq-tasks]', { timeout: 15000 });
@@ -364,14 +363,14 @@ function patchData(dbFile, fn) {
     // phone viewport + drawer
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(300);
-    await page.click('[data-oq-nav-toggle]');
-    await page.waitForSelector('.nav.open', { timeout: 8000 });
+    await page.locator('[data-oq-tab="more"]').click();
+    await page.waitForSelector('[data-oq-more-sheet]', { state: 'visible', timeout: 8000 });
     const drawer = await page.evaluate(() => {
-      const nav = document.querySelector('[data-oq-nav]');
+      const nav = document.querySelector('[data-oq-more-sheet]');
       const r = nav.getBoundingClientRect();
-      return { w: Math.round(r.width), open: nav.classList.contains('open') };
+      return { w: Math.round(r.width), h: Math.round(r.height), open: nav.classList.contains('on') };
     });
-    t('UI: phone drawer about 270px', drawer.open && drawer.w <= 280 && drawer.w >= 200, JSON.stringify(drawer));
+    t('UI: phone more sheet is on screen', drawer.open && drawer.w >= 300 && drawer.h >= 120, JSON.stringify(drawer));
     await clickNavItem(page, 'tasks');
     await page.waitForSelector('[data-oq-tasks]', { timeout: 10000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

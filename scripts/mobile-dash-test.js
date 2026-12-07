@@ -80,7 +80,7 @@ async function signIn(page, base, lang) {
   await page.fill('[data-oq-signin] input[name=username]', 'admin');
   await page.fill('[data-oq-signin] input[name=password]', 'MgrPass1');
   await page.click('[data-oq-signin] button.b.pri');
-  await page.waitForSelector('[data-oq-nav]', { timeout: 20000 });
+  await page.waitForSelector('[data-oq-logout]', { state: 'visible', timeout: 20000 });
   await page.waitForTimeout(300);
 }
 
@@ -162,7 +162,8 @@ async function vis(page, sel) {
       t(lang + ' vehicle name in alerts', /Dacia Logan/.test(body) && /Renault Clio/.test(body));
 
       const plates = await page.evaluate(() => [...document.querySelectorAll('.al-chip .plate, .al-chip')].map(el => ({
-        text: (el.textContent || '').trim(), dir: el.getAttribute('dir') || getComputedStyle(el).direction
+        text: (el.textContent || '').replace(/[\u2066-\u2069\u200e\u200f\u202a-\u202e]/g, '').trim(),
+        dir: el.getAttribute('dir') || getComputedStyle(el).direction
       })));
       const p1 = plates.find(p => p.text.includes('6790'));
       t(lang + ' plate chip has 6790/أ/7 in LTR order', !!(p1 && p1.text === '6790/أ/7'), JSON.stringify(plates));

@@ -457,7 +457,7 @@
     return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
       '<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">' +
       '<style>' + CSS + '</style></head><body>' + toolbar(title, lang) + body +
-      '<script>document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-oq-print]");if(b)window.print();});</script></body></html>';
+      '<script src="/assets/narsa-print.js"></script></body></html>';
   }
 
   function render(type, ctx, opts) {

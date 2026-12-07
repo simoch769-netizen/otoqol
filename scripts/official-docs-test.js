@@ -290,6 +290,7 @@ function seed() {
       const { clickNavItem, clickNavText } = require('./click-nav');
       await clickNavText(page, 'سجل التسجيل');
       await page.waitForSelector('[data-oq-registre]', { timeout: 10000 });
+      await page.waitForFunction(() => /Youssef Alami/.test(document.body.innerText) && /Omar Tazi/.test(document.body.innerText), { timeout: 10000 });
       const bodyTxt = await page.locator('[data-oq-registre]').innerText();
       t('registre page lists Youssef and Omar', /Youssef Alami/.test(bodyTxt) && /Omar Tazi/.test(bodyTxt));
 

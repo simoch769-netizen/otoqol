@@ -22,7 +22,17 @@ async function setSchoolName(page, name) {
   const f = page.locator('label.f:has-text("اسم المدرسة") input'); await f.fill(name);
   await page.locator('.card:has-text("اسم المدرسة") button.b.pri').click();
 }
-const waitSaved = page => page.waitForSelector('[data-oq-sync=ok]', { timeout: 15000 });
+/** Wait until a save is not in flight. A clean load never shows the “saved” toast, and a finished toast hides itself. */
+const waitSaved = page => page.waitForFunction(() => {
+  const el = document.querySelector('[data-oq-sync]');
+  const st = el && el.getAttribute('data-oq-sync');
+  if (st === 'saving' || st === 'offline' || st === 'taken' || st === 'auth') return false;
+  return !!document.querySelector('[data-oq-logout]') && !document.querySelector('[data-oq-signin]');
+}, { timeout: 15000 });
+async function dismissSetup(page) {
+  const ok = page.locator('[data-oq-dialog-ok]');
+  if (await ok.isVisible().catch(() => false)) await ok.click();
+}
 (async () => {
   const browser = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const errs = [];
@@ -38,6 +48,7 @@ const waitSaved = page => page.waitForSelector('[data-oq-sync=ok]', { timeout: 1
   // fresh school: admin + school password = first-time setup, straight into the app (one screen only)
   await signIn(pa, B, 'admin', 'Demo2026!', { shot: '1-signin.png' });
   await pa.waitForSelector('.nav', { timeout: 20000 });
+  await dismissSetup(pa);
   t('one sign-in -> app (no second login screen)', (await pa.locator('.login').count()) === 0);
   t('logout button visible in the header', await pa.locator('.top [data-oq-logout]').isVisible());
   await waitSaved(pa); await pa.screenshot({ path: SHOTS + '2-app-dashboard.png' });
@@ -50,7 +61,7 @@ const waitSaved = page => page.waitForSelector('[data-oq-sync=ok]', { timeout: 1
 
   // second device: concurrent edits merge instead of overwriting
   const Bc = await browser.newContext(); const pb = await Bc.newPage();
-  await signIn(pb, B, 'admin', 'Demo2026!'); await pb.waitForSelector('.nav', { timeout: 20000 }); await waitSaved(pb);
+  await signIn(pb, B, 'admin', 'Demo2026!'); await pb.waitForSelector('.nav', { timeout: 20000 }); await dismissSetup(pb); await waitSaved(pb);
   await clickNavItem(pa, 'settings');
   await pa.locator('label.f:has-text("عدد الغيابات") input').fill('7'); await pa.locator('.card:has-text("اسم المدرسة") button.b.pri').click();
   await pa.waitForTimeout(300); await waitSaved(pa);
@@ -83,13 +94,13 @@ const waitSaved = page => page.waitForSelector('[data-oq-sync=ok]', { timeout: 1
     const ck = m ? 'otq_sess=' + m[1] : '';
     const db = await (await fetch(B + '/api/db', { headers: { Cookie: ck } })).json();
     const sec = (db.data.users || []).find(u => u && (u.role === 'secretary' || String(u.username).toLowerCase() === 'secretary'));
-    if (sec) { sec.password = '1234'; if (sec.username) secretaryUsername = String(sec.username); }
+    if (sec) { sec.password = 'SecPass1'; if (sec.username) secretaryUsername = String(sec.username); }
     const put = await fetch(B + '/api/db', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Otoqol': '1', Cookie: ck }, body: JSON.stringify({ version: db.version, data: db.data }) });
     if (!put.ok) throw new Error('could not set secretary password: ' + put.status);
     await fetch(B + '/api/logout', { method: 'POST', headers: { 'X-Otoqol': '1', 'Content-Type': 'application/json', Cookie: ck }, body: '{}' });
   }
   // role permissions still apply: secretary has no "monitors" page
-  await signIn(pa, B, secretaryUsername, '1234', { noGoto: true }); await pa.waitForSelector('.nav', { timeout: 20000 });
+  await signIn(pa, B, secretaryUsername, 'SecPass1', { noGoto: true }); await pa.waitForSelector('.nav', { timeout: 20000 }); await dismissSetup(pa);
   t('secretary signed in with role permissions (no monitors page)', (await pa.locator('.nav button:has-text("المدربون")').count()) === 0 && (await pa.locator('.nav button:has-text("المترشحون")').count()) === 1);
 
   // one-time import of old browser data (own throw-away server with a fresh school "imp")
@@ -102,7 +113,7 @@ const waitSaved = page => page.waitForSelector('[data-oq-sync=ok]', { timeout: 1
   try {
     const C = await browser.newContext(); const pc = await C.newPage();
     await pc.goto(B2 + '/app'); await pc.evaluate(() => localStorage.setItem('autoecole_db_v1', JSON.stringify({ settings: { school: 'Old', absLimit: 3 },
-      users: [{ id: 'u1', name: 'المدير', role: 'manager', username: 'admin', password: '1234' }], monitors: [], vehicles: [],
+      users: [{ id: 'u1', name: 'المدير', role: 'manager', username: 'admin', password: 'Import1234' }], monitors: [], vehicles: [],
       candidates: [{ id: 'old1', name: 'مترشح قديم' }, { id: 'old2', name: 'مترشح 2' }], sessions: [], payments: [], expenses: [], notifs: [], requests: [], notes: [], log: [] })));
     await signIn(pc, B2, 'admin', 'Import2026!');
     await pc.waitForSelector('text=رفع البيانات إلى الخادم', { timeout: 15000 }); await pc.screenshot({ path: SHOTS + '4-import-offer.png' });
