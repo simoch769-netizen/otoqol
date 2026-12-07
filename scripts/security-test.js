@@ -28,6 +28,12 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
   for (let i = 0; i < 50; i++) { try { if ((await fetch(B + '/healthz')).ok) break; } catch (e) {} await new Promise(r => setTimeout(r, 200)); }
   let ip = 1; const nextIp = () => ({ 'X-Forwarded-For': '10.0.0.' + (ip++) }); // each check from its own client IP (rate limits are tested separately)
   try {
+    const weakDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oq-weak-'));
+    const weak = spawn(process.execPath, [path.join(__dirname, '..', 'src', 'server.js')], { stdio: ['ignore', 'ignore', 'pipe'],
+      env: { ...process.env, NODE_ENV: 'production', PORT: '0', HOST: '127.0.0.1', DATA_DIR: weakDir, JWT_SECRET: 'change-me', ADMIN_TOKEN: '' } });
+    let weakErr = ''; weak.stderr.on('data', d => weakErr += d);
+    const weakCode = await new Promise(resolve => { const timer = setTimeout(() => { weak.kill(); resolve('timeout'); }, 5000); weak.on('exit', c => { clearTimeout(timer); resolve(c); }); });
+    t('production refuses a weak JWT_SECRET', weakCode === 1 && /too weak/.test(weakErr), 'code=' + weakCode);
     // ---- headers
     const home = await req('GET', '/');
     const appPage = await req('GET', '/app');
@@ -37,6 +43,11 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     t('landing has no external scripts', !/<script[^>]+src=/i.test(home.text));
     const hh = k => home.h.get(k) || '';
     t('CSP present, no framing (frame-ancestors none)', /frame-ancestors 'none'/.test(hh('content-security-policy')) && /object-src 'none'/.test(hh('content-security-policy')));
+    t('CSP does not allow unsafe-eval or a script CDN', !/unsafe-eval|unpkg\.com/.test(hh('content-security-policy')));
+    const portalPage = await req('GET', '/portal');
+    t('portal is precompiled, not Babel-in-the-browser', /\/assets\/portal\.js/.test(portalPage.text) && !/text\/babel|unpkg\.com\/@babel|unpkg\.com\/react@/.test(portalPage.text));
+    const { csvEscape } = require('../src/safe');
+    t('spreadsheet formula text is neutralized', csvEscape('=1+1') === "'=1+1" && csvEscape('Ali') === 'Ali');
     t('X-Frame-Options DENY', hh('x-frame-options') === 'DENY');
     t('nosniff + Referrer-Policy + Permissions-Policy', hh('x-content-type-options') === 'nosniff' && hh('referrer-policy') === 'no-referrer' && /camera=\(\)/.test(hh('permissions-policy')));
     t('HSTS in production', /max-age=31536000/.test(hh('strict-transport-security')));
@@ -110,8 +121,10 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     const gdb = await req('GET', '/api/db', undefined, {}, mgrCk);
     const withSess = JSON.parse(JSON.stringify(gdb.j.data));
     withSess.sessions.push({ id: 's-mon', date: '2026-06-01', time: '09:00', duration: 1, type: 'conduite', monitorId: 'm1', vehicleId: '', notes: '', att: [{ cid: 'c1', status: 'planned', reason: '' }] });
+    withSess.sessions.push({ id: 's-hidden', date: '2026-06-02', time: '10:00', duration: 1, type: 'conduite', monitorId: 'm-other', vehicleId: '', notes: 'secret-note', att: [{ cid: 'hidden-student', status: 'present', reason: '' }] });
     t('manager can add a lesson for the monitor', (await req('PUT', '/api/db', { version: gdb.j.version, data: withSess }, {}, mgrCk)).s === 200);
     const mon2 = await req('GET', '/api/db', undefined, {}, mon);
+    t('monitor cannot see another instructor’s students or notes', !mon2.text.includes('hidden-student') && !mon2.text.includes('secret-note'));
     const edited = JSON.parse(JSON.stringify(mon2.j.data));
     const mine = (edited.sessions || []).find(s => s.id === 's-mon');
     if (mine) mine.att[0].status = 'present';
@@ -133,6 +146,21 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     // manager changes own password -> stays signed in (new cookie), old password stops working
     g = await req('GET', '/api/db', undefined, {}, mg); const e4 = JSON.parse(JSON.stringify(g.j.data)); e4.users.find(u => u.id === 'u1').password = '1234';
     t('re-saving the same password keeps the session', (await req('PUT', '/api/db', { version: g.j.version, data: e4 }, {}, mg)).s === 200 && (await req('GET', '/api/me', undefined, {}, mg)).s === 200);
+    g = await req('GET', '/api/db', undefined, {}, mg);
+    const shortNew = JSON.parse(JSON.stringify(g.j.data));
+    shortNew.users.push({ id: 'u-short', name: 'Short', role: 'secretary', username: 'shortuser', password: 'short1' });
+    const shortPut = await req('PUT', '/api/db', { version: g.j.version, data: shortNew }, {}, mg);
+    t('a new password shorter than 8 characters is rejected', shortPut.s === 400 && shortPut.j.error === 'weak_password');
+    t('the existing 4-character password still signs in', (await signin('admin', '1234', nextIp())).s === 200);
+    const longNew = JSON.parse(JSON.stringify(g.j.data));
+    longNew.users.push({ id: 'u-long', name: 'Long', role: 'secretary', username: 'longuser', password: 'LongerPass1' });
+    const longPut = await req('PUT', '/api/db', { version: g.j.version, data: longNew }, {}, mg);
+    t('a new password of 8 characters is stored', longPut.s === 200 && (await signin('longuser', 'LongerPass1', nextIp())).s === 200);
+    const resetWeak = await req('POST', '/api/reset-password', { username: 'admin', code: '123456', password: 'short1' }, nextIp());
+    t('password reset rejects fewer than 8 characters', resetWeak.s === 400 && resetWeak.j.error === 'weak_password');
+    const unkUser = await signin('nobody-xyz', '1234', nextIp());
+    const wrongPw = await signin('admin', 'not-the-password', nextIp());
+    t('unknown user and wrong password look the same', unkUser.s === 401 && wrongPw.s === 401 && unkUser.j.error === 'bad_credentials' && wrongPw.j.error === 'bad_credentials');
 
     // ---- input handling
     t('SQL injection in username -> plain 401', (await signin("admin' OR '1'='1", "x' OR '1'='1", nextIp())).s === 401);
@@ -148,6 +176,7 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     t('__proto__ payload is rejected', (await req('PUT', '/api/db', { version: g.j.version, data: proto }, {}, mg)).s === 400);
     t('__proto__ payload does not break the server', (await req('GET', '/healthz')).s === 200 && (await req('GET', '/api/me', undefined, {}, mg)).j.user.role === 'manager');
     t('body over 15MB -> 413', (await req('PUT', '/api/db', { version: 0, data: { users: [], candidates: [], x: 'x'.repeat(16 << 20) } }, {}, mg)).s === 413);
+    t('login body over 256KB -> 413', (await req('POST', '/api/signin', { username: 'admin', password: 'x', pad: 'x'.repeat(300000) }, nextIp())).s === 413);
     for (const u of ['/../src/server.js', '/%2e%2e/package.json', '/..%2fsrc/db.js', '/.env', '/data/otoqol.sqlite'])
       { const r = await req('GET', u); if (/require\(|"dependencies"|JWT_SECRET|SQLite format/.test(r.text)) { t('no file disclosure ' + u, false); } }
     t('no source / env / DB disclosure via static paths', true);
@@ -160,6 +189,9 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     const dup = await req('POST', '/api/admin/schools', { code: 'other', password: 'ChosenPw2026' }, AH);
     t('admin errors hide SQL details', dup.s === 400 && !/SQLITE|constraint/i.test(dup.text), dup.text);
     t('school isolation: "other" school cannot read "sec" data', (await (async () => { const o = await req('POST', '/api/login', { school: 'other', password: 'ChosenPw2026' }, nextIp()); const d = await req('GET', '/api/db', undefined, {}, o.ck); return d.s === 200 && d.j.data === null; })()));
+    const imported = await req('PUT', '/api/admin/schools/other/import', { data: { settings: { school: 'Other' }, users: [{ id: 'u1', name: 'O', role: 'manager', username: 'otherboss', password: 'OtherPass1' }], candidates: [{ id: 'c-other', name: 'OTHER_SCHOOL_SECRET' }], sessions: [] } }, AH);
+    const secStill = await req('GET', '/api/db', undefined, {}, (await signin('admin', '1234', nextIp())).ck);
+    t('sec cannot read a secret stored in another school', imported.s === 200 && secStill.s === 200 && !secStill.text.includes('OTHER_SCHOOL_SECRET'));
     let last; for (let i = 0; i < 11; i++) last = await req('GET', '/api/admin/schools', undefined, { Authorization: 'Bearer wrong-token-' + i, 'X-Forwarded-For': '10.9.9.9' });
     t('admin token brute force -> 429 after 10 failures', last.s === 429);
 

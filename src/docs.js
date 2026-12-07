@@ -20,6 +20,8 @@
  * Prices are never printed on these documents.
  */
 
+const { formulaSafe, csvEscape, attachmentName } = require('./safe');
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const I18N = {
@@ -683,11 +685,6 @@ function renderLivretHtml(liv, lang) {
   return printShell({ lang, title: L.livret + ' — ' + (c.name || ''), landscape: false, body });
 }
 
-function csvEscape(v) {
-  const s = v == null ? '' : String(v);
-  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-  return s;
-}
 
 function registreTable(reg, lang) {
   const L = labels(lang);
@@ -787,7 +784,7 @@ function sheetXml(rows) {
       if (typeof val === 'number' && Number.isFinite(val)) {
         cells += '<c r="' + ref + '"><v>' + val + '</v></c>';
       } else {
-        cells += '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>';
+        cells += '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(formulaSafe(val)) + '</t></is></c>';
       }
     });
     out.push('<row r="' + r + '">' + cells + '</row>');
@@ -831,7 +828,7 @@ function buildRegistreXlsx(reg, lang) {
 function sendFile(res, file) {
   res.set('Cache-Control', 'no-store');
   res.set('Content-Type', file.mime);
-  res.set('Content-Disposition', 'attachment; filename="' + file.filename + '"');
+  res.set('Content-Disposition', 'attachment; filename="' + attachmentName(file.filename, 'otoqol-registre.csv') + '"');
   res.send(file.buffer);
 }
 

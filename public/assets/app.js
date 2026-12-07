@@ -236,7 +236,7 @@ const DICT = {
     "نسبة نجاح مترشحيني": "Taux de réussite de mes candidats",
     "غيابات سجلتها": "Absences enregistrées",
     "كلمة سر جديدة": "Nouveau mot de passe",
-    "4 حروف على الأقل": "4 caractères minimum",
+    "8 أحرف على الأقل": "8 caractères minimum",
     "تغيير كلمة سر ": "Mot de passe modifié : ",
     "تبدلات": "Modifié",
     "تغيير": "Changer",
@@ -533,7 +533,7 @@ const DICT = {
     "نسبة نجاح مترشحيني": "My candidates' success rate",
     "غيابات سجلتها": "Absences I recorded",
     "كلمة سر جديدة": "New password",
-    "4 حروف على الأقل": "At least 4 characters",
+    "8 أحرف على الأقل": "At least 8 characters",
     "تغيير كلمة سر ": "Password changed: ",
     "تبدلات": "Changed",
     "تغيير": "Change",
@@ -1599,7 +1599,7 @@ Object.assign(DICT.fr, {
   "تم": "OK",
   "اسم المستخدم من 3 إلى 40 حرفًا (حروف أو أرقام أو . _ - @) بدون مسافات": "Identifiant : 3 à 40 caractères (lettres, chiffres, . _ - @), sans espaces",
   "اسم المستخدم محجوز، اختر اسمًا آخر": "Identifiant réservé, choisissez-en un autre",
-  "كلمة السر 6 أحرف على الأقل": "Mot de passe : 6 caractères minimum",
+  "كلمة السر 8 أحرف على الأقل": "Mot de passe : 8 caractères minimum",
   "الاسم مطلوب": "Le nom est obligatoire",
   "لهذا المدرب حصص مسجلة، عطّل الحساب بدل حذفه": "Ce moniteur a des séances enregistrées : désactivez le compte au lieu de le supprimer",
   "لهذا المدرب حساب بالفعل": "Ce moniteur a déjà un accès",
@@ -1636,7 +1636,7 @@ Object.assign(DICT.en, {
   "تم": "OK",
   "اسم المستخدم من 3 إلى 40 حرفًا (حروف أو أرقام أو . _ - @) بدون مسافات": "Username: 3–40 characters (letters, digits, . _ - @), no spaces",
   "اسم المستخدم محجوز، اختر اسمًا آخر": "Reserved username, pick another",
-  "كلمة السر 6 أحرف على الأقل": "Password: at least 6 characters",
+  "كلمة السر 8 أحرف على الأقل": "Password: at least 8 characters",
   "الاسم مطلوب": "Name is required",
   "لهذا المدرب حصص مسجلة، عطّل الحساب بدل حذفه": "This monitor has recorded sessions: disable the account instead of deleting it",
   "لهذا المدرب حساب بالفعل": "This monitor already has a login",
@@ -1677,8 +1677,8 @@ Object.assign(DICT_AR, {
   "كلمة السر الأولية": "كلمة المرور الأولية",
   "سلّم هذه المعلومات للشخص المعني. لن تُعرض كلمة السر مرة أخرى.": "سلّم هذه المعلومات للشخص المعني. لن تُعرض كلمة المرور مرة أخرى.",
   "حسابات دخول فريق مدرستك. أنت وحدك من ينشئ حسابات السكرتيرة والمدربين ويدير كلمات سرهم.": "حسابات دخول فريق مدرستك. أنت وحدك من ينشئ حسابات السكرتيرة والمدربين ويدير كلمات مرورهم.",
-  "كلمة السر 6 أحرف على الأقل": "كلمة المرور 6 أحرف على الأقل",
-  "4 حروف على الأقل": "4 أحرف على الأقل",
+  "كلمة السر 8 أحرف على الأقل": "كلمة المرور 8 أحرف على الأقل",
+  "8 أحرف على الأقل": "8 أحرف على الأقل",
   "المونيتور المعيّن": "المدرب المعيّن",
   "المونيتورات": "المدربون",
   "ما كاين حتى مستحقات": "لا توجد مستحقات",
@@ -3890,7 +3890,7 @@ const STAFF_ERR = {
   bad_username: 'اسم المستخدم من 3 إلى 40 حرفًا (حروف أو أرقام أو . _ - @) بدون مسافات',
   reserved_username: 'اسم المستخدم محجوز، اختر اسمًا آخر',
   username_taken: 'اسم المستخدم مستعمل من قبل',
-  weak_password: 'كلمة السر 6 أحرف على الأقل',
+  weak_password: 'كلمة السر 8 أحرف على الأقل',
   name_required: 'الاسم مطلوب',
   invalid_email: 'البريد الإلكتروني غير صالح',
   has_sessions: 'لهذا المدرب حصص مسجلة، عطّل الحساب بدل حذفه',
@@ -3976,7 +3976,7 @@ function Accounts() {
   };
   const create = async () => {
     if (!f.name.trim() || !f.username.trim()) return oqAlert(_t('الاسم واسم المستخدم ضروريان'));
-    if (String(f.password || '').length < 6) return oqAlert(_t(STAFF_ERR.weak_password));
+    if (String(f.password || '').length < 8) return oqAlert(_t(STAFF_ERR.weak_password));
     if (f.email && !emailOk(f.email)) return oqAlert(_t('البريد الإلكتروني غير صالح'));
     const body = {
       role: f.role,
@@ -4009,7 +4009,7 @@ function Accounts() {
     if (r) setEd(null);
   };
   const reset = async () => {
-    if (String(pw.password || '').length < 6) return oqAlert(_t(STAFF_ERR.weak_password));
+    if (String(pw.password || '').length < 8) return oqAlert(_t(STAFF_ERR.weak_password));
     const r = await run(() => OQ.api('POST', '/api/staff/' + pw.a.kind + '/' + encodeURIComponent(pw.a.id) + '/password', {
       password: pw.password
     }));
@@ -5650,7 +5650,7 @@ function PwRow({
   }), React.createElement("button", {
     className: "b",
     onClick: async () => {
-      if (v.trim().length < 4) return oqAlert(_t('4 حروف على الأقل'));
+      if (v.trim().length < 8) return oqAlert(_t('8 أحرف على الأقل'));
       upd(n => {
         n.users.find(x => x.id === u.id).password = v.trim();
         L(n, _t('تغيير كلمة سر ') + u.name);
@@ -8039,7 +8039,7 @@ function SchoolGate() {
     setFpMsg('');
     if (!fpUn.trim() || !fpCode.trim() || !fpPw) return setErr(_t('عمر جميع الخانات'));
     if (fpPw !== fpPw2) return setErr(_t('كلمتا السر غير متطابقتين'));
-    if (fpPw.trim().length < 4) return setErr(_t('4 حروف على الأقل'));
+    if (fpPw.trim().length < 8) return setErr(_t('8 أحرف على الأقل'));
     setBusy(true);
     try {
       await OQ.api('POST', '/api/reset-password', {
@@ -8052,7 +8052,7 @@ function SchoolGate() {
       setFpCode('');
       setFpStep('done');
     } catch (e) {
-      setErr(e.status === 429 ? _t('بزاف ديال المحاولات، عاود من بعد شوية') : e.body && e.body.error === 'weak_password' ? _t('4 حروف على الأقل') : e.status === 400 ? _t('الرمز غير صالح أو منتهي الصلاحية.') : _t('ما قدرناش نتواصلو مع السيرفر'));
+      setErr(e.status === 429 ? _t('بزاف ديال المحاولات، عاود من بعد شوية') : e.body && e.body.error === 'weak_password' ? _t('8 أحرف على الأقل') : e.status === 400 ? _t('الرمز غير صالح أو منتهي الصلاحية.') : _t('ما قدرناش نتواصلو مع السيرفر'));
     } finally {
       setBusy(false);
     }

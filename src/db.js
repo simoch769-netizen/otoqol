@@ -2,8 +2,8 @@
 const path = require('path');
 const fs = require('fs');
 const Database = require('better-sqlite3');
-const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
+const passwords = require('./passwords');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -48,6 +48,23 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_exp ON sessions(expires_at);
+CREATE TABLE IF NOT EXISTS account_index (
+  school_id INTEGER NOT NULL,
+  version INTEGER NOT NULL,
+  user_id TEXT NOT NULL,
+  username TEXT NOT NULL DEFAULT '',
+  role TEXT NOT NULL,
+  disabled INTEGER NOT NULL DEFAULT 0,
+  phone TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (school_id, user_id, role)
+);
+CREATE INDEX IF NOT EXISTS idx_account_username ON account_index(username);
+CREATE INDEX IF NOT EXISTS idx_account_phone ON account_index(phone);
+CREATE TABLE IF NOT EXISTS account_index_meta (
+  school_id INTEGER PRIMARY KEY,
+  version INTEGER NOT NULL,
+  bytes INTEGER NOT NULL DEFAULT -1
+);
 `);
 
 // Multi-school signup: status + contact columns (existing schools stay active/inactive).
@@ -183,16 +200,18 @@ function createSchool({ code, name, password, active, status, city, contact_name
   if (!isValidCode(code)) throw new Error('code must be 2-40 chars: a-z 0-9 _ -');
   const generated = !password;
   password = password || genPassword();
-  if (String(password).length < 6) throw new Error('password must be at least 6 chars');
+  if (String(password).length < passwords.MIN_NEW_PASSWORD) throw new Error('password must be at least 8 chars');
   const st = STATUSES.has(status) ? status : (active === 0 || active === false ? 'inactive' : 'active');
   const isActive = st === 'active' ? 1 : 0;
   const licence = genLicence();
-  const hash = bcrypt.hashSync(String(password), 11);
+  const hash = passwords.hash(String(password));
   const tx = db.transaction(() => {
     const r = db.prepare('INSERT INTO schools(code,name,licence_key,password_hash,active,status,city,contact_name,contact_email,contact_phone) VALUES (?,?,?,?,?,?,?,?,?,?)')
       .run(code, name || code, licence, hash, isActive, st, city || null, contact_name || null, contact_email || null, contact_phone || null);
-    db.prepare('INSERT INTO school_data(school_id,version,data,updated_at) VALUES (?,0,NULL,NULL)').run(r.lastInsertRowid);
-    return r.lastInsertRowid;
+    const id = r.lastInsertRowid;
+    db.prepare('INSERT INTO school_data(school_id,version,data,updated_at) VALUES (?,0,NULL,NULL)').run(id);
+    reindexSchool(id, null, 0, -1);
+    return id;
   });
   const id = tx();
   // only echo the password when it was generated here (never echo one the caller chose)
@@ -217,9 +236,9 @@ function setPassword(ident, password) {
   const s = findSchool(ident); if (!s) throw new Error('school not found');
   const generated = !password;
   password = password || genPassword();
-  if (String(password).length < 6) throw new Error('password must be at least 6 chars');
+  if (String(password).length < passwords.MIN_NEW_PASSWORD) throw new Error('password must be at least 8 chars');
   // bump token_gen => all existing sessions of this school are revoked
-  db.prepare('UPDATE schools SET password_hash=?, token_gen=token_gen+1 WHERE id=?').run(bcrypt.hashSync(String(password), 11), s.id);
+  db.prepare('UPDATE schools SET password_hash=?, token_gen=token_gen+1 WHERE id=?').run(passwords.hash(String(password)), s.id);
   return { code: s.code, ...(generated ? { password } : { password_changed: true }) };
 }
 function setActive(ident, active) {
@@ -237,7 +256,18 @@ function setStatus(ident, status) {
   return { code: s.code, status, active: !!active };
 }
 function checkPassword(school, password) {
-  return bcrypt.compareSync(String(password || ''), school.password_hash);
+  if (!school || !school.password_hash) {
+    passwords.compare(password, null);
+    return false;
+  }
+  const plain = String(password || '');
+  const ok = passwords.compare(plain, school.password_hash);
+  if (ok && school.id != null && passwords.roundsOf(school.password_hash) < passwords.BCRYPT_ROUNDS) {
+    const hashed = passwords.hash(plain);
+    db.prepare('UPDATE schools SET password_hash=? WHERE id=?').run(hashed, school.id);
+    school.password_hash = hashed;
+  }
+  return ok;
 }
 
 const getData = schoolId => db.prepare('SELECT version,data,updated_at FROM school_data WHERE school_id=?').get(schoolId);
@@ -273,16 +303,102 @@ function accountsInSchoolData(data, school) {
   add(data.portalUsers, 'student');
   return out;
 }
+function schoolPublic(s) {
+  if (!s) return s;
+  return {
+    id: s.id, code: s.code, name: s.name, licence_key: s.licence_key,
+    active: s.active, status: s.status, city: s.city,
+    contact_name: s.contact_name, contact_email: s.contact_email, contact_phone: s.contact_phone,
+    token_gen: s.token_gen, created_at: s.created_at, decided_at: s.decided_at,
+  };
+}
+
+function canonicalPhone(raw) {
+  return require('./portal').canonicalPhone(raw);
+}
+
+/** Rebuild the login index for one school. Safe to call inside an open write transaction. */
+function reindexSchool(schoolId, data, version, bytes) {
+  db.prepare('DELETE FROM account_index WHERE school_id=?').run(schoolId);
+  const insert = db.prepare('INSERT OR REPLACE INTO account_index(school_id, version, user_id, username, role, disabled, phone) VALUES (?,?,?,?,?,?,?)');
+  if (data && typeof data === 'object') {
+    const add = (list, roleOf) => {
+      for (const x of list || []) {
+        if (!x || typeof x !== 'object' || x.id == null) continue;
+        const username = normUsername(x.username);
+        const role = roleOf(x);
+        const disabled = (x.active === false || x.disabled === true) ? 1 : 0;
+        let phone = '';
+        if (role === 'student' && x.activatedAt && !disabled) {
+          const c = (data.candidates || []).find(y => y && y.id === x.cid);
+          phone = canonicalPhone(c && c.phone) || '';
+        }
+        if (!username && !phone) continue;
+        insert.run(schoolId, version, String(x.id), username || '', role, disabled, phone);
+      }
+    };
+    add(data.users, x => (x.role === 'manager' || x.role === 'secretary') ? x.role : (x.role || 'secretary'));
+    add(data.monitors, () => 'monitor');
+    add(data.portalUsers, () => 'student');
+  }
+  const size = bytes == null ? -1 : bytes;
+  db.prepare(`INSERT INTO account_index_meta(school_id, version, bytes) VALUES (?, ?, ?)
+    ON CONFLICT(school_id) DO UPDATE SET version=excluded.version, bytes=excluded.bytes`).run(schoolId, version, size);
+}
+
+/** Parse a school only when its saved JSON changed since the last index. */
+function refreshAccountIndex() {
+  const stale = db.prepare(`SELECT d.school_id AS id, d.version AS version, d.data AS data, length(d.data) AS bytes
+    FROM school_data d
+    LEFT JOIN account_index_meta m ON m.school_id = d.school_id
+    WHERE m.school_id IS NULL OR m.version != d.version OR ifnull(m.bytes, -1) != ifnull(length(d.data), -1)`).all();
+  if (!stale.length) return;
+  const tx = db.transaction(rows => {
+    for (const row of rows) {
+      let data = null;
+      if (row.data != null) { try { data = JSON.parse(row.data); } catch (e) { data = null; } }
+      reindexSchool(row.id, data, row.version, row.bytes == null ? -1 : row.bytes);
+    }
+  });
+  tx(stale);
+}
+
 function findAccountsByUsername(username) {
   const un = normUsername(username);
   if (!un) return [];
+  refreshAccountIndex();
+  const ids = db.prepare('SELECT DISTINCT school_id FROM account_index WHERE username = ?').all(un);
   const hits = [];
-  for (const s of listSchools()) {
-    for (const a of accountsInSchoolData(parseSchoolJson(s.id), s)) {
+  for (const row of ids) {
+    const s = getSchoolById(row.school_id);
+    if (!s) continue;
+    const data = parseSchoolJson(s.id);
+    for (const a of accountsInSchoolData(data, schoolPublic(s))) {
       if (a.username === un) hits.push(a);
     }
   }
   return hits;
+}
+
+/** Activated student portal accounts whose candidate phone matches. Only those schools are read. */
+function findPortalAccountsByPhone(canon) {
+  if (!canon) return [];
+  refreshAccountIndex();
+  const ids = db.prepare(`SELECT DISTINCT school_id FROM account_index WHERE phone = ? AND role = 'student' AND disabled = 0`).all(canon);
+  const out = [];
+  for (const row of ids) {
+    const s = getSchoolById(row.school_id);
+    if (!s) continue;
+    const data = parseSchoolJson(s.id);
+    if (!data) continue;
+    for (const u of data.portalUsers || []) {
+      if (!u || u.active === false || u.disabled === true || !u.activatedAt) continue;
+      const c = (data.candidates || []).find(x => x && x.id === u.cid);
+      if (!c || canonicalPhone(c.phone) !== canon) continue;
+      out.push({ school: schoolPublic(s), data, rec: u, cid: u.cid, candidate: c });
+    }
+  }
+  return out;
 }
 function usernameTaken(username, except = {}) {
   const un = normUsername(username);
@@ -340,6 +456,9 @@ const putData = db.transaction((schoolId, baseVersion, dataStr, reason = 'auto')
   snapshot(schoolId, reason, reason !== 'auto');
   const v = cur.version + 1;
   db.prepare("UPDATE school_data SET version=?, data=?, updated_at=datetime('now') WHERE school_id=?").run(v, dataStr, schoolId);
+  let parsed = null;
+  if (dataStr != null) { try { parsed = JSON.parse(dataStr); } catch (e) { parsed = null; } }
+  reindexSchool(schoolId, parsed, v, dataStr == null ? -1 : String(dataStr).length);
   return { ok: true, version: v };
 });
 
@@ -364,6 +483,8 @@ function deleteSchool(s) {
   const tx = db.transaction(() => {
     db.prepare('DELETE FROM sessions WHERE school_id=?').run(s.id);
     db.prepare('DELETE FROM history WHERE school_id=?').run(s.id);
+    db.prepare('DELETE FROM account_index WHERE school_id=?').run(s.id);
+    db.prepare('DELETE FROM account_index_meta WHERE school_id=?').run(s.id);
     db.prepare('DELETE FROM school_data WHERE school_id=?').run(s.id);
     const r = db.prepare('DELETE FROM schools WHERE id=?').run(s.id);
     if (!r.changes) throw new Error('school_not_found');
@@ -378,5 +499,5 @@ module.exports = { db, DB_FILE, DATA_DIR, createSchool, findSchool, getSchoolByI
   checkPassword, getData, getVersion, putData, addSession, hasSession, delSession, purgeSessions, snapshot, listHistory, getHistory, backupFile, normCode,
   allocateCode, slugFromName, isValidCode, RESERVED_CODES, STATUSES,
   getOwnerAccount, setOwnerAccount, hashSetupToken, createSetupToken, peekSetupToken, consumeSetupToken, armSetupTokenFromEnv,
-  normUsername, parseSchoolJson, accountsInSchoolData, findAccountsByUsername, usernameTaken, usernameConflict, listDuplicateUsernames,
+  normUsername, parseSchoolJson, accountsInSchoolData, findAccountsByUsername, findPortalAccountsByPhone, usernameTaken, usernameConflict, listDuplicateUsernames,
   defaultSchoolCode, isProtectedSchool, schoolNameMatches, deleteSchool };

@@ -19,6 +19,7 @@ const hours = require('./hours');
 const caisse = require('./caisse');
 const docs = require('./docs');
 const staff = require('./staff');
+const passwords = require('./passwords');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -27,19 +28,18 @@ const MAX_BODY = process.env.MAX_BODY || '15mb';
 const SESSION_DAYS = Number(process.env.SESSION_DAYS || 30);
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const CORS_ORIGINS = (process.env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+passwords.assertProductionSecret();
 let JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
   if (PROD) { console.error('JWT_SECRET is required in production'); process.exit(1); }
   // dev: a random secret kept next to the DB (never a predictable one)
   const f = path.join(store.DATA_DIR, '.jwt_secret');
   try { JWT_SECRET = require('fs').readFileSync(f, 'utf8').trim(); } catch (e) {}
-  if (!JWT_SECRET || JWT_SECRET.length < 32) { JWT_SECRET = crypto.randomBytes(48).toString('hex'); require('fs').writeFileSync(f, JWT_SECRET, { mode: 0o600 }); }
+  if (!passwords.secretOk(JWT_SECRET)) { JWT_SECRET = crypto.randomBytes(48).toString('hex'); require('fs').writeFileSync(f, JWT_SECRET, { mode: 0o600 }); }
   console.warn('[warn] JWT_SECRET not set — using a random dev secret from ' + f);
-} else if (JWT_SECRET.length < 32) console.warn('[warn] JWT_SECRET is short; use at least 32 random characters');
+}
 const COOKIE = 'otq_sess';
-const bcrypt = require('bcryptjs');
-const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10);
-const PW_ROUNDS = 10;
+const MIN_NEW_PASSWORD = passwords.MIN_NEW_PASSWORD;
 
 const app = express();
 app.disable('x-powered-by');
@@ -52,8 +52,8 @@ app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,
     directives: {
-      // The app uses React UMD + Babel standalone from unpkg (in-browser JSX => needs unsafe-eval/inline)
-      'script-src': ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://unpkg.com', 'https://accounts.google.com'],
+      // JSX is compiled ahead of time (public/assets/app.js and portal.js), so script-src does not need unsafe-eval.
+      'script-src': ["'self'", "'unsafe-inline'", 'https://accounts.google.com'],
       'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
       'img-src': ["'self'", 'data:', 'blob:'],
@@ -73,7 +73,13 @@ app.use(cors({
   credentials: true,
 }));
 app.use(cookieParser());
-app.use(express.json({ limit: MAX_BODY }));
+// Full-school saves are large. Everything else, including login, stays small so an anonymous request cannot force a 15MB parse.
+const jsonLarge = express.json({ limit: MAX_BODY });
+const jsonSmall = express.json({ limit: process.env.MAX_JSON || '256kb' });
+app.use((req, res, next) => {
+  const large = req.method === 'PUT' && (req.path === '/api/db' || /^\/api\/admin\/schools\/[^/]+\/import$/.test(req.path));
+  return (large ? jsonLarge : jsonSmall)(req, res, next);
+});
 
 const apiLimiter = rateLimit({ windowMs: 60_000, limit: Number(process.env.RATE_PER_MIN || 240), standardHeaders: 'draft-7', legacyHeaders: false });
 const loginLimiter = rateLimit({ windowMs: 15 * 60_000, skipSuccessfulRequests: true, limit: Number(process.env.LOGIN_PER_15MIN || 10), standardHeaders: 'draft-7', legacyHeaders: false,
@@ -137,7 +143,7 @@ app.post('/api/login', loginLimiter, (req, res) => {
     return res.status(400).json({ error: 'bad_request' });
   const s = store.findSchool(school);
   // always run bcrypt to keep timing similar
-  const ok = s ? store.checkPassword(s, password) : (store.checkPassword({ password_hash: DUMMY_HASH }, password), false);
+  const ok = s ? store.checkPassword(s, password) : (passwords.compare(password, null), false);
   if (!s || !ok) return res.status(401).json({ error: 'bad_credentials' });
   const blocked = onboard.statusError(s, store);
   if (blocked) return res.status(403).json({ error: blocked });
@@ -155,13 +161,16 @@ const isHash = v => typeof v === 'string' && /^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}
 const memo = new Map();
 function pwMatches(stored, typed) {
   const t = nz(typed);
-  if (!isHash(stored)) return nz(stored) === t && t !== '';             // legacy plain text (migrated on sign-in)
+  if (!isHash(stored)) {
+    passwords.compare(t || 'x', null);                                  // same cost when the account is still plain text
+    return nz(stored) === t && t !== '';                                 // legacy plain text (migrated on sign-in)
+  }
   const k = crypto.createHash('sha256').update(stored + '\0' + t).digest('base64');
   if (memo.has(k)) return memo.get(k);
-  const ok = bcrypt.compareSync(t, stored);
+  const ok = passwords.compare(t, stored);
   if (memo.size > 5000) memo.clear(); memo.set(k, ok); return ok;
 }
-const hashPw = plain => bcrypt.hashSync(nz(plain), PW_ROUNDS);
+const hashPw = plain => passwords.hash(nz(plain));
 function parseData(schoolId) {
   const d = store.getData(schoolId);
   if (!d || d.data == null) return null;
@@ -186,7 +195,7 @@ function findAppUser(data, username, password) {
   };
   const cands = [pick(data.users), pick(data.monitors, 'monitor')].filter(Boolean);
   for (const c of cands) if (pwMatches(c.rec.password, password)) return { id: c.rec.id, name: c.rec.name, role: c.role, rec: c.rec, cid: c.rec.cid };
-  if (!cands.length) bcrypt.compareSync(nz(password), DUMMY_HASH); // same cost whether the username exists or not
+  if (!cands.length) passwords.compare(nz(password), null); // same cost whether the username exists or not
   return null;
 }
 const hasUsername = (data, un) => !!data && [...(data.users || []), ...(data.monitors || []), ...(data.portalUsers || [])].some(x => x && nz(x.username).toLowerCase() === un);
@@ -205,7 +214,8 @@ function currentAppUser(data, u) {
   if (!u.owner && pwTag(x.password) !== u.tag) return null;
   return { role: u.role === 'monitor' ? 'monitor' : (x.role || 'secretary') };
 }
-/** Hash every plain-text in-app password; keep stored hashes for blank/unchanged ones. Returns true if something changed. */
+/** Hash every plain-text in-app password; keep stored hashes for blank/unchanged ones.
+ *  A different new password shorter than MIN_NEW_PASSWORD is rejected. The same short password is still accepted. */
 function securePasswords(data, stored) {
   let changed = false;
   for (const k of ['users', 'monitors', 'portalUsers']) {
@@ -218,10 +228,12 @@ function securePasswords(data, stored) {
       if (typeof pw !== 'string') { x.password = String(pw); }
       if (isHash(x.password)) continue;
       if (o && isHash(o.password) && pwMatches(o.password, x.password)) { x.password = o.password; continue; } // same password, keep hash
+      if (o && !isHash(o.password) && nz(o.password) === nz(x.password)) { x.password = hashPw(x.password); changed = true; continue; } // legacy plain text, even if short
+      if (nz(x.password).length < MIN_NEW_PASSWORD) return { changed: false, error: 'weak_password' };
       x.password = hashPw(x.password); changed = true;
     }
   }
-  return changed;
+  return { changed, error: '' };
 }
 const redact = data => {
   if (!data) return data;
@@ -246,36 +258,30 @@ function migratePlainPasswords(s, data, username, password) {
   const user = findAppUser(data, username, password);
   if (!user || isHash(user.rec.password)) return { data, user };
   const cur = store.getData(s.id);
-  if (securePasswords(data, JSON.parse(cur.data))) store.putData(s.id, null, JSON.stringify(data), 'before-password-hashing');
+  const secured = securePasswords(data, JSON.parse(cur.data));
+  if (secured.changed) store.putData(s.id, null, JSON.stringify(data), 'before-password-hashing');
   data = parseData(s.id);
   return { data, user: findAppUser(data, username, password) };
 }
 function sessionUser(found) {
   return { id: found.id, name: found.name, role: found.role, tag: pwTag(found.rec.password), cid: found.cid || found.rec && found.rec.cid };
 }
+/** Re-hash an old bcrypt cost the next time that password is used. Other devices for that person sign in again. */
+function hardenStoredPassword(schoolId, role, userId, plain, stored) {
+  if (!isHash(stored) || passwords.roundsOf(stored) >= passwords.BCRYPT_ROUNDS) return stored;
+  const hashed = hashPw(plain);
+  return updateAccountPassword(schoolId, role, userId, hashed) ? hashed : stored;
+}
 
 function findPortalAccountsByPhone(canon) {
-  const out = [];
-  if (!canon) return out;
-  for (const row of store.listSchools()) {
-    const s = store.getSchoolById(row.id);
-    if (!s) continue;
-    const data = parseData(s.id);
-    if (!data) continue;
-    for (const u of data.portalUsers || []) {
-      if (!u || typeof u !== 'object' || isOff(u) || !u.activatedAt) continue;
-      const c = (data.candidates || []).find(x => x && x.id === u.cid);
-      if (!c || portal.canonicalPhone(c.phone) !== canon) continue;
-      out.push({ school: s, data, rec: u, cid: u.cid, candidate: c });
-    }
-  }
-  return out;
+  return store.findPortalAccountsByPhone(canon);
 }
 function migrateStudentHit(hit) {
   if (!hit || isHash(hit.rec.password)) return hit;
   const cur = store.getData(hit.school.id);
   const data = parseData(hit.school.id);
-  if (data && cur && cur.data != null && securePasswords(data, JSON.parse(cur.data))) {
+  const secured = data && cur && cur.data != null ? securePasswords(data, JSON.parse(cur.data)) : null;
+  if (secured && secured.changed) {
     store.putData(hit.school.id, null, JSON.stringify(data), 'before-password-hashing');
     dataCache.delete(hit.school.id);
     bodyCache.delete(hit.school.id);
@@ -294,12 +300,12 @@ function studentPhoneSignin(req, res) {
     return res.status(400).json({ error: 'bad_request' });
   const canon = portal.canonicalPhone(phone);
   if (!canon) {
-    bcrypt.compareSync(nz(password), DUMMY_HASH);
+    passwords.compare(nz(password), null);
     return res.status(401).json({ error: 'bad_credentials' });
   }
   const hits = findPortalAccountsByPhone(canon);
   if (!hits.length) {
-    bcrypt.compareSync(nz(password), DUMMY_HASH);
+    passwords.compare(nz(password), null);
     return res.status(401).json({ error: 'bad_credentials' });
   }
   const matched = hits.filter(h => pwMatches(h.rec.password, password));
@@ -329,6 +335,7 @@ function studentPhoneSignin(req, res) {
   }
   const hit = migrateStudentHit(picked[0]);
   if (!hit) return res.status(500).json({ error: 'server_error' });
+  hit.rec.password = hardenStoredPassword(hit.school.id, 'student', hit.rec.id, password, hit.rec.password);
   const user = { id: hit.rec.id, name: hit.rec.name || (hit.candidate && hit.candidate.name) || '', role: 'student', rec: hit.rec, cid: hit.rec.cid };
   return finishSignin(res, hit.school, sessionUser(user), false);
 }
@@ -354,11 +361,12 @@ app.post('/api/signin', loginLimiter, accountLimiter, (req, res) => {
         if (!portal.portalEnabled(mig.data && mig.data.settings) || !mig.user.rec.activatedAt)
           return res.status(403).json({ error: 'portal_disabled' });
       }
+      mig.user.rec.password = hardenStoredPassword(s.id, mig.user.role, mig.user.id, password, mig.user.rec.password);
       return finishSignin(res, s, sessionUser(mig.user), false);
     }
     // wrong password for the in-app username: still allow the "admin" + school-password fallback on other schools
     if (nz(username).toLowerCase() !== 'admin') {
-      bcrypt.compareSync(nz(password), DUMMY_HASH);
+      passwords.compare(nz(password), null);
       return res.status(401).json({ error: 'bad_credentials' });
     }
   }
@@ -385,10 +393,10 @@ app.post('/api/signin', loginLimiter, accountLimiter, (req, res) => {
       }
       if (user) return finishSignin(res, s, user, setup);
     }
-    if (!matches.length) store.checkPassword({ password_hash: DUMMY_HASH }, password);
+    if (!matches.length) passwords.compare(password, null);
     return res.status(401).json({ error: 'bad_credentials' });
   }
-  store.checkPassword({ password_hash: DUMMY_HASH }, password);
+  passwords.compare(password, null);
   return res.status(401).json({ error: 'bad_credentials' });
 });
 
@@ -555,7 +563,11 @@ app.post('/api/forgot-password', forgotIpLimiter, forgotAccountLimiter, async (r
 function takeResetCodeForUsername(username, code) {
   purgeResetCodes();
   const suffix = ':' + nz(username).toLowerCase();
-  const keys = [...resetCodes.keys()].filter(k => k.endsWith(suffix));
+  const keys = [...resetCodes.keys()].filter(k => {
+    if (!k.endsWith(suffix)) return false;
+    // school id is the digits before the username, so "1:0:admin" is not a reset for "admin"
+    return /^\d+$/.test(k.slice(0, k.length - suffix.length));
+  });
   if (keys.length !== 1) return { ok: false };
   const schoolId = Number(keys[0].slice(0, keys[0].length - suffix.length));
   const got = takeResetCode(schoolId, username, code);
@@ -577,7 +589,7 @@ app.post('/api/reset-password', resetIpLimiter, (req, res) => {
       !username.trim() || username.length > 100 || code.length > 20 || password.length > 200)
     return res.status(400).json({ error: 'bad_request' });
   const pw = nz(password);
-  if (pw.length < 4) return res.status(400).json({ error: 'weak_password' });
+  if (pw.length < MIN_NEW_PASSWORD) return res.status(400).json({ error: 'weak_password' });
   const got = takeResetCodeForUsername(username, code);
   if (!got.ok) return res.status(400).json({ error: 'invalid_code' });
   const s = store.getSchoolById(got.schoolId);
@@ -675,7 +687,7 @@ function redactForMonitor(data, user) {
   const s = d.settings && typeof d.settings === 'object' ? d.settings : {};
   d.settings = { school: s.school || '', absLimit: s.absLimit, studentPortal: s.studentPortal !== false };
   d.users = (d.users || []).filter(u => u && typeof u === 'object').map(u => ({ id: u.id, name: u.name || '', role: u.role || '' }));
-  d.monitors = (d.monitors || []).filter(m => m && typeof m === 'object').map(m => ({ id: m.id, name: m.name || '', phone: m.phone || '' }));
+  d.monitors = (d.monitors || []).filter(m => m && typeof m === 'object').map(m => ({ id: m.id, name: m.name || '', phone: String(m.id) === mid ? (m.phone || '') : '' }));
   d.vehicles = (d.vehicles || []).filter(v => v && typeof v === 'object').map(v => ({ id: v.id, plate: v.plate || '', model: v.model || '' }));
   const ownCids = new Set();
   (d.sessions || []).forEach(sess => {
@@ -690,9 +702,10 @@ function redactForMonitor(data, user) {
   }));
   d.sessions = (d.sessions || []).map(sess => {
     if (!sess || sess.monitorId === mid) return sess;
-    const copy = { ...sess };
-    delete copy.notes;
-    return copy;
+    return {
+      id: sess.id, date: sess.date, time: sess.time, duration: sess.duration, type: sess.type,
+      monitorId: sess.monitorId, vehicleId: sess.vehicleId || '', att: [],
+    };
   });
   return d;
 }
@@ -707,7 +720,12 @@ function scopeMonitorWrite(stored, data, user) {
   for (const c of (data.candidates || [])) {
     if (!c || c.id == null) continue;
     seen.add(c.id);
-    cands.push(oldC.has(c.id) ? oldC.get(c.id) : c);
+    if (oldC.has(c.id)) cands.push(oldC.get(c.id));
+    else cands.push({
+      id: c.id, name: String(c.name || '').slice(0, 120), phone: String(c.phone || '').slice(0, 40),
+      license: String(c.license || '').slice(0, 20), stage: String(c.stage || 'reg').slice(0, 40),
+      monitorId: mid, codeHours: c.codeHours, driveHours: c.driveHours,
+    });
   }
   for (const [id, o] of oldC) if (!seen.has(id)) cands.push(o);
   data.candidates = cands;
@@ -719,9 +737,13 @@ function scopeMonitorWrite(stored, data, user) {
     if (!s || s.id == null) continue;
     keptS.add(s.id);
     if (s.monitorId === mid && incomingS.has(s.id)) {
-      const next = incomingS.get(s.id);
-      next.monitorId = mid;
-      sessions.push(next);
+      const pending = (s.att || []).some(a => a && a.status === 'pending');
+      if (pending) sessions.push(s);
+      else {
+        const next = incomingS.get(s.id);
+        next.monitorId = mid;
+        sessions.push(next);
+      }
     } else sessions.push(s);
   }
   for (const s of (data.sessions || [])) {
@@ -734,18 +756,29 @@ function scopeMonitorWrite(stored, data, user) {
   data.notes = extraN.concat(stored.notes || []);
 
   const lids = new Set((stored.log || []).filter(x => x && x.id != null).map(x => x.id));
-  const extraL = (data.log || []).filter(x => x && x.id != null && !lids.has(x.id));
+  const monName = user && user.name ? String(user.name).slice(0, 80) : '';
+  const extraL = (data.log || []).filter(x => x && x.id != null && !lids.has(x.id)).slice(0, 20)
+    .map(x => ({ id: x.id, date: x.date || new Date().toISOString(), user: monName, text: String(x.text || '').slice(0, 300) }));
   data.log = extraL.concat(stored.log || []);
 
   const mine = 'm:' + mid;
   const ownUpdates = new Map((data.notifs || []).filter(n => n && n.id != null && n.to === mine).map(n => [n.id, n]));
   const haveN = new Set((stored.notifs || []).filter(n => n && n.id != null).map(n => n.id));
-  const extraNf = (data.notifs || []).filter(n => n && n.id != null && !haveN.has(n.id));
+  const extraNf = (data.notifs || []).filter(n => n && n.id != null && !haveN.has(n.id) && n.to === mine);
   data.notifs = (stored.notifs || []).map(n => (n && n.to === mine && ownUpdates.has(n.id)) ? ownUpdates.get(n.id) : n).concat(extraNf);
 
   const haveR = new Set((stored.requests || []).filter(r => r && r.id != null).map(r => r.id));
   const extraR = (data.requests || []).filter(r => r && r.id != null && !haveR.has(r.id) && r.monitorId === mid).map(r => ({ ...r, status: 'pending', monitorId: mid }));
   data.requests = extraR.concat(stored.requests || []);
+}
+
+function rolesOk(data) {
+  for (const u of (data.users || [])) {
+    if (!u || typeof u !== 'object') continue;
+    if (u.role == null || u.role === '' || u.role === 'manager' || u.role === 'secretary') continue;
+    return false;
+  }
+  return true;
 }
 
 // What each role may NOT change through the API (same limits as the app's screens): taken from the stored copy.
@@ -773,7 +806,9 @@ app.put('/api/db', auth, (req, res) => {
     for (const k of locked) { if (stored[k] === undefined) delete data[k]; else data[k] = stored[k]; }
   }
   if (req.role === 'monitor') scopeMonitorWrite(stored, data, req.appUser);
-  securePasswords(data, stored);
+  const secured = securePasswords(data, stored);
+  if (secured.error) return res.status(400).json({ error: secured.error });
+  if (!rolesOk(data)) return res.status(400).json({ error: 'invalid_data' });
   if (!sanitizeEmails(data)) return res.status(400).json({ error: 'invalid_email' });
   if (store.usernameConflict(data, req.school.id)) return res.status(400).json({ error: 'username_taken' });
   const hoursGuard = hours.guardBookings(stored, data, {
@@ -815,9 +850,16 @@ admin.use((req, res, next) => {
   if (got.length !== exp.length || !crypto.timingSafeEqual(got, exp)) return res.status(401).json({ error: 'unauthorized' });
   next();
 });
+const ADMIN_ERRORS = new Set([
+  'school not found', 'snapshot not found', 'invalid_data', 'invalid_email', 'invalid_status',
+  'password must be at least 8 chars', 'code must be 2-40 chars: a-z 0-9 _ -',
+  'protected_school', 'school_not_found', 'name_mismatch', 'invalid_code', 'code_taken',
+  'weak_password', 'already_exists', 'bad_request', 'invalid_username',
+]);
 const wrap = fn => (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(fn(req)); } catch (e) {
-  // our own validation messages are fine to show; database internals are not
-  const msg = /^SQLITE|constraint|sql/i.test(e.code || '') || /constraint|sqlite/i.test(e.message) ? (/UNIQUE/i.test(e.message) ? 'already_exists' : 'bad_request') : e.message;
+  const raw = String(e && e.message || '');
+  const sqlite = /^SQLITE|constraint|sql/i.test(e.code || '') || /constraint|sqlite/i.test(raw);
+  const msg = sqlite ? (/UNIQUE/i.test(raw) ? 'already_exists' : 'bad_request') : (ADMIN_ERRORS.has(raw) ? raw : 'bad_request');
   res.status(400).json({ error: msg }); } };
 const need = ident => { const s = store.findSchool(ident); if (!s) throw new Error('school not found'); return s; };
 admin.get('/schools', wrap(() => store.listSchools()));
@@ -828,7 +870,10 @@ admin.get('/schools/:code/export', wrap(req => { const s = need(req.params.code)
 admin.put('/schools/:code/import', wrap(req => {
   const s = need(req.params.code); const data = (req.body || {}).data;
   if (!validDB(data)) throw new Error('invalid_data');
-  const cur = store.getData(s.id); securePasswords(data, cur.data == null ? null : JSON.parse(cur.data));
+  const cur = store.getData(s.id);
+  const secured = securePasswords(data, cur.data == null ? null : JSON.parse(cur.data));
+  if (secured.error) throw new Error(secured.error);
+  if (!rolesOk(data)) throw new Error('invalid_data');
   if (!sanitizeEmails(data)) throw new Error('invalid_email');
   return store.putData(s.id, null, JSON.stringify(data), 'before-admin-import');
 }));
@@ -993,7 +1038,11 @@ app.get(['/fr', '/fr/'], (req, res) => {
 // GEO/SEO: static, JS-free guide pages in French and Arabic (readable by AI crawlers that do not run JavaScript).
 app.get(['/fr/logiciel-auto-ecole-maroc', '/fr/logiciel-auto-ecole-maroc/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'fr-logiciel-auto-ecole-maroc.html')); });
 app.get(['/ar/barnamaj-tasyir-madrasat-assiyaqa', '/ar/barnamaj-tasyir-madrasat-assiyaqa/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'ar-barnamaj-tasyir-madrasat-assiyaqa.html')); });
-app.use(express.static(PUBLIC, { index: 'index.html', maxAge: 0, redirect: false }));
+app.use(express.static(PUBLIC, { index: 'index.html', maxAge: 0, redirect: false, dotfiles: 'ignore' }));
+app.use((req, res) => {
+  if (req.path.startsWith('/api')) return res.status(404).json({ error: 'not_found' });
+  res.status(404).type('text/plain').send('Not found');
+});
 
 app.use((err, req, res, next) => {
   if (err.type === 'entity.too.large') return res.status(413).json({ error: 'too_large' });
@@ -1013,5 +1062,13 @@ function seedSchool() {
   } catch (e) { console.error('[seed] failed: ' + e.message); }
 }
 
-if (require.main === module) { seedSchool(); store.purgeSessions(); setInterval(() => { try { store.purgeSessions(); } catch (e) {} }, 3600e3).unref(); app.listen(PORT, HOST, () => console.log(`Otoqol backend on http://${HOST}:${PORT}  (db: ${store.DB_FILE})`)); }
+if (require.main === module) {
+  seedSchool(); store.purgeSessions(); setInterval(() => { try { store.purgeSessions(); } catch (e) {} }, 3600e3).unref();
+  const server = app.listen(PORT, HOST, () => console.log(`Otoqol backend on http://${HOST}:${PORT}  (db: ${store.DB_FILE})`));
+  server.requestTimeout = Number(process.env.REQUEST_TIMEOUT_MS || 30000);
+  server.headersTimeout = Number(process.env.HEADERS_TIMEOUT_MS || 20000);
+  server.keepAliveTimeout = 10000;
+  if (PROD && !process.env.TRUST_PROXY) console.warn('[warn] TRUST_PROXY is not set. Behind Railway, set TRUST_PROXY=1 so rate limits see each visitor.');
+  if (PROD && process.env.OWNER_PASSWORD && !process.env.OWNER_PASSWORD_HASH) console.warn('[warn] OWNER_PASSWORD is plain text. Set OWNER_PASSWORD_HASH (bcrypt) and remove OWNER_PASSWORD.');
+}
 module.exports = app;

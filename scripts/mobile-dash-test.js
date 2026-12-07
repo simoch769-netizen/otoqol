@@ -49,7 +49,7 @@ function seed() {
       { id: 'u1', name: 'المدير', role: 'manager', username: 'admin', password: 'MgrPass1' },
       { id: 'u2', name: 'السكريتيرة', role: 'secretary', username: 'secretary', password: 'SecPass1' }
     ],
-    monitors: [{ id: 'm1', name: 'Karim', phone: '0612345678', licenseNo: 'M-1', username: 'karim', password: '1234' }],
+    monitors: [{ id: 'm1', name: 'Karim', phone: '0612345678', licenseNo: 'M-1', username: 'karim', password: 'MonPass1' }],
     vehicles: [
       { id: 'v1', plate: '6790/أ/7', model: 'Dacia Logan', insurance: d(0), visit: d(-5), tax: d(12) },
       { id: 'v2', plate: '12345-A-6', model: 'Renault Clio', insurance: d(3), visit: d(40), tax: d(200) }

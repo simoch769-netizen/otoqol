@@ -23,8 +23,8 @@ async function run(name, conc, fn) {
 const seed = () => {
   const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const cands = Array.from({ length: 300 }, (_, i) => ({ id: 'c' + i, name: 'Candidate ' + i, cin: 'AB' + i, phone: '06000' + i, license: 'B', price: 3500, stage: 'drive', createdAt: d(-i % 90), exams: [] }));
-  return { settings: { school: 'Load', absLimit: 3 }, users: [{ id: 'u1', name: 'M', role: 'manager', username: 'admin', password: '1234' }, { id: 'u2', name: 'S', role: 'secretary', username: 'secretary', password: '1234' }],
-    monitors: Array.from({ length: 8 }, (_, i) => ({ id: 'm' + i, name: 'Mon ' + i, username: 'mon' + i, password: '1234' })), vehicles: [{ id: 'v1', plate: '1-A-1', model: 'Logan' }],
+  return { settings: { school: 'Load', absLimit: 3 }, users: [{ id: 'u1', name: 'M', role: 'manager', username: 'admin', password: 'Load1234' }, { id: 'u2', name: 'S', role: 'secretary', username: 'secretary', password: 'Load1234' }],
+    monitors: Array.from({ length: 8 }, (_, i) => ({ id: 'm' + i, name: 'Mon ' + i, username: 'mon' + i, password: 'Load1234' })), vehicles: [{ id: 'v1', plate: '1-A-1', model: 'Logan' }],
     candidates: cands, sessions: Array.from({ length: 2000 }, (_, i) => ({ id: 's' + i, date: d((i % 120) - 60), time: '09:00', duration: 1, type: 'conduite', monitorId: 'm' + (i % 8), vehicleId: 'v1', att: [{ cid: 'c' + (i % 300), status: 'present', reason: '' }] })),
     payments: Array.from({ length: 900 }, (_, i) => ({ id: 'p' + i, no: i + 1, cid: 'c' + (i % 300), amount: 500, date: d(-(i % 90)), note: '' })), expenses: [], notifs: [], requests: [], notes: [], log: [] };
 };
@@ -39,7 +39,7 @@ const seed = () => {
   let r = await fetch(B + '/api/signin', { method: 'POST', headers: H, body: JSON.stringify({ username: 'admin', password: 'LoadPw2026!' }) });
   let ck = r.headers.get('set-cookie').split(';')[0];
   r = await fetch(B + '/api/db', { method: 'PUT', headers: { ...H, Cookie: ck }, body: JSON.stringify({ version: 0, data: seed() }) });
-  r = await fetch(B + '/api/signin', { method: 'POST', headers: H, body: JSON.stringify({ username: 'admin', password: '1234' }) });
+  r = await fetch(B + '/api/signin', { method: 'POST', headers: H, body: JSON.stringify({ username: 'admin', password: 'Load1234' }) });
   ck = r.headers.get('set-cookie').split(';')[0]; const C = { ...H, Cookie: ck };
   const size = (await (await fetch(B + '/api/db', { headers: C })).text()).length;
   console.log(`data blob: ${(size / 1024).toFixed(0)} KB · ${SECS}s per scenario · server RSS at start ${rssStart.toFixed(0)} MB`);
@@ -49,7 +49,7 @@ const seed = () => {
     res.push(await run('GET /healthz', conc, async () => { const x = await fetch(B + '/healthz'); await x.arrayBuffer(); return x.status; }));
     res.push(await run('GET /api/db/version (poll)', conc, async () => { const x = await fetch(B + '/api/db/version', { headers: C }); await x.arrayBuffer(); return x.status; }));
     res.push(await run('GET /api/db (full data)', conc, async () => { const x = await fetch(B + '/api/db', { headers: C }); await x.arrayBuffer(); return x.status; }));
-    res.push(await run('POST /api/signin (bcrypt)', conc, async w => { const x = await fetch(B + '/api/signin', { method: 'POST', headers: H, body: JSON.stringify({ username: w % 2 ? 'admin' : 'mon' + (w % 8), password: '1234' }) }); await x.arrayBuffer(); return x.status; }));
+    res.push(await run('POST /api/signin (bcrypt)', conc, async w => { const x = await fetch(B + '/api/signin', { method: 'POST', headers: H, body: JSON.stringify({ username: w % 2 ? 'admin' : 'mon' + (w % 8), password: 'Load1234' }) }); await x.arrayBuffer(); return x.status; }));
   }
   // concurrent writers: each adds one note with optimistic versioning (retry on 409) -> no write may be lost
   let wrote = 0, conflicts = 0;
