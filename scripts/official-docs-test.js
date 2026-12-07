@@ -256,9 +256,8 @@ function seed() {
     const tok = inv.j && inv.j.url && (new URL(inv.j.url, B).searchParams.get('token') || '');
     const act = await req(B, 'POST', '/api/portal/activate', { token: tok, password: 'StudPass1', consent: true });
     t('portal student activated', act.s === 200, 'status=' + act.s + ' ' + JSON.stringify(act.j));
-    const stuUser = (act.j && act.j.user && act.j.user.username) || (inv.j && inv.j.username);
-    const stu = await req(B, 'POST', '/api/signin', { username: stuUser, password: 'StudPass1' });
-    t('student signs in', stu.s === 200 && stu.j && stu.j.user && stu.j.user.role === 'student', 'status=' + stu.s + ' user=' + stuUser);
+    const stu = await req(B, 'POST', '/api/signin', { phone: '+212 600-000001', password: 'StudPass1' });
+    t('student signs in with phone', stu.s === 200 && stu.j && stu.j.user && stu.j.user.role === 'student', 'status=' + stu.s);
 
     const stuLiv = await req(B, 'GET', '/api/portal/livret', undefined, stu.cookie);
     t('student portal livret is own booklet', stuLiv.s === 200 && stuLiv.j.candidate && stuLiv.j.candidate.id === 'c1');

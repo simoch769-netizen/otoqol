@@ -418,7 +418,7 @@ const I18N = {
     opening: 'رصيد الافتتاح', closing: 'رصيد الإقفال', totalIn: 'مجموع الدخول',
     totalOut: 'مجموع الخروج', net: 'الصافي', cashExpected: 'النقد المتوقع',
     cashIn: 'دخول نقدي', cashOut: 'خروج نقدي', cashNet: 'صافي النقد',
-    methods: { cash: 'نقدا', transfer: 'تحويل بنكي', cheque: 'شيك', card: 'بطاقة' },
+    methods: { cash: 'نقدًا', transfer: 'تحويل بنكي', cheque: 'شيك', card: 'بطاقة' },
   },
   fr: {
     payments: 'Encaissements', expenses: 'Dépenses', manual: 'Écritures manuelles', summary: 'Récapitulatif',

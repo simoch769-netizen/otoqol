@@ -41,7 +41,7 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     t('nosniff + Referrer-Policy + Permissions-Policy', hh('x-content-type-options') === 'nosniff' && hh('referrer-policy') === 'no-referrer' && /camera=\(\)/.test(hh('permissions-policy')));
     t('HSTS in production', /max-age=31536000/.test(hh('strict-transport-security')));
     t('no X-Powered-By', !home.h.get('x-powered-by'));
-    t('CDN scripts pinned with SRI', (appPage.text.match(/integrity="sha384-/g) || []).length === 3 && !/unpkg\.com\/react@18\//.test(appPage.text));
+    t('React is vendored with SRI, not loaded from a CDN', (appPage.text.match(/integrity="sha384-/g) || []).length >= 2 && /\/assets\/vendor\/react\.production\.min\.js" integrity="sha384-/.test(appPage.text) && !/unpkg\.com\/react@18\//.test(appPage.text));
 
     // ---- store plain-text passwords directly in the DB = how the live DB looks before this release
     const Database = require('better-sqlite3'); const raw = new Database(path.join(DIR, 'otoqol.sqlite'));
@@ -96,6 +96,28 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     const after = (await req('GET', '/api/admin/schools/sec/export', undefined, AH)).j.data;
     t('monitor cannot add a manager / change passwords / settings / payments', put.s === 200 && !after.users.some(u => u.id === 'hack') && after.settings.school !== 'PWNED' && after.payments.length === 1 && (await signin('hacker', 'hacked1', nextIp())).s === 401);
     t('monitor can still do monitor work (e.g. data it owns)', after.candidates.some(c => c.id === 'c9'));
+    const monView = await req('GET', '/api/db', undefined, {}, mon);
+    t('monitor cannot read payments, expenses or national IDs', monView.s === 200 && monView.j.data.payments.length === 0 && monView.j.data.expenses.length === 0 && !(monView.j.data.candidates || []).some(c => c.cin || c.price));
+    const tamper = JSON.parse(JSON.stringify(monView.j.data));
+    tamper.candidates = (tamper.candidates || []).concat([{ id: 'c1', name: 'Hacked', price: 1, cin: 'ZZ' }]);
+    tamper.payments = [{ id: 'px', cid: 'c1', amount: 999, date: '2026-01-02', note: '' }];
+    tamper.sessions = (tamper.sessions || []).concat([{ id: 's-other', date: '2026-02-01', time: '09:00', duration: 1, type: 'conduite', monitorId: 'someone-else', vehicleId: '', notes: 'x', att: [] }]);
+    const tamperPut = await req('PUT', '/api/db', { version: monView.j.version, data: tamper }, {}, mon);
+    const tamperAfter = (await req('GET', '/api/admin/schools/sec/export', undefined, AH)).j.data;
+    const c1 = tamperAfter.candidates.find(c => c.id === 'c1');
+    t('monitor cannot rename a candidate, inject a payment, or add another instructor’s lesson', tamperPut.s === 200 && c1 && c1.name !== 'Hacked' && !c1.cin && tamperAfter.payments.every(p => p.id !== 'px') && !tamperAfter.sessions.some(s => s.id === 's-other'));
+    const mgrCk = (await signin('admin', '1234', nextIp())).ck;
+    const gdb = await req('GET', '/api/db', undefined, {}, mgrCk);
+    const withSess = JSON.parse(JSON.stringify(gdb.j.data));
+    withSess.sessions.push({ id: 's-mon', date: '2026-06-01', time: '09:00', duration: 1, type: 'conduite', monitorId: 'm1', vehicleId: '', notes: '', att: [{ cid: 'c1', status: 'planned', reason: '' }] });
+    t('manager can add a lesson for the monitor', (await req('PUT', '/api/db', { version: gdb.j.version, data: withSess }, {}, mgrCk)).s === 200);
+    const mon2 = await req('GET', '/api/db', undefined, {}, mon);
+    const edited = JSON.parse(JSON.stringify(mon2.j.data));
+    const mine = (edited.sessions || []).find(s => s.id === 's-mon');
+    if (mine) mine.att[0].status = 'present';
+    const putA = await req('PUT', '/api/db', { version: mon2.j.version, data: edited }, {}, mon);
+    const expA = (await req('GET', '/api/admin/schools/sec/export', undefined, AH)).j.data;
+    t('monitor can record attendance on their own lesson', !!mine && putA.s === 200 && expA.sessions.find(s => s.id === 's-mon').att[0].status === 'present', putA.s + ' ' + JSON.stringify(putA.j));
     const sec = (await signin('secretary', '1234', nextIp())).ck;
     g = await req('GET', '/api/db', undefined, {}, sec); const e2 = JSON.parse(JSON.stringify(g.j.data));
     e2.users.find(u => u.id === 'u2').role = 'manager'; e2.settings.school = 'PWNED2'; e2.payments.push({ id: 'p2', no: 2, cid: 'c1', amount: 50, date: '2026-01-02', note: '' });
@@ -151,6 +173,23 @@ const plainDB = () => ({ settings: { school: 'Sec', absLimit: 3 },
     for (let i = 0; i < 31; i++) r = await signin('karim', 'bad' + i, { 'X-Forwarded-For': '10.2.' + Math.floor(i / 5) + '.' + i });
     t('distributed guessing on one account (many IPs) -> 429', r.s === 429);
     t('legacy /api/login also rate limited', await (async () => { let x; for (let i = 0; i < 11; i++) x = await req('POST', '/api/login', { school: 'sec', password: 'bad' + i }, { 'X-Forwarded-For': '10.3.3.3' }); return x.s === 429; })());
+
+    // A wrong password must not reveal that the school is pending, rejected or inactive.
+    const pend = await req('POST', '/api/admin/schools', { code: 'pend', name: 'Pending School', password: 'PendPw2026!' }, AH);
+    t('pending-school fixture created', pend.s === 200);
+    const rawP = new Database(path.join(DIR, 'otoqol.sqlite'));
+    const pendId = rawP.prepare("SELECT id FROM schools WHERE code='pend'").get().id;
+    rawP.prepare("UPDATE schools SET status='pending', active=0 WHERE id=?").run(pendId);
+    rawP.prepare('UPDATE school_data SET data=? WHERE school_id=?').run(JSON.stringify({
+      settings: { school: 'Pending School', absLimit: 3 },
+      users: [{ id: 'u1', name: 'Pending Manager', role: 'manager', username: 'penduser', password: 'RightPass1' }],
+      monitors: [], vehicles: [], candidates: [], sessions: [], payments: [], expenses: [], notifs: [], requests: [], notes: [], log: [],
+    }), pendId);
+    rawP.close();
+    const pendBad = await signin('penduser', 'wrong-pass', nextIp());
+    t('wrong password on a pending school is 401, not a status leak', pendBad.s === 401 && pendBad.j?.error === 'bad_credentials', JSON.stringify(pendBad.j));
+    const pendOk = await signin('penduser', 'RightPass1', nextIp());
+    t('right password on a pending school is still school_pending', pendOk.s === 403 && pendOk.j?.error === 'school_pending', JSON.stringify(pendOk.j));
 
     // ---- stored XSS (browser)
     let pw = null; try { pw = require('playwright-core'); } catch (e) { try { pw = require('/tmp/pw/node_modules/playwright-core'); } catch (e2) {} }
