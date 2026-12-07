@@ -17,7 +17,8 @@ const crypto = require('crypto');
 const KINDS = new Set(['secretary', 'monitor']);
 const USERNAME_RE = /^[\p{L}\p{N}][\p{L}\p{N}._@-]{2,39}$/u;
 const RESERVED = new Set(['admin', 'owner', 'root', 'manager', 'system']);
-const PW_MIN = 6, PW_MAX = 100;
+const passwords = require('./passwords');
+const PW_MIN = passwords.MIN_NEW_PASSWORD, PW_MAX = 100;
 const NAME_MAX = 80, PHONE_MAX = 30;
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, max);

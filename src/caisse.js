@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('crypto');
+const { formulaSafe, csvEscape, attachmentName } = require('./safe');
 
 const METHODS = ['cash', 'transfer', 'cheque', 'card'];
 const METHOD_SET = new Set(METHODS);
@@ -442,11 +443,6 @@ const I18N = {
   },
 };
 
-function csvEscape(v) {
-  const s = v == null ? '' : String(v);
-  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-  return s;
-}
 
 function csvTable(headers, rows) {
   const lines = [headers.map(csvEscape).join(',')];
@@ -582,7 +578,7 @@ function sheetXml(rows) {
       if (typeof val === 'number' && Number.isFinite(val)) {
         cells += '<c r="' + ref + '"><v>' + val + '</v></c>';
       } else {
-        cells += '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>';
+        cells += '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(formulaSafe(val)) + '</t></is></c>';
       }
     });
     out.push('<row r="' + r + '">' + cells + '</row>');
@@ -710,7 +706,7 @@ function install(app, deps) {
     period.format = String((req.query && req.query.format) || 'csv') === 'xlsx' ? 'xlsx' : 'csv';
     const file = exportFile(data, period);
     res.set('Content-Type', file.mime);
-    res.set('Content-Disposition', 'attachment; filename="' + file.filename + '"');
+    res.set('Content-Disposition', 'attachment; filename="' + attachmentName(file.filename, 'otoqol-caisse.csv') + '"');
     res.send(file.buffer);
   });
 }

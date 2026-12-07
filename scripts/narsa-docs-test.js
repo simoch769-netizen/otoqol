@@ -1,6 +1,7 @@
 // NARSA printable documents: unit tests + API + UI.
 // node scripts/narsa-docs-test.js
 'use strict';
+const { clickNavItem } = require('./click-nav');
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const narsa = require('../public/narsa-docs.js');
 
@@ -208,7 +209,7 @@ async function uiTests() {
     await page.locator('[data-oq-narsa-modal]').screenshot({ path: path.join(OUT, 'narsa-missing-ar.png') });
 
     await page.goto(B + '/app', { waitUntil: 'networkidle', timeout: 30000 });
-    await page.getByText('الإعدادات', { exact: false }).first().click();
+    await clickNavItem(page, 'settings');
     await page.waitForSelector('[data-oq-narsa-school]', { timeout: 10000 });
     t('manager sees NARSA school settings card', true);
     await page.locator('[data-oq-narsa-school]').screenshot({ path: path.join(OUT, 'narsa-settings-ar.png') });

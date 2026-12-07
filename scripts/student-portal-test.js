@@ -140,6 +140,9 @@ function seedData() {
   const pubInv = await req(B, 'GET', '/api/portal/invite/' + tokenA);
   t('public invite info hides other students', pubInv.s === 200 && pubInv.j.username && pubInv.j.studentName === 'Youssef Alami' && !/Salma/.test(JSON.stringify(pubInv.j)));
 
+  const weakAct = await req(B, 'POST', '/api/portal/activate', { token: tokenA, password: 'short1', consent: true });
+  t('invite rejects a password shorter than 8 characters', weakAct.s === 400 && weakAct.j.error === 'weak_password');
+
   const noConsent = await req(B, 'POST', '/api/portal/activate', { token: tokenA, password: 'StudPass1', consent: false });
   t('activate without consent -> 400', noConsent.s === 400 && noConsent.j.error === 'consent_required');
 
@@ -188,6 +191,18 @@ function seedData() {
 
   const list = await req(B, 'GET', '/api/portal/requests', undefined, mck);
   t('staff sees pending booking', list.s === 200 && list.j.pending >= 1 && list.j.requests.some(r => r.id === bid && r.cid === 'c1'));
+
+  const stuNo = await req(B, 'POST', '/api/portal/requests/' + bid + '/approve', {}, ack);
+  const monNo = await req(B, 'POST', '/api/portal/requests/' + bid + '/approve', {}, monInvite.cookie);
+  t('student and monitor cannot approve a booking', stuNo.s === 403 && monNo.s === 403);
+  const monDb = await req(B, 'GET', '/api/db', undefined, monInvite.cookie);
+  const monData = JSON.parse(JSON.stringify(monDb.j.data));
+  const pendingSess = (monData.sessions || []).find(s => (s.att || []).some(a => a && a.status === 'pending' && a.cid === 'c1'));
+  if (pendingSess) pendingSess.att.forEach(a => { if (a.cid === 'c1') a.status = 'present'; });
+  const sneak = pendingSess ? await req(B, 'PUT', '/api/db', { version: monDb.j.version, data: monData }, monInvite.cookie) : { s: 0 };
+  const mgrAfter = await req(B, 'GET', '/api/db', undefined, mck);
+  const stillPending = pendingSess && ((mgrAfter.j.data && mgrAfter.j.data.sessions) || []).find(s => s.id === pendingSess.id);
+  t('monitor cannot confirm a pending booking by editing the lesson', !!pendingSess && sneak.s === 200 && stillPending && stillPending.att.some(a => a.cid === 'c1' && a.status === 'pending'), JSON.stringify(stillPending && stillPending.att));
 
   const sec = await req(B, 'POST', '/api/signin', { username: 'secretary', password: 'SecPass1' });
   const approve = await req(B, 'POST', '/api/portal/requests/' + bid + '/approve', {}, sec.cookie);
@@ -301,7 +316,7 @@ function seedData() {
     }
     await page.waitForSelector('[data-oq-lesson]', { timeout: 15000 });
     const st = await page.locator('[data-oq-lesson]').first().innerText();
-    t('UI: student sees the confirmed lesson', /مبرمجة|planned|Planifi/i.test(st), st);
+    t('UI: student sees the confirmed lesson', /مؤكدة|مبرمجة|planned|Planifi|Confirm/i.test(st), st);
     await page.screenshot({ path: path.join(OUT, 'confirmed.png') });
     console.log('SHOTS ' + OUT);
   } finally {

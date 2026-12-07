@@ -396,7 +396,7 @@ function install(app, deps) {
     let vars = c ? varsForStudent(data, c, {}) : sampleVars(data, lang);
     if (req.query && typeof req.query === 'object') {
       ['date', 'time', 'instructor', 'link', 'username', 'type', 'amount', 'due', 'paid'].forEach(k => {
-        if (req.query[k] != null && req.query[k] !== '') vars[k] = req.query[k];
+        if (req.query[k] != null && req.query[k] !== '') vars[k] = String(req.query[k]).replace(/[\x00-\x1F\x7F]/g, '').slice(0, 200);
       });
     }
     if (vars.type && (vars.type === 'code' || vars.type === 'conduite' || vars.type === 'drive')) {

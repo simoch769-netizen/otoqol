@@ -17,7 +17,7 @@ async function req(m, u, body, h = {}) {
   t('login -> 200 + httpOnly cookie', l.s === 200 && /otq_sess/.test(cookie), JSON.stringify(l.j));
   const me = await req('GET', '/api/me'); t('GET /api/me', me.s === 200, JSON.stringify(me.j));
   const g0 = await req('GET', '/api/db'); const v0 = g0.j.version;
-  const data = { settings: { school: 'Demo', absLimit: 3 }, users: [{ id: 'u1', name: 'المدير', role: 'manager', username: 'admin', password: '1234' }], monitors: [], vehicles: [], candidates: [{ id: 'c1', name: 'Test ' + Date.now() }], sessions: [], payments: [], expenses: [], notifs: [], requests: [], notes: [], log: [] };
+  const data = { settings: { school: 'Demo', absLimit: 3 }, users: [{ id: 'u1', name: 'المدير', role: 'manager', username: 'admin', password: '12345678' }], monitors: [], vehicles: [], candidates: [{ id: 'c1', name: 'Test ' + Date.now() }], sessions: [], payments: [], expenses: [], notifs: [], requests: [], notes: [], log: [] };
   const p1 = await req('PUT', '/api/db', { version: v0, data }); t('PUT with current version -> 200', p1.s === 200 && p1.j.version === v0 + 1, JSON.stringify(p1.j));
   const g1 = await req('GET', '/api/db'); t('GET returns saved data', g1.j.data.candidates[0].name === data.candidates[0].name && g1.j.version === v0 + 1);
   const p2 = await req('PUT', '/api/db', { version: v0, data }); t('PUT with stale version -> 409', p2.s === 409 && p2.j.version === v0 + 1, JSON.stringify(p2.j));
@@ -32,32 +32,32 @@ async function req(m, u, body, h = {}) {
 
   // ---------- single sign-in (/api/signin): username + password ----------
   const si = (u, p, sc = S) => req('POST', '/api/signin', { school: sc, username: u, password: p });
-  t('signin by username finds the school', (await req('POST', '/api/signin', { username: 'admin', password: '1234' })).j?.school?.code === S.toLowerCase()); cookie = '';
+  t('signin by username finds the school', (await req('POST', '/api/signin', { username: 'admin', password: '12345678' })).j?.school?.code === S.toLowerCase()); cookie = '';
   t('signin without school, wrong password -> 401', (await req('POST', '/api/signin', { username: 'admin', password: 'nope' })).s === 401);
-  let r = await si('admin', '1234');
+  let r = await si('admin', '12345678');
   t('signin admin/1234 -> 200 + cookie + manager', r.s === 200 && r.j.user.role === 'manager' && r.j.user.id === 'u1' && /otq_sess/.test(cookie), JSON.stringify(r.j));
   let me2 = await req('GET', '/api/me'); t('/api/me returns the app user', me2.s === 200 && me2.j.user && me2.j.user.id === 'u1', JSON.stringify(me2.j));
   t('signin session can read /api/db', (await req('GET', '/api/db')).s === 200);
   await req('POST', '/api/logout', {}); cookie = '';
-  t('signin same normalisation as the app (ADMIN + Arabic digits)', (await si('  ADMIN ', '١٢٣٤')).s === 200); cookie = '';
+  t('signin same normalisation as the app (ADMIN + Arabic digits)', (await si('  ADMIN ', '١٢٣٤٥٦٧٨')).s === 200); cookie = '';
   t('signin wrong password -> 401', (await si('admin', 'nope')).s === 401);
   t('signin unknown username -> 401', (await si('no-such-user-xyz', '1234')).s === 401);
   t('admin + school password refused while in-app admin exists', (await si('admin', P)).s === 401);
   t('signin missing username -> 400', (await req('POST', '/api/signin', { school: S, password: '1234' })).s === 400);
   t('signin without X-Otoqol header -> 403', (await req('POST', '/api/signin', { school: S, username: 'admin', password: '1234' }, { 'X-Otoqol': '' })).s === 403);
   // monitor + disabled account + password change ends the session
-  await si('admin', '1234'); const cur = (await req('GET', '/api/db')).j;
-  const d2 = { ...cur.data, users: [...cur.data.users, { id: 'u9', name: 'Off', role: 'secretary', username: 'off', password: 'x1', active: false }],
-    monitors: [{ id: 'm1', name: 'Karim', username: 'karim', password: '1234' }] };
+  await si('admin', '12345678'); const cur = (await req('GET', '/api/db')).j;
+  const d2 = { ...cur.data, users: [...cur.data.users, { id: 'u9', name: 'Off', role: 'secretary', username: 'off', password: 'Disabled1', active: false }],
+    monitors: [{ id: 'm1', name: 'Karim', username: 'karim', password: '12345678' }] };
   t('seed monitor + disabled user', (await req('PUT', '/api/db', { version: cur.version, data: d2 })).s === 200);
-  cookie = ''; r = await si('karim', '1234'); t('monitor signin -> role monitor', r.s === 200 && r.j.user.role === 'monitor' && r.j.user.id === 'm1', JSON.stringify(r.j));
-  cookie = ''; t('disabled (active:false) user refused', (await si('off', 'x1')).s === 401);
-  r = await si('admin', '1234'); const adminCookie = cookie; const c3 = (await req('GET', '/api/db')).j;
-  const d3 = JSON.parse(JSON.stringify(c3.data)); d3.users.find(x => x.id === 'u1').password = '5678';
+  cookie = ''; r = await si('karim', '12345678'); t('monitor signin -> role monitor', r.s === 200 && r.j.user.role === 'monitor' && r.j.user.id === 'm1', JSON.stringify(r.j));
+  cookie = ''; t('disabled (active:false) user refused', (await si('off', 'Disabled1')).s === 401);
+  r = await si('admin', '12345678'); const adminCookie = cookie; const c3 = (await req('GET', '/api/db')).j;
+  const d3 = JSON.parse(JSON.stringify(c3.data)); d3.users.find(x => x.id === 'u1').password = '87654321';
   await req('PUT', '/api/db', { version: c3.version, data: d3 });
   cookie = adminCookie; t('in-app password changed -> /api/me 401 (session ends)', (await req('GET', '/api/me')).s === 401);
-  cookie = ''; t('new in-app password works', (await si('admin', '5678')).s === 200);
-  const c4 = (await req('GET', '/api/db')).j; d3.users.find(x => x.id === 'u1').password = '1234';
+  cookie = ''; t('new in-app password works', (await si('admin', '87654321')).s === 200);
+  const c4 = (await req('GET', '/api/db')).j; d3.users.find(x => x.id === 'u1').password = '12345678';
   await req('PUT', '/api/db', { version: c4.version, data: { ...d3, users: d3.users.filter(x => x.id !== 'u9') } }); // restore
   await req('POST', '/api/logout', {}); cookie = '';
   t('legacy /api/login still works', (await req('POST', '/api/login', { school: S, password: P })).s === 200);
@@ -70,8 +70,8 @@ async function req(m, u, body, h = {}) {
     const auth = { Authorization: 'Bearer ' + AT };
     const cr = await req('POST', '/api/admin/schools', { code, name: 'Fresh', password: FP }, auth); cookie = '';
     t('admin API creates fresh school', cr.s === 200, JSON.stringify(cr.j));
-    const a1234 = await si('admin', '1234', code);
-    t('admin/1234 still signs into the school that has that in-app account', a1234.s === 200 && a1234.j.school.code === S.toLowerCase() && a1234.j.setup !== true);
+    const a1234 = await si('admin', '12345678', code);
+    t('admin password still signs into the school that has that in-app account', a1234.s === 200 && a1234.j.school.code === S.toLowerCase() && a1234.j.setup !== true);
     t('fresh school: other username + school password refused', (await si('boss', FP, code)).s === 401);
     r = await si('admin', FP, code); t('fresh school: admin + school password -> setup', r.s === 200 && r.j.setup === true && r.j.user.id === 'u1' && r.j.user.role === 'manager', JSON.stringify(r.j));
     t('fresh school setup session valid', (await req('GET', '/api/me')).s === 200); cookie = '';

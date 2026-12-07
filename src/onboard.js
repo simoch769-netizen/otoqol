@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
-const bcrypt = require('bcryptjs');
+const passwords = require('./passwords');
 
 const USERNAME_RE = /^[A-Za-z0-9._\u00C0-\u024F\u0600-\u06FF-]{2,40}$/;
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
@@ -53,7 +53,7 @@ function validateSignup(body, store) {
   if (!validEmailReq(email)) return { error: 'invalid_email' };
   if (!validPhone(phone)) return { error: 'invalid_phone' };
   if (!validUsername(username)) return { error: 'invalid_username' };
-  if (password.length < 6 || password.length > 200) return { error: 'weak_password' };
+  if (password.length < passwords.MIN_NEW_PASSWORD || password.length > 200) return { error: 'weak_password' };
 
   if (store.findByEmail(email)) return { error: 'email_used' };
   if (store.usernameTaken(username)) return { error: 'username_taken' };
@@ -178,14 +178,16 @@ function install(app, ctx) {
     const got = String(typed == null ? '' : typed);
     const acc = dbOwner();
     if (acc && acc.password_hash) {
-      try { return bcrypt.compareSync(got, acc.password_hash); } catch (e) { return false; }
+      const ok = passwords.compare(got, acc.password_hash);
+      if (ok && passwords.roundsOf(acc.password_hash) < passwords.BCRYPT_ROUNDS) {
+        try { store.setOwnerAccount(acc.username, passwords.hash(got)); } catch (e) {}
+      }
+      return ok;
     }
     const hash = ownerPasswordHash();
-    if (hash) {
-      try { return bcrypt.compareSync(got, hash); } catch (e) { return false; }
-    }
+    if (hash) return passwords.compare(got, hash);
     const exp = ownerPasswordPlain();
-    if (!exp) { try { bcrypt.compareSync(got || 'x', '$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345'); } catch (e) {} return false; }
+    if (!exp) { passwords.compare(got || 'x', null); return false; }
     const a = Buffer.from(got);
     const b = Buffer.from(exp);
     if (a.length !== b.length) { crypto.timingSafeEqual(b, b); return false; }
@@ -252,7 +254,7 @@ function install(app, ctx) {
     if (!peeked.ok) return res.status(400).json({ error: peeked.error });
     const used = store.consumeSetupToken(token);
     if (!used.ok) return res.status(400).json({ error: used.error });
-    const hash = bcrypt.hashSync(password, 11);
+    const hash = passwords.hash(password);
     store.setOwnerAccount(username, hash);
     res.cookie(OWNER_COOKIE, signOwner(), ownerCookieOpts);
     res.json({ ok: true, user: { username, role: 'owner' } });
@@ -343,7 +345,7 @@ function install(app, ctx) {
     if (typeof (b.name) !== 'string' && b.name != null) return res.status(400).json({ error: 'bad_request' });
     if (!validName(name, 2, 80)) return res.status(400).json({ error: 'invalid_name' });
     if (!validUsername(username)) return res.status(400).json({ error: 'invalid_username' });
-    if (password.length < 6 || password.length > 200) return res.status(400).json({ error: 'weak_password' });
+    if (password.length < passwords.MIN_NEW_PASSWORD || password.length > 200) return res.status(400).json({ error: 'weak_password' });
     if (email && !validEmailReq(email)) return res.status(400).json({ error: 'invalid_email' });
     if (phone && !validPhone(phone)) return res.status(400).json({ error: 'invalid_phone' });
     if (email && store.findByEmail(email)) return res.status(400).json({ error: 'email_used' });

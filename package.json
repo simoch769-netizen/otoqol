@@ -34,5 +34,9 @@
   "engines": {
     "node": ">=22"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/preset-react": "^8.1.5"
+  }
 }

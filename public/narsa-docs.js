@@ -302,8 +302,8 @@
       fr: { print: 'Imprimer', pdf: 'Télécharger le PDF', hint: 'Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».' },
       en: { print: 'Print', pdf: 'Download PDF', hint: 'In the print dialog, choose “Save as PDF”.' }
     }[lang] || { print: 'طباعة', pdf: 'تحميل PDF', hint: 'في نافذة الطباعة، اختر «حفظ كملف PDF».' };
-    return '<div class="toolbar no-print"><button type="button" onclick="window.print()">' + esc(t.print) + '</button>' +
-      '<button type="button" onclick="window.print()">' + esc(t.pdf) + '</button>' +
+    return '<div class="toolbar no-print"><button type="button" data-oq-print="1">' + esc(t.print) + '</button>' +
+      '<button type="button" data-oq-print="1">' + esc(t.pdf) + '</button>' +
       '<span class="hint">' + esc(t.hint) + '</span></div>';
   }
 
@@ -456,7 +456,8 @@
   function wrap(title, lang, body) {
     return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
       '<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">' +
-      '<style>' + CSS + '</style></head><body>' + toolbar(title, lang) + body + '</body></html>';
+      '<style>' + CSS + '</style></head><body>' + toolbar(title, lang) + body +
+      '<script src="/assets/narsa-print.js"></script></body></html>';
   }
 
   function render(type, ctx, opts) {

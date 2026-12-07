@@ -3,6 +3,7 @@ const templates = require('./templates');
 const hoursMod = require('./hours');
 const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
+const passwords = require('./passwords');
 
 const CONSENT_VERSION = '1';
 const INVITE_TTL_MS = Number(process.env.PORTAL_INVITE_TTL_MS || 7 * 864e5);
@@ -10,7 +11,7 @@ const SLOT_DAYS = Number(process.env.PORTAL_SLOT_DAYS || 14);
 const DEFAULT_OPEN = '08:00';
 const DEFAULT_CLOSE = '18:00';
 const DEFAULT_DAYS = [1, 2, 3, 4, 5, 6]; // Mon–Sat (JS: 0=Sun)
-const MIN_PASSWORD = 4;
+const MIN_PASSWORD = passwords.MIN_NEW_PASSWORD;
 
 function portalEnabled(settings) {
   return !settings || settings.studentPortal !== false;

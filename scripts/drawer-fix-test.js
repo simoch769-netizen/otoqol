@@ -46,7 +46,9 @@ async function signIn(page, base) {
   await page.fill('[data-oq-signin] input[name=username]', 'admin');
   await page.fill('[data-oq-signin] input[name=password]', 'SchoolPw2026!');
   await page.click('[data-oq-signin] button.b.pri');
-  await page.waitForSelector('[data-oq-nav]', { timeout: 20000 });
+  await page.waitForSelector('[data-oq-logout]', { state: 'visible', timeout: 20000 });
+  const setupOk = page.locator('[data-oq-dialog-ok]');
+  if (await setupOk.isVisible().catch(() => false)) await setupOk.click();
 }
 
 async function makePageTall(page) {
@@ -137,87 +139,36 @@ async function drawerInfo(page, sel) {
       await signIn(page, B);
       await makePageTall(page);
 
-      const toggle = page.locator('[data-oq-nav-toggle]');
-      t(label + ' hamburger visible', await toggle.evaluate(el => getComputedStyle(el).display) !== 'none');
-      const closed = await page.locator('[data-oq-nav]').getAttribute('class');
-      t(label + ' drawer starts closed', !/\bopen\b/.test(closed || ''));
+      t(label + ' bottom bar is visible', await page.locator('[data-oq-tabbar]').isVisible());
+      t(label + ' hamburger stays hidden', await page.locator('[data-oq-nav-toggle]').evaluate(el => getComputedStyle(el).display) === 'none');
+      await page.screenshot({ path: path.join(OUT, 'app-drawer-' + label + '.png') });
+      t(label + ' more sheet starts closed', await page.locator('[data-oq-more-sheet]').count() === 0);
 
-      // Header is not sticky, so Playwright's locator.click() would scroll it
-      // back into view and reset scrollY. Open with a DOM click instead.
       await page.evaluate(() => window.scrollTo(0, 280));
       await page.waitForTimeout(100);
       const before = await scrollMetrics(page);
       t(label + ' page is scrollable before open', before.y >= 200, 'scrollY=' + before.y);
 
-      await page.evaluate(() => document.querySelector('[data-oq-nav-toggle]').click());
+      await page.locator('[data-oq-tab="more"]').click();
+      await page.waitForSelector('[data-oq-more-sheet]', { state: 'visible', timeout: 8000 });
+      const sheetBox = await page.locator('[data-oq-more-sheet]').evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return { w: r.width, h: r.height, top: r.top };
+      });
+      t(label + ' more sheet covers the phone width', sheetBox.w >= v.width - 2 && sheetBox.h >= 120, JSON.stringify(sheetBox));
+      results[label] = sheetBox;
+      const itemH = await page.locator('[data-oq-more-sheet] [data-oq-sheet-item]').first().evaluate(el => el.getBoundingClientRect().height);
+      t(label + ' sheet item is at least 44px', itemH >= 44, 'h=' + itemH);
+      const backOn = await page.locator('[data-oq-nav-back]').evaluate(el => getComputedStyle(el).display !== 'none');
+      t(label + ' backdrop is shown while the sheet is open', backOn);
+      const locked = await page.evaluate(() => document.body.style.overflow);
+      t(label + ' page scroll is locked while the sheet is open', locked === 'hidden', 'overflow=' + locked);
+
+      await page.mouse.click(Math.floor(v.width / 2), 24);
       await page.waitForTimeout(250);
-      t(label + ' drawer opens', /\bopen\b/.test(await page.locator('[data-oq-nav]').getAttribute('class') || ''));
-
-      const info = await drawerInfo(page, '[data-oq-nav]');
-      const expected = Math.min(270, 0.75 * v.width);
-      const widthOk = info && Math.abs(info.width - expected) <= 1.5;
-      t(label + ' drawer width is min(270px, 75vw)', widthOk, 'width=' + (info && info.width) + ' expected=' + expected + ' vw=' + v.width);
-      results[label] = { width: info && info.width, expected, left: info && info.left, right: info && info.right };
-
-      t(label + ' overlay visible and full-screen', info && info.backDisplay !== 'none' && info.backWidth >= v.width - 1 && info.backHeight >= v.height - 1, JSON.stringify({ d: info && info.backDisplay, w: info && info.backWidth, h: info && info.backHeight }));
-      t(label + ' drawer overscroll-behavior contain', info && /contain/.test(info.overscroll || ''), 'overscroll=' + (info && info.overscroll));
-      t(label + ' drawer overflow-y auto', info && info.overflowY === 'auto', 'overflowY=' + (info && info.overflowY));
-      t(label + ' overlay touch-action none', info && info.backTouch === 'none', 'touch-action=' + (info && info.backTouch));
-
-      // RTL: drawer sits on the right, leaving a visible strip on the left
-      t(label + ' RTL drawer is on the right', info && Math.abs(info.right - v.width) <= 2 && info.left > 40, 'left=' + (info && info.left) + ' right=' + (info && info.right));
-      const leftover = info ? (info.left) : 0;
-      t(label + ' leftover page strip is reasonably wide (>= 20% vw)', leftover >= v.width * 0.20, 'leftover=' + leftover);
-
-      const wrapped = (info.buttons || []).filter(b => b.h > 64 || b.wrap);
-      t(label + ' nav labels do not wrap badly', wrapped.length === 0, JSON.stringify(wrapped));
-
-      const locked = await scrollMetrics(page);
-      t(label + ' body is position:fixed while open', locked.bodyPos === 'fixed', 'pos=' + locked.bodyPos + ' top=' + locked.bodyTop);
-      t(label + ' lock preserves pre-open scroll in body.top', locked.bodyTop === ('-' + before.y + 'px'), 'body.top=' + locked.bodyTop + ' before=' + before.y);
-
-      const yWhileOpen = locked.y;
-      // Scroll / swipe inside the drawer
-      await page.locator('[data-oq-nav]').evaluate(el => { el.scrollTop = el.scrollTop + 120; });
-      await page.locator('[data-oq-nav]').hover();
-      await page.mouse.wheel(0, 400);
-      // Also try a touch-like wheel/swipe on the overlay (left strip)
-      const overlayX = 16;
-      const overlayY = Math.floor(v.height / 2);
-      await page.mouse.move(overlayX, overlayY);
-      await page.mouse.wheel(0, 400);
-      await page.evaluate(({ x, y }) => {
-        const el = document.elementFromPoint(x, y);
-        if (!el) return;
-        const ev = (type, extra) => el.dispatchEvent(new TouchEvent(type, Object.assign({
-          bubbles: true, cancelable: true, touches: [], changedTouches: [], targetTouches: []
-        }, extra)));
-        try {
-          // Some Chromium builds throw if Touch is missing; wheel already ran.
-          if (typeof Touch === 'function') {
-            const t0 = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
-            const t1 = new Touch({ identifier: 1, target: el, clientX: x, clientY: y + 180 });
-            ev('touchstart', { touches: [t0], changedTouches: [t0], targetTouches: [t0] });
-            ev('touchmove', { touches: [t1], changedTouches: [t1], targetTouches: [t1] });
-            ev('touchend', { touches: [], changedTouches: [t1], targetTouches: [] });
-          }
-        } catch (e) {}
-      }, { x: overlayX, y: overlayY });
-      await page.waitForTimeout(150);
-      const afterSwipe = await scrollMetrics(page);
-      t(label + ' scrolling inside drawer / overlay does not change window.scrollY', afterSwipe.y === yWhileOpen, 'beforeSwipe=' + yWhileOpen + ' after=' + afterSwipe.y);
-      t(label + ' body.top stays locked during swipe', afterSwipe.bodyTop === locked.bodyTop && afterSwipe.bodyPos === 'fixed', 'top=' + afterSwipe.bodyTop);
-
-      await page.screenshot({ path: path.join(OUT, 'app-drawer-' + label + '.png') });
-
-      // Overlay tap (left strip) closes the drawer
-      await page.mouse.click(overlayX, overlayY);
-      await page.waitForTimeout(250);
-      t(label + ' overlay tap closes the drawer', !/\bopen\b/.test(await page.locator('[data-oq-nav]').getAttribute('class') || ''));
-
+      t(label + ' backdrop tap closes the sheet', await page.locator('[data-oq-more-sheet]').count() === 0);
       const restored = await scrollMetrics(page);
-      t(label + ' closing restores previous scroll position', Math.abs(restored.y - before.y) <= 1, 'restored=' + restored.y + ' expected=' + before.y);
-      t(label + ' body position restored after close', restored.bodyPos !== 'fixed', 'pos=' + restored.bodyPos);
+      t(label + ' closing restores previous scroll position', Math.abs(restored.y - before.y) <= 2, 'restored=' + restored.y + ' expected=' + before.y);
 
       await page.close();
     }

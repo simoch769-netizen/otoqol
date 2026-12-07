@@ -21,6 +21,10 @@ async function firstInViewport(loc) {
   return null;
 }
 
+async function waitForAppShell(page, timeout = 20000) {
+  await page.waitForSelector('[data-oq-logout]', { state: 'visible', timeout });
+}
+
 async function openPhoneDrawer(page) {
   const sheet = page.locator('[data-oq-more-sheet]');
   if (await inViewport(sheet)) return;
@@ -31,10 +35,29 @@ async function openPhoneDrawer(page) {
     return;
   }
   const toggle = page.locator('[data-oq-nav-toggle]');
-  if (await inViewport(toggle)) { await toggle.click(); }
+  if (await inViewport(toggle)) {
+    await toggle.click();
+    await page.locator('[data-oq-nav].open, [data-oq-more-sheet]').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  }
+}
+
+async function openDesktopMore(page) {
+  const menu = page.locator('[data-oq-nav-more-menu]');
+  if (await inViewport(menu)) return true;
+  const more = page.locator('[data-oq-nav-more]');
+  if (!(await inViewport(more))) return false;
+  await more.click();
+  await menu.waitFor({ state: 'visible', timeout: 5000 });
+  return true;
+}
+
+async function bringNavIntoView(page) {
+  const nav = page.locator('[data-oq-nav]').first();
+  if (await nav.count()) await nav.scrollIntoViewIfNeeded().catch(() => {});
 }
 
 async function clickNavItem(page, key) {
+  await bringNavIntoView(page);
   const tab = await firstInViewport(page.locator('[data-oq-tab="' + key + '"]'));
   if (tab) { await tab.click(); return; }
   const btnVisible = await firstInViewport(page.locator('[data-oq-nav-item="' + key + '"]'));
@@ -43,11 +66,18 @@ async function clickNavItem(page, key) {
   if (hub) { await hub.click(); return; }
   if (key === 'settings' && await inViewport(page.locator('[data-oq-account]'))) { await page.locator('[data-oq-account]').click(); return; }
   if (key === 'notifs' && await inViewport(page.locator('[data-oq-bell]'))) { await page.locator('[data-oq-bell]').click(); return; }
-  const more = page.locator('[data-oq-nav-more]');
-  if (await inViewport(more)) {
-    await more.click();
-    const inMore = await firstInViewport(page.locator('[data-oq-nav-item="' + key + '"]'));
-    if (inMore) { await inMore.click(); return; }
+  if (await openDesktopMore(page)) {
+    const loc = page.locator('[data-oq-nav-more-menu] [data-oq-nav-item="' + key + '"]');
+    if (await loc.count()) {
+      await loc.first().scrollIntoViewIfNeeded().catch(() => {});
+      const inMore = await firstInViewport(loc);
+      if (inMore) {
+        try { await inMore.click({ timeout: 4000 }); return; }
+        catch (e) { await inMore.evaluate(el => el.click()); return; }
+      }
+      await loc.first().evaluate(el => el.click());
+      return;
+    }
   }
   await openPhoneDrawer(page);
   const inSheet = await firstInViewport(page.locator('[data-oq-nav-item="' + key + '"]'));
@@ -56,15 +86,23 @@ async function clickNavItem(page, key) {
 }
 
 async function clickNavText(page, text) {
+  await bringNavIntoView(page);
   const btnVisible = await firstInViewport(page.locator('[data-oq-nav-item]', { hasText: text }));
   if (btnVisible) { await btnVisible.click(); return; }
   const hub = await firstInViewport(page.locator('[data-oq-hub] button', { hasText: text }));
   if (hub) { await hub.click(); return; }
-  const more = page.locator('[data-oq-nav-more]');
-  if (await inViewport(more)) {
-    await more.click();
-    const inMore = await firstInViewport(page.locator('[data-oq-nav-item]', { hasText: text }));
-    if (inMore) { await inMore.click(); return; }
+  if (await openDesktopMore(page)) {
+    const loc = page.locator('[data-oq-nav-more-menu] [data-oq-nav-item]', { hasText: text });
+    if (await loc.count()) {
+      await loc.first().scrollIntoViewIfNeeded().catch(() => {});
+      const inMore = await firstInViewport(loc);
+      if (inMore) {
+        try { await inMore.click({ timeout: 4000 }); return; }
+        catch (e) { await inMore.evaluate(el => el.click()); return; }
+      }
+      await loc.first().evaluate(el => el.click());
+      return;
+    }
   }
   await openPhoneDrawer(page);
   const inSheet = await firstInViewport(page.locator('[data-oq-nav-item]', { hasText: text }));
@@ -72,4 +110,4 @@ async function clickNavText(page, text) {
   await inSheet.click();
 }
 
-module.exports = { clickNavItem, clickNavText, inViewport, firstInViewport, openPhoneDrawer };
+module.exports = { clickNavItem, clickNavText, inViewport, firstInViewport, openPhoneDrawer, openDesktopMore, waitForAppShell };
