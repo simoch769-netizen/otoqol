@@ -108,13 +108,14 @@ footer{background:#071A19;color:#B8C7C5;padding:36px 0;font-size:14px}
   html[dir=ltr] .toc{order:0}
   .toc{position:static}
   .toc ol{grid-template-columns:1fr 1fr}
+  .doc>*{min-width:0}
 }
 @media (max-width:620px){
   .wrap{padding:0 18px}
   .hd{height:64px;padding:0 16px}
   .brand img{height:28px}
   .act .btn.out{display:none}
-  .pin{padding:40px 0 100px}
+  .pin{padding:40px 18px 100px}
   .phero h1{font-size:34px}
   .phero .lead{font-size:16.5px}
   .doc{margin-top:-64px;gap:18px;padding-bottom:56px}
@@ -126,6 +127,14 @@ footer{background:#071A19;color:#B8C7C5;padding:36px 0;font-size:14px}
   .contact-box small{min-width:0;width:100%}
   .ft{flex-direction:column;text-align:center}
   .ft nav{justify-content:center}
+}
+@media (max-width:366px){
+  html[dir=rtl] .hd{gap:10px}
+  html[dir=rtl] .brand{flex:none;display:block}
+  html[dir=rtl] .brand img{width:auto;max-width:none}
+  html[dir=rtl] .act{gap:6px;flex-wrap:nowrap;justify-content:flex-end;min-width:0}
+  html[dir=rtl] .act .btn{padding:8px 12px;font-size:13px}
+  html[dir=rtl] select.lg{padding:7px 10px 7px 26px;background-position:left 7px center;font-size:13px}
 }
 </style>
 </head>
