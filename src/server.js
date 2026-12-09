@@ -1029,6 +1029,7 @@ function buildLandingFr() {
     .replace('<meta property="og:locale" content="ar_MA">', '<meta property="og:locale" content="fr_MA">')
     .replace('<meta property="og:locale:alternate" content="fr_MA">', '<meta property="og:locale:alternate" content="ar_MA">')
     .replace('href="/assets/app-ar.webp" type="image/webp"', 'href="/assets/app-fr.webp" type="image/webp"')
+    .replace(/href="\/(privacy|terms)"/g, 'href="/fr/$1"')
     .replace('src="/assets/app-ar.webp"', 'src="/assets/app-fr.webp"');
 }
 app.get(['/fr', '/fr/'], (req, res) => {
@@ -1039,6 +1040,23 @@ app.get(['/fr', '/fr/'], (req, res) => {
 // GEO/SEO: static, JS-free guide pages in French and Arabic (readable by AI crawlers that do not run JavaScript).
 app.get(['/fr/logiciel-auto-ecole-maroc', '/fr/logiciel-auto-ecole-maroc/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'fr-logiciel-auto-ecole-maroc.html')); });
 app.get(['/ar/barnamaj-tasyir-madrasat-assiyaqa', '/ar/barnamaj-tasyir-madrasat-assiyaqa/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'ar-barnamaj-tasyir-madrasat-assiyaqa.html')); });
+// Trust pages: privacy policy and terms of use (Arabic, with a French URL; FR/EN copy is switched by /assets/legal.js).
+function sendLegal(kind, fr) {
+  return (req, res) => {
+    let html = fs.readFileSync(path.join(PUBLIC, kind + '.html'), 'utf8');
+    if (fr) {
+      html = html
+        .replace('<html lang="ar" dir="rtl" data-legal="' + kind + '">', '<html lang="fr" dir="ltr" data-page-lang="fr" data-legal="' + kind + '">')
+        .replace('<link rel="canonical" href="https://otoqol.com/' + kind + '">', '<link rel="canonical" href="https://otoqol.com/fr/' + kind + '">');
+    }
+    res.set('Cache-Control', 'no-cache');
+    res.type('html').send(html);
+  };
+}
+app.get(['/privacy', '/privacy/'], sendLegal('privacy', false));
+app.get(['/terms', '/terms/'], sendLegal('terms', false));
+app.get(['/fr/privacy', '/fr/privacy/'], sendLegal('privacy', true));
+app.get(['/fr/terms', '/fr/terms/'], sendLegal('terms', true));
 app.use(express.static(PUBLIC, { index: 'index.html', maxAge: 0, redirect: false, dotfiles: 'ignore' }));
 app.use((req, res) => {
   if (req.path.startsWith('/api')) return res.status(404).json({ error: 'not_found' });
