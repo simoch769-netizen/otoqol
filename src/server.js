@@ -1009,12 +1009,26 @@ app.get(['/portal', '/portal/', '/portal/{*rest}'], sendPortal);
 // SEO: a French landing URL (/fr) with its own <head> (title, description, canonical, og), same page and design.
 // The body is the same HTML; the page script switches the copy to French when <html data-page-lang="fr">.
 let landingFr = null;
+// The French landing page carries its FAQ structured data in French (src/landing-faq-fr.json mirrors the French FAQ copy of the page).
+function frenchJsonLd(html) {
+  try {
+    const faq = JSON.parse(fs.readFileSync(path.join(__dirname, 'landing-faq-fr.json'), 'utf8'));
+    return html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (all, a, body, z) => {
+      const j = JSON.parse(body);
+      const f = (j['@graph'] || []).find(x => x['@type'] === 'FAQPage');
+      if (!f) return all;
+      f.inLanguage = 'fr';
+      f.mainEntity = faq.map(([q, an]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: an } }));
+      return a + '\n' + JSON.stringify(j, null, 1) + '\n' + z;
+    });
+  } catch (e) { return html; }
+}
 function buildLandingFr() {
   const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
   const title = 'Otoqol — Logiciel de gestion d’auto-école au Maroc';
   const desc = 'Otoqol, logiciel et application de gestion d’auto-école au Maroc : candidats, séances et présences, moniteurs, véhicules, paiements et reçus au même endroit, en français et en arabe. Essai gratuit de 7 jours.';
   const ogDesc = 'Candidats, séances, moniteurs, véhicules et paiements de votre auto-école dans une seule application. Essai gratuit de 7 jours.';
-  return html
+  return frenchJsonLd(html)
     .replace('<html lang="ar" dir="rtl">', '<html lang="fr" dir="ltr" data-page-lang="fr">')
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`)
@@ -1039,6 +1053,9 @@ app.get(['/fr', '/fr/'], (req, res) => {
 });
 // GEO/SEO: static, JS-free guide pages in French and Arabic (readable by AI crawlers that do not run JavaScript).
 app.get(['/fr/logiciel-auto-ecole-maroc', '/fr/logiciel-auto-ecole-maroc/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'fr-logiciel-auto-ecole-maroc.html')); });
+app.get(['/fr/faq', '/fr/faq/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'fr-faq.html')); });
+app.get(['/ar/faq', '/ar/faq/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'ar-faq.html')); });
+app.get(['/faq', '/faq/'], (req, res) => res.redirect(301, '/ar/faq'));
 app.get(['/ar/barnamaj-tasyir-madrasat-assiyaqa', '/ar/barnamaj-tasyir-madrasat-assiyaqa/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'ar-barnamaj-tasyir-madrasat-assiyaqa.html')); });
 // Trust pages: privacy policy and terms of use (Arabic, with a French URL; FR/EN copy is switched by /assets/legal.js).
 function sendLegal(kind, fr) {

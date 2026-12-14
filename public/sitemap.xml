@@ -2,28 +2,70 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://otoqol.com/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://otoqol.com/"/>
   </url>
   <url>
     <loc>https://otoqol.com/fr</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://otoqol.com/"/>
   </url>
   <url>
     <loc>https://otoqol.com/fr/logiciel-auto-ecole-maroc</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/ar/barnamaj-tasyir-madrasat-assiyaqa"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr/logiciel-auto-ecole-maroc"/>
   </url>
   <url>
     <loc>https://otoqol.com/ar/barnamaj-tasyir-madrasat-assiyaqa</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/ar/barnamaj-tasyir-madrasat-assiyaqa"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr/logiciel-auto-ecole-maroc"/>
+  </url>
+  <url>
+    <loc>https://otoqol.com/ar/faq</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/ar/faq"/>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://otoqol.com/ar/faq"/>
+  </url>
+  <url>
+    <loc>https://otoqol.com/fr/faq</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/ar/faq"/>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://otoqol.com/ar/faq"/>
+  </url>
+  <url>
+    <loc>https://otoqol.com/signup</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://otoqol.com/privacy</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr/privacy"/>
+  </url>
+  <url>
+    <loc>https://otoqol.com/fr/privacy</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr/privacy"/>
+  </url>
+  <url>
+    <loc>https://otoqol.com/terms</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr/terms"/>
+  </url>
+  <url>
+    <loc>https://otoqol.com/fr/terms</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://otoqol.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="https://otoqol.com/fr/terms"/>
   </url>
 </urlset>
