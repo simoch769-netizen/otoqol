@@ -12,6 +12,7 @@ Otoqol — برنامج تسيير مدارس تعليم السياقة في ا�
 - [FAQ (French)](https://otoqol.com/fr/faq): questions and answers: what Otoqol is, price, trial, features, who it is for, student portal, how to start.
 - [الأسئلة الشائعة (AR)](https://otoqol.com/ar/faq): the same questions and answers in Modern Standard Arabic.
 - [Logiciel de gestion d'auto-école au Maroc — guide et FAQ (FR)](https://otoqol.com/fr/logiciel-auto-ecole-maroc): what Otoqol does, who it is for, how to choose a driving-school software in Morocco.
+- [Application de gestion d'auto-école au Maroc (FR)](https://otoqol.com/fr/application-gestion-auto-ecole): the app day by day: tasks, sessions and attendance, payments and receipts, reminders, cash register, candidate portal; price and 7-day trial.
 - [برنامج تسيير مدرسة السياقة بالمغرب — دليل وأسئلة شائعة (AR)](https://otoqol.com/ar/barnamaj-tasyir-madrasat-assiyaqa): same guide in Modern Standard Arabic.
 - [Create a school account](https://otoqol.com/signup): sends a registration request; the Otoqol team reviews it and activates the account.
 - [Privacy policy](https://otoqol.com/privacy) · [Terms of use](https://otoqol.com/terms) (French: /fr/privacy, /fr/terms)
