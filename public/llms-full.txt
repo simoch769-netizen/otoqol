@@ -1,0 +1,92 @@
+# Otoqol — full reference
+
+Otoqol (otoqol.com) is browser-based driving-school management software (SaaS) for auto-écoles / مدارس تعليم السياقة in Morocco. Facts below are those published on otoqol.com.
+
+## At a glance
+- Product: web app, works on phone and computer, nothing to install.
+- Languages: Arabic (right-to-left), French, English.
+- Price: 450 DH per month or 5,000 DH per year. Free trial: 7 days.
+- Roles: manager, secretary, instructor (each with a personal account); candidates have a separate portal.
+- Contact: WhatsApp +212 716-396333 · contact.otoqol@gmail.com · Instagram and TikTok @otoqol_officiel
+- Account creation: https://otoqol.com/signup (request reviewed and activated by the Otoqol team).
+
+## FAQ (français)
+### Qu'est-ce qu'Otoqol ?
+Otoqol est un logiciel en ligne (SaaS) de gestion d'auto-école destiné aux écoles de conduite du Maroc. Il regroupe dans une seule application les candidats, les séances et présences, les moniteurs, les véhicules, les paiements et les reçus. Il fonctionne dans le navigateur d'un téléphone ou d'un ordinateur, en arabe, en français et en anglais.
+
+### Quel est le prix d'Otoqol ?
+L'abonnement Otoqol coûte 450 DH par mois ou 5 000 DH par an. Un essai gratuit de 7 jours est proposé. Pour toute question sur l'abonnement, écrivez-nous sur WhatsApp au +212 716-396333.
+
+### L'essai est-il gratuit ?
+Oui. Otoqol propose un essai gratuit de 7 jours. Vous pouvez créer un compte pour votre école sur otoqol.com/signup ou nous écrire sur WhatsApp.
+
+### À qui s'adresse Otoqol ?
+Aux directeurs, secrétaires et moniteurs des auto-écoles (écoles de conduite) au Maroc. Chacun se connecte avec son propre compte et ne voit que ce que son rôle permet : le directeur a accès à tout, la secrétaire au travail quotidien (candidats, séances, paiements, véhicules), le moniteur à son planning, à ses séances et à ses candidats.
+
+### Quelles sont les fonctionnalités principales ?
+Dossiers des candidats (étapes, examens, progression) ; planification des séances avec présences et détection des conflits entre moniteurs et véhicules ; comptes personnels pour les moniteurs ; alertes avant l'expiration de l'assurance, du contrôle technique et de la vignette ; paiements, solde restant par candidat et reçus imprimables ou envoyés par WhatsApp ; rapport mensuel (recettes, dépenses, taux de réussite) ; impression du contrat de formation, de la demande d'examen et de l'attestation de fin de formation.
+
+### Comment suivre ce que chaque candidat a déjà payé et ce qu'il lui reste à payer ?
+Chaque paiement est enregistré dans le dossier du candidat. Otoqol affiche le montant payé et le solde restant, et peut produire un reçu imprimable ou l'envoyer par WhatsApp.
+
+### Y a-t-il un espace pour les candidats ?
+Oui. Otoqol propose un portail candidat dans le navigateur. Le candidat s'y connecte avec son numéro de téléphone et son mot de passe et peut consulter ses heures de code et de conduite effectuées et restantes, son solde (prix, montant payé, reste à payer), sa prochaine séance et ses examens.
+
+### Peut-on utiliser Otoqol depuis un téléphone ?
+Oui. Otoqol fonctionne dans le navigateur d'un téléphone (Android ou iPhone) comme d'un ordinateur. Il n'y a rien à installer.
+
+### Otoqol est-il disponible en arabe et en français ?
+Oui. L'interface est disponible en arabe (affichage de droite à gauche), en français et en anglais, et la langue peut être changée à tout moment.
+
+### Comment démarrer avec Otoqol ?
+1) Créez un compte pour votre école sur otoqol.com/signup, ou écrivez-nous sur WhatsApp. 2) L'équipe Otoqol examine la demande et active le compte ; vous recevez un e-mail à l'activation. 3) Ajoutez votre équipe, vos véhicules et vos candidats, puis planifiez les séances.
+
+### Où sont stockées les données de mon auto-école ?
+Sur le serveur d'Otoqol, dans un espace lié au compte de votre école et séparé des autres écoles, avec des sauvegardes automatiques. Le site fonctionne en HTTPS.
+
+### Comment contacter Otoqol ?
+Par WhatsApp au +212 716-396333, par e-mail à contact.otoqol@gmail.com, ou sur Instagram et TikTok (@otoqol_officiel).
+
+## الأسئلة الشائعة (العربية)
+### ما هو Otoqol؟
+Otoqol برنامج (تطبيق ويب) لتسيير مدارس تعليم السياقة في المغرب. يجمع في تطبيق واحد المترشحين والحصص والحضور والمدربين والسيارات والأداءات والوصولات. يعمل من متصفح الهاتف أو الحاسوب، بالعربية والفرنسية والإنجليزية.
+
+### كم ثمن اشتراك Otoqol؟
+اشتراك Otoqol 450 درهماً في الشهر أو 5000 درهم في السنة. وتوجد تجربة مجانية لمدة 7 أيام. لأي سؤال عن الاشتراك راسلنا عبر واتساب على الرقم +212 716-396333.
+
+### هل التجربة مجانية؟
+نعم، يقدّم Otoqol تجربة مجانية لمدة 7 أيام. يمكنك إنشاء حساب لمدرستك عبر otoqol.com/signup أو مراسلتنا عبر واتساب.
+
+### لمن يوجّه Otoqol؟
+لمديري وكتّاب ومدربي مدارس تعليم السياقة في المغرب. لكل مستخدم حسابه الخاص ولا يرى إلا ما تسمح به صلاحيته: المدير يرى كل شيء، والكاتب يتولى العمل اليومي (المترشحون والحصص والأداءات والسيارات)، والمدرب يرى جدوله وحصصه ومترشحيه.
+
+### ما هي المميزات الرئيسية؟
+ملفات المترشحين (المراحل والامتحانات والتقدم)؛ برمجة الحصص مع تسجيل الحضور وكشف التعارض بين المدربين والسيارات؛ حساب خاص لكل مدرب؛ تنبيهات قبل انتهاء التأمين والفحص التقني والضريبة؛ الأداءات والمبلغ المتبقي لكل مترشح والوصولات (طباعة أو إرسال عبر واتساب)؛ تقرير شهري (المداخيل والمصاريف ونسبة النجاح)؛ طباعة عقد التكوين وطلب الامتحان وشهادة نهاية التكوين.
+
+### كيف أعرف ما دفعه كل مترشح وما بقي عليه؟
+يُسجَّل كل أداء في ملف المترشح، ويعرض Otoqol المبلغ المدفوع والمبلغ المتبقي، ويمكنه إصدار وصل للطباعة أو إرساله عبر واتساب.
+
+### هل توجد مساحة خاصة بالمترشحين؟
+نعم. يوفّر Otoqol بوابة للمترشح من المتصفح، يدخل إليها برقم هاتفه وكلمة سر، ويطّلع على ساعات الكود والسياقة المنجزة والمتبقية، وعلى وضعيته المالية (الثمن والمدفوع والباقي)، وعلى حصته القادمة وامتحاناته.
+
+### هل أستطيع استعمال Otoqol من الهاتف؟
+نعم، يعمل Otoqol من متصفح الهاتف (أندرويد أو آيفون) كما يعمل من الحاسوب، ولا حاجة إلى تثبيت أي برنامج.
+
+### هل التطبيق متوفر بالعربية والفرنسية؟
+نعم، الواجهة متوفرة بالعربية (من اليمين إلى اليسار) والفرنسية والإنجليزية، ويمكن تغيير اللغة في أي وقت.
+
+### كيف أبدأ مع Otoqol؟
+1) أنشئ حساباً لمدرستك عبر otoqol.com/signup أو راسلنا عبر واتساب. 2) يراجع فريق Otoqol الطلب ويفعّل الحساب، وتصلك رسالة على بريدك الإلكتروني عند التفعيل. 3) أضف فريقك وسياراتك ومترشحيك ثم ابدأ برمجة الحصص.
+
+### أين تُحفظ بيانات مدرستي؟
+على خادم Otoqol، في مساحة مرتبطة بحساب مدرستك ومنفصلة عن بيانات المدارس الأخرى، مع نسخ احتياطية تلقائية. ويعمل الموقع عبر HTTPS.
+
+### كيف أتواصل مع Otoqol؟
+عبر واتساب على الرقم +212 716-396333، أو البريد الإلكتروني contact.otoqol@gmail.com، أو إنستغرام وتيك توك (@otoqol_officiel).
+
+## Pages
+- https://otoqol.com/ — Arabic home page
+- https://otoqol.com/fr — French home page
+- https://otoqol.com/fr/faq · https://otoqol.com/ar/faq — FAQ
+- https://otoqol.com/fr/logiciel-auto-ecole-maroc · https://otoqol.com/ar/barnamaj-tasyir-madrasat-assiyaqa — guides
+- https://otoqol.com/privacy · https://otoqol.com/terms

@@ -70,9 +70,14 @@
    },
    "alternateName": [
     "Otoqol Maroc",
-    "أوتوقول"
+    "أوطوكول"
    ],
-   "description": "Otoqol édite un logiciel en ligne de gestion d'auto-école pour le Maroc. Otoqol تطبيق لتسيير مدارس تعليم السياقة في المغرب."
+   "description": "Otoqol édite un logiciel en ligne de gestion d'auto-école pour le Maroc. Otoqol تطبيق لتسيير مدارس تعليم السياقة في المغرب.",
+   "knowsLanguage": [
+    "ar",
+    "fr",
+    "en"
+   ]
   },
   {
    "@type": "WebSite",
@@ -85,7 +90,8 @@
    ],
    "publisher": {
     "@id": "https://otoqol.com/#org"
-   }
+   },
+   "description": "Logiciel de gestion d'auto-école au Maroc / برنامج تسيير مدارس تعليم السياقة في المغرب"
   },
   {
    "@type": "SoftwareApplication",
@@ -117,7 +123,10 @@
     "Gestion des candidats, séances et présences",
     "Alertes assurance, contrôle technique et vignette",
     "Paiements, soldes restants et reçus",
-    "Interface en arabe, français et anglais"
+    "Interface en arabe, français et anglais",
+    "بوابة المترشح: الساعات المنجزة والمتبقية والمبلغ المتبقي",
+    "Portail candidat : heures effectuées et restantes, solde à payer",
+    "Fonctionne dans le navigateur du téléphone, sans installation"
    ],
    "publisher": {
     "@id": "https://otoqol.com/#org"
@@ -133,7 +142,51 @@
      "@type": "Country",
      "name": "Morocco"
     }
-   }
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Abonnement mensuel / اشتراك شهري",
+     "price": "450",
+     "priceCurrency": "MAD",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "450",
+      "priceCurrency": "MAD",
+      "billingDuration": 1,
+      "billingIncrement": 1,
+      "unitCode": "MON"
+     },
+     "availability": "https://schema.org/InStock",
+     "url": "https://otoqol.com/#pricing",
+     "eligibleRegion": {
+      "@type": "Country",
+      "name": "Morocco"
+     },
+     "description": "Essai gratuit de 7 jours / تجربة مجانية لمدة 7 أيام"
+    },
+    {
+     "@type": "Offer",
+     "name": "Abonnement annuel / اشتراك سنوي",
+     "price": "5000",
+     "priceCurrency": "MAD",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "5000",
+      "priceCurrency": "MAD",
+      "billingDuration": 1,
+      "billingIncrement": 1,
+      "unitCode": "ANN"
+     },
+     "availability": "https://schema.org/InStock",
+     "url": "https://otoqol.com/#pricing",
+     "eligibleRegion": {
+      "@type": "Country",
+      "name": "Morocco"
+     },
+     "description": "Essai gratuit de 7 jours / تجربة مجانية لمدة 7 أيام"
+    }
+   ]
   },
   {
    "@type": "FAQPage",
@@ -186,6 +239,22 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "لا، يعمل Otoqol من المتصفح على الهاتف أو الحاسوب."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "كم ثمن الاشتراك؟",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "اشتراك Otoqol 450 درهماً في الشهر أو 5000 درهم في السنة، مع تجربة مجانية لمدة 7 أيام."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "هل يستطيع المترشح متابعة ملفه؟",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "نعم، عبر بوابة المترشح: يدخل برقم هاتفه وكلمة سر فيرى ساعاته المنجزة والمتبقية، والمبلغ المدفوع والمتبقي عليه، وحصته القادمة."
      }
     }
    ]
@@ -554,6 +623,8 @@ footer{background:#071A19;color:#B8C7C5;padding:44px 0 40px;font-size:14px}
       <details><summary data-t="q4">هل يستعمل المدربون التطبيق؟</summary><p data-t="a4">نعم، لكل مدرب حساب خاص يرى فيه حصصه ومترشحيه ويسجّل الحضور.</p></details>
       <details><summary data-t="q5">هل التطبيق متوفر بالعربية والفرنسية؟</summary><p data-t="a5">نعم، بالعربية والفرنسية والإنجليزية، ويمكن تغيير اللغة في أي وقت.</p></details>
       <details><summary data-t="q6">هل أحتاج إلى تثبيت برنامج؟</summary><p data-t="a6">لا، يعمل Otoqol من المتصفح على الهاتف أو الحاسوب.</p></details>
+      <details><summary data-t="q7">كم ثمن الاشتراك؟</summary><p data-t="a7">اشتراك Otoqol 450 درهماً في الشهر أو 5000 درهم في السنة، مع تجربة مجانية لمدة 7 أيام.</p></details>
+      <details><summary data-t="q8">هل يستطيع المترشح متابعة ملفه؟</summary><p data-t="a8">نعم، عبر بوابة المترشح: يدخل برقم هاتفه وكلمة سر فيرى ساعاته المنجزة والمتبقية، والمبلغ المدفوع والمتبقي عليه، وحصته القادمة.</p></details>
     </div>
   </div>
 </section>

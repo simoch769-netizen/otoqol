@@ -35,7 +35,8 @@ details{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin
 footer{margin-top:56px;border-top:1px solid var(--line);padding:24px 0;color:var(--slate);font-size:15px;background:var(--paper)}
 .note{font-size:14px;color:var(--slate)}
 </style>
-<script type="application/ld+json">{
+<script type="application/ld+json">
+{
  "@context": "https://schema.org",
  "@graph": [
   {
@@ -153,11 +154,89 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding:24px 0;color:var
       "@type": "Answer",
       "text": "Le tarif n'est pas publié sur le site. Contactez l'équipe sur WhatsApp au +212 716-396333 ou par e-mail à contact.otoqol@gmail.com."
      }
+    },
+    {
+     "@type": "Question",
+     "name": "Quel est le prix de l’abonnement ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "L’abonnement Otoqol coûte 450 DH par mois ou 5 000 DH par an, avec un essai gratuit de 7 jours."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Les candidats ont-ils un espace personnel ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui, via le portail candidat : avec son numéro de téléphone et son mot de passe, le candidat voit ses heures effectuées et restantes, ce qu’il a payé et ce qu’il lui reste à payer, et sa prochaine séance."
+     }
     }
    ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://otoqol.com/#app",
+   "name": "Otoqol",
+   "url": "https://otoqol.com/",
+   "applicationCategory": "BusinessApplication",
+   "applicationSubCategory": "Driving school management software",
+   "operatingSystem": "Web browser (Android, iOS, Windows, macOS)",
+   "inLanguage": [
+    "ar",
+    "fr",
+    "en"
+   ],
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Abonnement mensuel / اشتراك شهري",
+     "price": "450",
+     "priceCurrency": "MAD",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "450",
+      "priceCurrency": "MAD",
+      "billingDuration": 1,
+      "billingIncrement": 1,
+      "unitCode": "MON"
+     },
+     "availability": "https://schema.org/InStock",
+     "url": "https://otoqol.com/#pricing",
+     "eligibleRegion": {
+      "@type": "Country",
+      "name": "Morocco"
+     },
+     "description": "Essai gratuit de 7 jours / تجربة مجانية لمدة 7 أيام"
+    },
+    {
+     "@type": "Offer",
+     "name": "Abonnement annuel / اشتراك سنوي",
+     "price": "5000",
+     "priceCurrency": "MAD",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "5000",
+      "priceCurrency": "MAD",
+      "billingDuration": 1,
+      "billingIncrement": 1,
+      "unitCode": "ANN"
+     },
+     "availability": "https://schema.org/InStock",
+     "url": "https://otoqol.com/#pricing",
+     "eligibleRegion": {
+      "@type": "Country",
+      "name": "Morocco"
+     },
+     "description": "Essai gratuit de 7 jours / تجربة مجانية لمدة 7 أيام"
+    }
+   ],
+   "publisher": {
+    "@id": "https://otoqol.com/#org"
+   }
   }
  ]
-}</script>
+}
+</script>
 </head>
 <body>
 <header><div class="w top"><a href="/"><img src="/assets/otoqol-logo.svg" alt="Otoqol" width="110" height="28"></a>
@@ -182,6 +261,10 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding:24px 0;color:var
 
 <h2>Questions fréquentes</h2>
 <details><summary>Qu&#x27;est-ce qu&#x27;Otoqol ?</summary><p>Otoqol est un logiciel de gestion d&#x27;auto-école au Maroc. Il regroupe les candidats, les séances et présences, les moniteurs, les véhicules, les paiements et les reçus dans une seule application web.</p></details><details><summary>Otoqol est-il disponible en arabe et en français ?</summary><p>Oui. L&#x27;application est disponible en arabe, en français et en anglais, et la langue peut être changée à tout moment.</p></details><details><summary>Faut-il installer un programme ?</summary><p>Non. Otoqol fonctionne dans le navigateur, sur téléphone comme sur ordinateur.</p></details><details><summary>Les moniteurs peuvent-ils utiliser l&#x27;application ?</summary><p>Oui. Chaque moniteur a son propre compte pour voir ses séances et ses candidats et enregistrer la présence.</p></details><details><summary>Otoqol prévient-il quand l&#x27;assurance ou le contrôle technique expire ?</summary><p>Oui. L&#x27;application affiche une alerte avant l&#x27;expiration de l&#x27;assurance, du contrôle technique et de la vignette de chaque véhicule.</p></details><details><summary>Où sont stockées les données de mon auto-école ?</summary><p>Sur le serveur d&#x27;Otoqol, dans un espace lié au compte de votre école et séparé des autres écoles, avec des sauvegardes automatiques.</p></details><details><summary>Que se passe-t-il quand je crée un compte ?</summary><p>Vous remplissez les informations de votre école et envoyez la demande ; l&#x27;équipe Otoqol l&#x27;examine et active le compte, puis vous recevez un e-mail.</p></details><details><summary>Y a-t-il un essai gratuit ?</summary><p>Oui, Otoqol propose un essai gratuit de 7 jours. Contactez l&#x27;équipe sur WhatsApp ou créez un compte pour votre école.</p></details><details><summary>Quel est le tarif d&#x27;Otoqol ?</summary><p>Le tarif n&#x27;est pas publié sur le site. Contactez l&#x27;équipe sur WhatsApp au +212 716-396333 ou par e-mail à contact.otoqol@gmail.com.</p></details>
+
+<h2>Portail candidat</h2><p>Le candidat se connecte depuis son navigateur avec son numéro de téléphone et son mot de passe. Il voit ses heures de code et de conduite effectuées et restantes, ce qu&#x27;il a payé et ce qu&#x27;il lui reste à payer, sa prochaine séance et ses examens.</p>
+
+<h2>Tarif</h2><p>L&#x27;abonnement Otoqol coûte 450 DH par mois ou 5 000 DH par an, avec un essai gratuit de 7 jours. Voir aussi la <a href="/fr/faq">FAQ complète</a>.</p>
 
 <h2>Contact</h2>
 <p>Pour une question ou une démonstration, écrivez à l&#x27;équipe Otoqol :</p>

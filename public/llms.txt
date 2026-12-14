@@ -1,26 +1,30 @@
 # Otoqol
 
-> Otoqol is a web application (SaaS) for managing driving schools (auto-écoles / مدارس تعليم السياقة) in Morocco. It brings candidates, driving sessions and attendance, instructors, vehicles, payments and receipts into one tool, in Arabic, French and English. Runs in a browser on phone or computer; nothing to install.
+> Otoqol is a web application (SaaS) for managing driving schools (auto-écoles / مدارس تعليم السياقة) in Morocco. It brings candidates, driving sessions and attendance, instructors, vehicles, payments (amount paid and remaining balance) and receipts into one tool, in Arabic, French and English. It runs in a browser on a phone or computer; nothing to install. Price: 450 DH per month or 5,000 DH per year, with a free 7-day trial.
 
-Otoqol — Logiciel de gestion d'auto-école au Maroc : candidats, séances et présences, moniteurs, véhicules (alertes assurance, contrôle technique, vignette), paiements et reçus, en français, arabe et anglais.
+Otoqol — Logiciel de gestion d'auto-école au Maroc : candidats, séances et présences, moniteurs, véhicules (alertes assurance, contrôle technique, vignette), paiements, solde restant et reçus, portail candidat, en français, arabe et anglais. Abonnement : 450 DH/mois ou 5 000 DH/an, essai gratuit de 7 jours.
 
-Otoqol — برنامج تسيير مدارس تعليم السياقة في المغرب: المترشحون، الحصص والحضور، المدربون، السيارات، الأداءات والوصولات، بالعربية والفرنسية والإنجليزية.
+Otoqol — برنامج تسيير مدارس تعليم السياقة في المغرب: المترشحون، الحصص والحضور، المدربون، السيارات، الأداءات والمبلغ المتبقي والوصولات، وبوابة للمترشح، بالعربية والفرنسية والإنجليزية. الاشتراك: 450 درهماً في الشهر أو 5000 درهم في السنة، مع تجربة مجانية لمدة 7 أيام.
 
 ## Main pages
-- [Home (Arabic)](https://otoqol.com/): overview, features, roles, privacy, FAQ.
+- [Home (Arabic)](https://otoqol.com/): overview, features, roles, pricing, privacy, FAQ.
 - [Home (French)](https://otoqol.com/fr): same overview in French.
-- [Logiciel de gestion d'auto-école au Maroc — guide et FAQ (FR)](https://otoqol.com/fr/logiciel-auto-ecole-maroc): what Otoqol does, who it is for, how to choose a driving-school software in Morocco, FAQ.
+- [FAQ (French)](https://otoqol.com/fr/faq): questions and answers: what Otoqol is, price, trial, features, who it is for, student portal, how to start.
+- [الأسئلة الشائعة (AR)](https://otoqol.com/ar/faq): the same questions and answers in Modern Standard Arabic.
+- [Logiciel de gestion d'auto-école au Maroc — guide et FAQ (FR)](https://otoqol.com/fr/logiciel-auto-ecole-maroc): what Otoqol does, who it is for, how to choose a driving-school software in Morocco.
 - [برنامج تسيير مدرسة السياقة بالمغرب — دليل وأسئلة شائعة (AR)](https://otoqol.com/ar/barnamaj-tasyir-madrasat-assiyaqa): same guide in Modern Standard Arabic.
 - [Create a school account](https://otoqol.com/signup): sends a registration request; the Otoqol team reviews it and activates the account.
+- [Privacy policy](https://otoqol.com/privacy) · [Terms of use](https://otoqol.com/terms) (French: /fr/privacy, /fr/terms)
 
 ## Key facts
 - Product type: browser-based driving-school management software (SaaS), Morocco.
 - Who uses it: school manager (full access), secretary (daily work), instructor (own sessions, own candidates, attendance). Each user has a personal login.
+- Student portal: a candidate signs in with a phone number and password and sees hours of code and driving done and left, amount paid and remaining balance, next session and exams.
 - Features: candidate files and progress and exams; session scheduling with attendance and conflict detection between instructors and vehicles; vehicle alerts before insurance, technical inspection and tax expire; payments, remaining balance, printable receipts (or sent by WhatsApp); monthly report (income, expenses, success rate); printable administrative documents (training contract, exam request, end-of-training certificate), registration register and training booklet.
 - Data: each school's data is stored separately; automatic backups; HTTPS.
 - Languages: Arabic (RTL), French, English.
+- Pricing: 450 DH per month or 5,000 DH per year (Moroccan dirhams, MAD).
 - Trial: 7-day free trial (essai gratuit de 7 jours / تجربة مجانية لمدة 7 أيام).
-- Pricing: not published on the website; contact the team.
 
 ## Contact
 - WhatsApp: +212 716-396333
@@ -29,4 +33,5 @@ Otoqol — برنامج تسيير مدارس تعليم السياقة في ا�
 - TikTok: https://www.tiktok.com/@otoqol_officiel
 
 ## Optional
+- [Full text for AI assistants (llms-full.txt)](https://otoqol.com/llms-full.txt)
 - [Sitemap](https://otoqol.com/sitemap.xml)
