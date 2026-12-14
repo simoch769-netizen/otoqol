@@ -88,5 +88,5 @@ Otoqol برنامج (تطبيق ويب) لتسيير مدارس تعليم ال�
 - https://otoqol.com/ — Arabic home page
 - https://otoqol.com/fr — French home page
 - https://otoqol.com/fr/faq · https://otoqol.com/ar/faq — FAQ
-- https://otoqol.com/fr/logiciel-auto-ecole-maroc · https://otoqol.com/ar/barnamaj-tasyir-madrasat-assiyaqa — guides
+- https://otoqol.com/fr/logiciel-auto-ecole-maroc · https://otoqol.com/ar/barnamaj-tasyir-madrasat-assiyaqa · https://otoqol.com/fr/application-gestion-auto-ecole — guides
 - https://otoqol.com/privacy · https://otoqol.com/terms

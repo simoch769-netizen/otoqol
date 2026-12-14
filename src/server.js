@@ -1053,6 +1053,7 @@ app.get(['/fr', '/fr/'], (req, res) => {
 });
 // GEO/SEO: static, JS-free guide pages in French and Arabic (readable by AI crawlers that do not run JavaScript).
 app.get(['/fr/logiciel-auto-ecole-maroc', '/fr/logiciel-auto-ecole-maroc/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'fr-logiciel-auto-ecole-maroc.html')); });
+app.get(['/fr/application-gestion-auto-ecole', '/fr/application-gestion-auto-ecole/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'fr-application-gestion-auto-ecole.html')); });
 app.get(['/fr/faq', '/fr/faq/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'fr-faq.html')); });
 app.get(['/ar/faq', '/ar/faq/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'seo-pages', 'ar-faq.html')); });
 app.get(['/faq', '/faq/'], (req, res) => res.redirect(301, '/ar/faq'));
